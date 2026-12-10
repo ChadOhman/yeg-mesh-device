@@ -52,6 +52,10 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 - **USB-C does not charge the battery.** It powers the node through the second ideal diode, and handles programming and the Pi observer link.
 - **Choose a panel whose cold Voc stays below about 26 V.** That limit comes from the INA3221's inputs. A 36-cell panel's 21.6 V Voc rises about 20 % at −40 °C.
 - **Battery drain from the charger at night** is about 5–15 µA into the BAT pin plus 12 µA through the feedback divider. That is under 1 mAh/day, against about 144 mAh/day for the node.
+  - **D5 makes that true.** Before Dec 2026, D1 sat only at the panel input. At night Q1's body diode then fed the pack back through R3 and L1 to VCHG, at about VBAT − 0.6 V. That powered the CN3722's VCC (up to 1.55 mA if it stays awake, which the datasheet doesn't settle), plus the MPPT divider and R41.
+  - D5 (SS34) now sits in series between Q1's drain and the L1/D2 node, as in the CN3722 datasheet's Figure 1. It blocks that path. It costs about 0.45 V at 1 A, roughly 5 % of charge power, which the winter energy margin covers easily.
+  - D1 stays at the input: it keeps a reversed panel from pulling VCC below −0.3 V.
+  - **R41 (20 kΩ, VCHG to GND)** follows the datasheet's application circuit. It bleeds D1/D5 reverse leakage off VCC so the chip sees no input at night. It wastes about 0.85 mA at 17 V in daylight only.
 
 **Charger temperature input (TEMP):**
 - **Fitted by default:** a fixed 10 kΩ (R9), so the charger never stops for temperature.
@@ -167,4 +171,5 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
 4. **ESD and filtering:** done in the schematic (see Field connector protection). The antenna side is planned in [antenna-protection.md](antenna-protection.md). Its board parts (L3, H1) are in the schematic. Still to do: set L3's final value with the VNA.
 5. **RTC switchover margin:** on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
-7. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).
+7. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack).
+8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 and J7 are Phoenix MC 1,5/4-G-3,81 and MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with MC 1,5/x-ST-3,81 screw plugs. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

@@ -14,7 +14,9 @@ C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
 C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
-PH = "Connector_JST:JST_PH_S{n}B-PH-K_1x0{n}_P2.00mm_Horizontal"
+# Field connectors must be rated -40 C. JST-PH is only -25 C, so it is not used.
+# Phoenix MC 1,5 pluggable headers (-40 to +100 C): screw plugs, wired in the field with a screwdriver.
+MC = "Connector_Phoenix_MC:PhoenixContact_MC_1,5_{n}-G-3.81_1x0{n}_P3.81mm_Horizontal"
 
 
 class Part:
@@ -40,7 +42,7 @@ def L(ref, value, a, b, fp, **kw):
 def CONN(ref, value, nets, fp=None, dnp=False, **kw):
     n = len(nets)
     return Part(ref, f"Connector_Generic:Conn_01x{n:02d}", value,
-                {str(i + 1): net for i, net in enumerate(nets)}, fp or PH.format(n=n), dnp, **kw)
+                {str(i + 1): net for i, net in enumerate(nets)}, fp or MC.format(n=n), dnp, **kw)
 
 
 # Bare 2.54 mm through-hole pads, not assembled: take a pin header, Dupont leads or soldered wires.
@@ -66,6 +68,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     Part("D1", "Diode:SS34", "SS34", {"1": "VCHG", "2": "VIN_SH"}, "Diode_SMD:D_SMA"),
     C("C1", "10uF 50V X7R", "VCHG", fp=C1206),
     C("C2", "10uF 50V X7R", "VCHG", fp=C1206),
+    R("R41", "20k", "VCHG", "GND", R0603,
+      note="CN3722 datasheet: bleeds D1/D5 leakage off VCC at night (~0.85 mA at 17 V in daylight, negligible)"),
     FLAG("#FLG01", "VCHG"),
     # Surge and ESD clamp right at J1 (panel cable). Flat clamp: 27 V standoff, VBR 29.3 V min,
     # <= 34.1 V at 40 A 8/20 us, so the CN3722 (30 V abs max) sits behind D1 and 20 uF.
@@ -85,10 +89,14 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R2", "120R", "CHG_COM2", "CHG_COM2_RC"),
     C("C5", "220nF", "CHG_COM2_RC"),
     C("C6", "100nF", "CHG_COM3"),
-    Part("Q1", "Transistor_FET:Q_PMOS_GSD", "DMP4065S", {"1": "CHG_DRV", "2": "VCHG", "3": "CHG_SW"},
+    Part("Q1", "Transistor_FET:Q_PMOS_GSD", "DMP4065S", {"1": "CHG_DRV", "2": "VCHG", "3": "CHG_Q"},
          "Package_TO_SOT_SMD:SOT-23", manufacturer="Diodes Inc", mpn="DMP4065S-7", lcsc="C182476",
          note="-40 V, +/-20 V Vgs, 100 mOhm max at Vgs -4.5 V, Qg 6.1 nC, -55 to +150 C (DS37646 rev 3). "
               "CN3722 drives the gate ~6.5 V below VCC. DMP4065SQ is the AEC-Q101 drop-in"),
+    # D5 in series after Q1, as in CN3722 fig. 1: blocks Q1's body diode, which otherwise lets the
+    # pack power the charger's VCC at night (battery -> R3 -> L1 -> body diode -> VCHG).
+    Part("D5", "Diode:SS34", "SS34", {"1": "CHG_SW", "2": "CHG_Q"}, "Diode_SMD:D_SMA",
+         note="Series blocking diode per CN3722 fig. 1. Costs ~0.45 V at 1 A (~5 % while charging)"),
     Part("D2", "Diode:SS34", "SS34", {"1": "CHG_SW", "2": "GND"}, "Diode_SMD:D_SMA"),
     L("L1", "33uH 1.8A", "CHG_SW", "CHG_CSP", "Inductor_SMD:L_Bourns_SRN6045TA",
       manufacturer="Bourns", mpn="SRN6045TA-330M",
@@ -112,7 +120,9 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
 
     # --- Battery: 2S LTO pack with its own balancer ---
     Part("J2", "Connector_Generic:Conn_01x03", "BATT 2S LTO", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
-         PH.format(n=3)),
+         "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal",
+         manufacturer="Molex", mpn="43650-0300",
+         note="Micro-Fit 3.0, -40 to +105 C, keyed and latching, 5 A per contact. Pack harness: 43645-0300 + crimps"),
     Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
     R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
     FLAG("#FLG02", "VBAT"),
@@ -297,7 +307,8 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     FLAG("#FLG08", "RTC_VBAK"),
 
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
-    CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"]),
+    CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"], manufacturer="Phoenix Contact",
+         mpn="MC 1,5/ 4-G-3,81", note="-40 C rated pluggable header; mates with MC 1,5/ 4-ST-3,81 screw plug"),
     # ESD on every line of the pod cable: 0.5 pF/line, so the I2C bus is barely loaded
     Part("U16", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
         "1": "POD_3V3", "2": "I2C_SDA", "4": "I2C_SCL", "5": None, "3": "GND", "8": "GND",
@@ -306,7 +317,9 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
          note="5.5 V standoff, VBR 6.5 V min, 0.5 pF, +/-12 kV contact, -40 to +125 C (SLVSBO7O). Place at J6"),
 
     # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
-    CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"]),
+    CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"],
+         manufacturer="Phoenix Contact", mpn="MC 1,5/ 8-G-3,81 (1803332)", lcsc="C480545",
+         note="-40 to +100 C pluggable header; mates with MC 1,5/ 8-ST-3,81 screw plug"),
     R("R33", "1M", "WIND", "3V3", note="Reed switch pull-up, always on so counts are never missed"),
     C("C26", "1nF", "WIND", note="1 ms debounce: fast enough for ~40 Hz anemometer pulses"),
     R("R34", "1M", "RAIN", "3V3"),
@@ -329,7 +342,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
          manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
 
     # ESP32 companion (powered sites) and serial / expansion: bare pads, not assembled.
-    # Only some sites use them, so a JST-PH on every board would be wasted area and cost.
+    # Only some sites use them, so a connector on every board would be wasted area and cost.
     CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5), dnp=True,
          note="Bare 2.54 mm pads, not assembled. Fit a header or solder wires at sites that use an ESP32"),
     CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"], fp=PADS.format(n=6), dnp=True,

@@ -293,7 +293,9 @@ class Layout:
         far = p.pins[far_pin]
         kids = chain_kids.get(p.ref, [])
         if kids:
-            if far in self.other_sheet_nets:
+            # local only when the chain pair is the whole net; otherwise other parts label it globally
+            members = sum(1 for q in self.parts if far in q.pins.values())
+            if far in self.other_sheet_nets or members > 2:
                 D.label(far, x, bottom + GRID / 2, "L")
             else:
                 D.local_label(far, x, bottom + GRID / 2, "L")
@@ -428,7 +430,7 @@ class Layout:
             p = kids[0] if kids else None
         return h + 6
 
-    def draw_orphans(self, orphans, flags):
+    def draw_orphans(self, orphans, flags, chain_kids=None, near=None):
         """Parts with no anchor: a short rail per net, parts hanging from it."""
         D = Drawing(self.G, self.path)
         singles = [p for p in orphans if len(p.pins) == 1]
@@ -436,7 +438,8 @@ class Layout:
         groups = {}
         for p in orphans:
             nets = [n for n in self.nets_of(p) if n and n not in POWER_NETS]
-            key = nets[0] if nets else self.nets_of(p)[0]
+            # hang a part by the net it was attached by, so its chain continues from the far pin
+            key = (near or {}).get(p.ref) or (nets[0] if nets else self.nets_of(p)[0])
             groups.setdefault(key, []).append(p)
         x0 = 0.0
         for net, ps in groups.items():
@@ -448,7 +451,7 @@ class Layout:
             for i, (hx, p) in enumerate(zip(xs, ps)):
                 if i < len(ps) - 1:
                     D.junction(hx, 0)
-                self.hang(D, p, hx, 0, net, {})
+                self.hang(D, p, hx, 0, net, chain_kids or {})
             x0 = xs[-1] + 20.32
         for p in singles:
             # One-pin parts (mounting holes): symbol with its pin wired straight to the net's symbol
@@ -484,11 +487,13 @@ class Layout:
             # parts the anchor could not hang (e.g. on its top pins) go in a small block beside it
             mine = [k for k in sats_by_net if k[0] == a.ref]
             if mine:
-                blocks.append(self.draw_orphans([p for k in mine for p in sats_by_net.pop(k)], []))
+                near = {p.ref: k[1] for k in mine for p in sats_by_net[k]}
+                blocks.append(self.draw_orphans([p for k in mine for p in sats_by_net.pop(k)], [], chain_kids, near))
         left_over = [p for lst in sats_by_net.values() for p in lst]
+        left_near = {p.ref: k[1] for k, lst in sats_by_net.items() for p in lst}
         flags = [p for p in self.parts if p.lib_id == "power:PWR_FLAG"]
         if orphans or left_over or flags:
-            blocks.append(self.draw_orphans(orphans + left_over, flags))
+            blocks.append(self.draw_orphans(orphans + left_over, flags, chain_kids, left_near))
         # pack blocks into rows
         x, y, rowh = 25.4, 30.48, 0
         items, syms = [], []
@@ -503,4 +508,8 @@ class Layout:
             syms += sy
             x += w + BLOCK_GAP
             rowh = max(rowh, h)
+        drawn = {e[1].ref for e in syms if e[0] == "part"}
+        missing = [p.ref for p in self.parts if p.ref not in drawn]
+        if missing:
+            raise SystemExit(f"{self.path}: parts not drawn: {missing}")
         return items, syms, y + rowh
