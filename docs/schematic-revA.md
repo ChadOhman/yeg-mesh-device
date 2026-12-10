@@ -2,7 +2,7 @@
 
 The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.kicad_pro`. A PDF of every sheet is in [yeg-node-revA.pdf](../hardware/revA/yeg-node-revA.pdf).
 
-**Status: first pass, not yet reviewed.** Every part is placed and every pin is connected by a net label, so connectivity is exact and checkable. Every part has a footprint. Wires and layout-friendly grouping come next.
+**Status: first pass, not yet reviewed.** Every part is placed and wired: each IC or connector sits with its support parts on real wires, and nets that leave a block use power symbols or global labels. Every part has a footprint. Connectivity is generated from `tools/netlist.py`, and the wired version was checked against the earlier label-only netlist (114 nets, identical pin sets).
 
 ## How the schematic is built
 
@@ -135,5 +135,5 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
 2. **Charger PMOS:** pick a part rated −40 V Vds and ±12 V or more Vgs, with Rds(on) under 100 mΩ. Check the CN3722 inductor ripple at 24 V in.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.
-5. **Layout groups:** decide which parts sit near the antenna and which near the switching nodes, then draw wires sheet by sheet.
+5. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 6. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Generate the rev A KiCad 9 schematic from the netlist in netlist.py.
 
-This is a scaffold: it places every part and attaches a global label to each
-pin, so connectivity is exact and checkable (ERC, netlist export) before
-anyone draws wires. Once the schematic is being edited by hand in KiCad, stop
-regenerating it, or the hand edits will be overwritten.
+Each IC or connector is drawn with its support parts on real wires next to it
+(layout in wiring.py); nets that leave a block use power symbols or global
+labels. Connectivity comes only from netlist.py, so after any change compare
+kicad-cli's netlist export with the previous one. Once the schematic is being
+edited by hand in KiCad, stop regenerating it, or the hand edits will be
+overwritten.
 
 Usage:  python gen_schematic.py            (writes ../*.kicad_sch, ../lib/yeg.kicad_sym)
 """
@@ -204,41 +206,102 @@ def custom_library_text():
 
 # ---------------------------------------------------------------- sheets
 
-def place_parts(parts):
-    """Simple row packing. Returns {ref: (x, y)} in mm, snapped to grid."""
-    x0, y0, maxw = 30.48, 30.48, N.SHEET_WIDTH - 30
-    x, y, rowh = x0, y0, 0
-    pos = {}
-    for p in parts:
-        d = resolve(p.lib_id)
-        xmin, xmax, ymin, ymax = bbox(d)
-        nets = [n for n in p.pins.values() if n]
-        lab = 4 + 1.0 * max([len(n) for n in nets] + [3])
-        w = (xmax - xmin) + 2 * lab + 8
-        h = (ymax - ymin) + 14
-        if x + w > maxw:
-            x, y, rowh = x0, y + rowh, 0
-        cx = round((x + lab - xmin) / GRID) * GRID
-        cy = round((y + 6 + ymax) / GRID) * GRID
-        pos[p.ref] = (cx, cy)
-        x += w
-        rowh = max(rowh, h)
-    return pos
+_pwr = [0]
 
 
-def sym_instance(p, x, y, sheet_path, needed):
+def pwr_counter():
+    _pwr[0] += 1
+    return _pwr[0]
+
+
+def expand_pins(p):
+    """Turn pin-name keys into pin numbers (a name applies to every pin that has it). Idempotent."""
+    if getattr(p, "_expanded", False):
+        return
+    d = resolve(p.lib_id)
+    names = {num: name for num, name, *_ in pins_of(d)}
+    expanded = {}
+    for key, net in p.pins.items():
+        if key in names:
+            expanded[key] = net
+        else:
+            nums = [n for n, nm in names.items() if nm == key]
+            if not nums:
+                raise SystemExit(f"{p.ref}: no pin numbered or named {key!r} on {p.lib_id}")
+            for n in nums:
+                expanded.setdefault(n, net)
+    missing = set(names) - set(expanded)
+    if missing:
+        raise SystemExit(f"{p.ref} ({p.lib_id}): pins {sorted(missing)} not assigned; use None for no-connect")
+    p.pins = expanded
+    p._expanded = True
+
+
+def body_box(d):
+    """Body extents (x0, x1, y0, y1) in library units, from rectangles; else from pin roots."""
+    rects = []
+
+    def walk(n):
+        if isinstance(n, list):
+            if n and n[0] == "rectangle":
+                st = next(c for c in n if isinstance(c, list) and c[0] == "start")
+                en = next(c for c in n if isinstance(c, list) and c[0] == "end")
+                rects.append((float(st[1]), float(st[2]), float(en[1]), float(en[2])))
+            for c in n:
+                walk(c)
+    walk(d)
+    if rects:
+        xs = [r[0] for r in rects] + [r[2] for r in rects]
+        ys = [r[1] for r in rects] + [r[3] for r in rects]
+        return min(xs), max(xs), min(ys), max(ys)
+    x0, x1, y0, y1 = bbox(d)
+    x0, x1, y0, y1 = x0 + 2.54, x1 - 2.54, y0 + 2.54, y1 - 2.54
+    if x0 > x1 - 2.54:
+        x0, x1 = -1.27, 1.27
+    if y0 > y1 - 2.54:
+        y0, y1 = -1.27, 1.27
+    return x0, x1, y0, y1
+
+
+def anchor_text(d, x, y, ref, value):
+    """Place an IC's reference above and value below its body, clear of top/bottom pins."""
+    bx0, bx1, by0, by1 = body_box(d)
+    top = [px for _, _, px, py, ang, _ in pins_of(d) if py > by1 - 0.01]
+    bot = [px for _, _, px, py, ang, _ in pins_of(d) if py < by0 + 0.01]
+
+    def pick(text, pins, ty):
+        w = len(text) * 1.3
+        for a, b, tx, j in ((bx0, bx0 + w, bx0, " (justify left)"), (bx1 - w, bx1, bx1, " (justify right)"),
+                            (bx1 + 1.27, bx1 + 1.27 + w, bx1 + 1.27, " (justify left)")):
+            if not any(a - 1.27 <= px <= b + 1.27 for px in pins):
+                return x + tx, ty, j
+        return x + bx1 + 1.27, ty, " (justify left)"
+    return pick(ref, top, y - by1 - 1.27), pick(value, bot, y - by0 + 2.54)
+
+
+def sym_instance(p, x, y, sheet_path, needed, rot=0):
     d = resolve(p.lib_id)
     needed[p.lib_id] = d
     props = {unq(x[1]): x for x in d if isinstance(x, list) and x[0] == "property"}
     fp = p.footprint if p.footprint is not None else unq(props.get("Footprint", [0, 0, '""'])[2])
     xmin, xmax, ymin, ymax = bbox(d)
-    out = [f'(symbol (lib_id {q(p.lib_id)}) (at {x:.2f} {y:.2f} 0) (unit 1) (exclude_from_sim no)'
+    out = [f'(symbol (lib_id {q(p.lib_id)}) (at {x:.2f} {y:.2f} {rot}) (unit 1) (exclude_from_sim no)'
            f' (in_bom {"no" if p.ref.startswith("#") else "yes"}) (on_board yes) (dnp {"yes" if p.dnp else "no"})'
            f' (uuid {q(uid(sheet_path, p.ref))})']
     hidden = "(effects (font (size 1.27 1.27)) (hide yes))"
     ref_hide = " (hide yes)" if p.ref.startswith("#") else ""
-    out.append(f'  (property "Reference" {q(p.ref)} (at {x:.2f} {y - ymax - 2.54:.2f} 0) (effects (font (size 1.27 1.27)){ref_hide}))')
-    out.append(f'  (property "Value" {q(p.value)} (at {x:.2f} {y - ymin + 2.54:.2f} 0) (effects (font (size 1.27 1.27))))')
+    two = len(pins_of(d)) <= 2 and p.ref[0] not in "JUQ"
+    if two:   # small parts: text to the right, left-justified (justify is stored relative to rotation)
+        rx, ry, vx, vy = x + 2.54, y - 1.27, x + 2.54, y + 1.27
+        just = " (justify right)" if rot == 180 else " (justify left)"
+    else:
+        (rx, ry, rj), (vx, vy, vj) = anchor_text(d, x, y, p.ref, p.value)
+        just = ""
+    fa = {90: 270, 270: 90}.get(rot, 0) if two else 0
+    rjust = just if two else rj
+    vjust = just if two else vj
+    out.append(f'  (property "Reference" {q(p.ref)} (at {rx:.2f} {ry:.2f} {fa}) (effects (font (size 1.27 1.27)){rjust}){ref_hide})')
+    out.append(f'  (property "Value" {q(p.value)} (at {vx:.2f} {vy:.2f} {fa}) (effects (font (size 1.27 1.27)){vjust}))')
     out.append(f'  (property "Footprint" {q(fp)} (at {x:.2f} {y:.2f} 0) {hidden})')
     out.append(f'  (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) {hidden})')
     for k, v in p.fields.items():
@@ -250,47 +313,6 @@ def sym_instance(p, x, y, sheet_path, needed):
     return "\n".join(out)
 
 
-def pin_items(p, x, y, sheet_path):
-    d = resolve(p.lib_id)
-    items = []
-    seen = {}
-    names = {num: name for num, name, *_ in pins_of(d)}
-    # Keys may be pin numbers or pin names; a name applies to every pin that has it.
-    expanded = {}
-    for key, net in p.pins.items():
-        if key in names:
-            expanded[key] = net
-        else:
-            nums = [n for n, nm in names.items() if nm == key]
-            if not nums:
-                raise SystemExit(f"{p.ref}: no pin numbered or named {key!r} on {p.lib_id}")
-            for n in nums:
-                expanded.setdefault(n, net)
-    p.pins = expanded
-    for num, name, px, py, ang, ptype in pins_of(d):
-        ax, ay = round(x + px, 2), round(y - py, 2)
-        if num not in p.pins:
-            raise SystemExit(f"{p.ref} ({p.lib_id}): pin {num} ({name}) not assigned; use None for no-connect")
-        net = p.pins[num]
-        key = (ax, ay)
-        if key in seen:
-            if seen[key] != net:
-                raise SystemExit(f"{p.ref}: stacked pins at {key} on different nets {seen[key]} / {net}")
-            continue
-        seen[key] = net
-        if net is None:
-            items.append(f'(no_connect (at {ax:.2f} {ay:.2f}) (uuid {q(uid(sheet_path, p.ref, "nc", num))}))')
-            continue
-        la = (ang + 180) % 360
-        just = "left" if la in (0, 90) else "right"
-        items.append(
-            f'(global_label {q(net)} (shape passive) (at {ax:.2f} {ay:.2f} {la}) (fields_autoplaced yes)'
-            f' (effects (font (size 1.27 1.27)) (justify {just})) (uuid {q(uid(sheet_path, p.ref, "lbl", num))})'
-            f' (property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {ax:.2f} {ay:.2f} 0)'
-            f' (effects (font (size 1.27 1.27)) (hide yes))))')
-    return items
-
-
 def header(sheet_uuid, title, paper, page_comment):
     return (f'(kicad_sch (version {VERSION}) (generator "eeschema") (generator_version "9.0")\n'
             f'(uuid {q(sheet_uuid)})\n(paper {q(paper)})\n'
@@ -298,24 +320,54 @@ def header(sheet_uuid, title, paper, page_comment):
             f' (comment 1 {q(page_comment)}) (comment 2 "Generated by tools/gen_schematic.py from tools/netlist.py"))\n')
 
 
+def power_instance(lib_id, ref, net, x, y, rot, sheet_path, needed):
+    needed[lib_id] = resolve(lib_id)
+    tx, ty = {0: (x, y - 3.81), 180: (x, y + 3.81), 90: (x - 4.45, y), 270: (x + 4.45, y)}[rot]
+    if lib_id == "power:GND":
+        tx, ty = {0: (x, y + 3.81), 180: (x, y - 3.81), 90: (x + 4.45, y), 270: (x - 4.45, y)}[rot]
+    # sideways symbols: horizontal text, justified away from the symbol (angle/justify are relative)
+    fa, fj = 0, ""
+    if rot in (90, 270):
+        fa = 90 if rot == 270 else 270
+        left_of = tx < x
+        fj = " (justify right)" if left_of else " (justify left)"
+    return (f'(symbol (lib_id {q(lib_id)}) (at {x:.2f} {y:.2f} {rot}) (unit 1) (exclude_from_sim no) (in_bom no)'
+            f' (on_board yes) (dnp no) (uuid {q(uid(sheet_path, ref))})\n'
+            f'  (property "Reference" {q(ref)} (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'  (property "Value" {q(net)} (at {tx:.2f} {ty:.2f} {fa}) (effects (font (size 1.27 1.27)){fj}))\n'
+            f'  (property "Footprint" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'  (property "Datasheet" "" (at {x:.2f} {y:.2f} 0) (effects (font (size 1.27 1.27)) (hide yes)))\n'
+            f'  (pin "1" (uuid {q(uid(sheet_path, ref, "pin"))}))\n'
+            f'  (instances (project {q(PROJECT)} (path {q(sheet_path)} (reference {q(ref)}) (unit 1))))\n)')
+
+
 def write_sheet(sheet, root_uuid):
+    import wiring
     sheet_uuid = uid("sheet", sheet.file)
     path = f"/{root_uuid}/{sheet_uuid}"
-    pos = place_parts(sheet.parts)
+    width, height, paper = N.SHEET_WIDTH, N.SHEET_HEIGHT, N.PAPER
+    items, syms, bottom = wiring.Layout(sys.modules[__name__], sheet, path).build(width)
+    if bottom + 10 + 4 * len(sheet.notes) > height - 20:
+        width, height, paper = 841, 594, "A1"
+        _pwr[0] -= sum(1 for s_ in syms if s_[0] == "power")
+        items, syms, bottom = wiring.Layout(sys.modules[__name__], sheet, path).build(width)
     needed = {}
     body = []
-    for p in sheet.parts:
-        x, y = pos[p.ref]
-        body.append(sym_instance(p, x, y, path, needed))
-        body.extend(pin_items(p, x, y, path))
+    for s_ in syms:
+        if s_[0] == "part":
+            _, p, x, y, rot = s_
+            body.append(sym_instance(p, x, y, path, needed, rot))
+        else:
+            _, lib_id, ref, net, x, y, rot = s_
+            body.append(power_instance(lib_id, ref, net, x, y, rot, path, needed))
     notes = []
-    ny = N.SHEET_HEIGHT - 12 - 4 * len(sheet.notes)
+    ny = bottom + 10
     for i, t in enumerate(sheet.notes):
-        notes.append(f'(text {q(t)} (exclude_from_sim no) (at 20.32 {ny + 4 * i:.2f} 0)'
+        notes.append(f'(text {q(t)} (exclude_from_sim no) (at 25.4 {ny + 4 * i:.2f} 0)'
                      f' (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid {q(uid(path, "note", str(i)))}))')
     libs = "(lib_symbols\n" + "\n".join(dump(d, 1) for d in needed.values()) + "\n)\n"
-    text = (header(sheet_uuid, sheet.title, N.PAPER, sheet.comment) + libs + "\n".join(body) + "\n"
-            + "\n".join(notes) + "\n(embedded_fonts no)\n)\n")
+    text = (header(sheet_uuid, sheet.title, paper, sheet.comment) + libs + "\n".join(body) + "\n"
+            + "\n".join(items) + "\n" + "\n".join(notes) + "\n(embedded_fonts no)\n)\n")
     with open(os.path.join(OUT, sheet.file), "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return sheet_uuid
