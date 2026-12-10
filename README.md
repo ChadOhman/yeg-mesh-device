@@ -38,4 +38,4 @@ Costs are rough CAD parts estimates at a build of 25.
 
 ## Upstream
 
-- MeshCore PR enabling the SHT4X sensor in the ProMicro build (in progress)
+- [meshcore-dev/MeshCore#4062](https://github.com/meshcore-dev/MeshCore/pull/4062): enable the SHT4X sensor in the ProMicro build, so a future SHT45 outdoor pod works with stock firmware (open)
