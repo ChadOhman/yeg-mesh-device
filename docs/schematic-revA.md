@@ -196,10 +196,24 @@ Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VA
 
 The three SMA diodes (7 × 3.5 mm) set the charger loop's size. Rev B could use smaller 3 A Schottkys in SMAF or SOD-123F packages to shrink it noticeably. When routing, pour the switch node (CHG_SW) only as large as it needs to be, and keep it away from the antenna feed and the I²C lines.
 
+**Decoupling (placed Dec 2026):** every supply capacitor sits at the pin it serves, with its supply pad toward the pin. Distances are from the capacitor's supply pad to the pin:
+
+| IC | Capacitors | Distance |
+|---|---|---|
+| nRF52840 module (U7) | C17 100 nF at VDD, C16 10 µF at VDDH, C18 4.7 µF at VBUS, C10 at the battery ADC pin | 1.9 / 3.0 / 3.6 / 2.3 mm |
+| E22 radio (U9) | C20 100 nF, C19 22 µF at VCC | 2.0 / 3.1 mm |
+| CN3722 (U1) | C3 (VG), C4 (COM1), C6 (COM3), R2 + C5 (COM2), C9 (FB) | 1.2–2.6 mm |
+| INA3221 (U4) | C12 at VS, C30 across the channel-1 inputs | 1.5 / 1.9 mm |
+| TPS3808 (U5), LIS2DH12 (U14), RV-3028 (U15) | C13; C25; C28 at VDD, C29 at VBACKUP | 1.3–3.0 mm |
+| AHT20 (U13) | C24 10 µF | 3.0 mm |
+| Load switches (U10–U12) | C21, C22, C23 at each output | 1.7–2.2 mm |
+| Add-on cable filters | C26 (wind), C27 (rain) at the J7 protection array | 2.0 / 1.8 mm |
+
+To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R16, the buttons and the unfitted headers. It re-placed them next to the parts they connect to. C11, the VSYS bulk capacitor, sits 7 mm from R16; it is a bulk capacitor, and C13/C14 decouple that rail at its chips. SW1 is now on the top edge beside the USB-C.
+
 **Still to do, by hand:**
 - Check that J1, J2, J6 and J7 face out of the board.
 - Route the 50 Ω feed from the ANT pad to the u.FL.
-- Place decoupling capacitors at their pins.
 - Route, refill zones, run DRC, and shrink the outline.
 
 ## Open items before layout
