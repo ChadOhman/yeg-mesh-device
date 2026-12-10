@@ -92,11 +92,12 @@ MeshCore's `ProMicro` env enables: `ENV_INCLUDE_AHTX0`, `BME280`, `BMP280`, `INA
 | BMP280 | 0x76 | ✅ | ⚠️ **Same address as BME280.** Fit only one of the two. |
 | SHT4X | 0x44 | ❌ (needs `-D ENV_INCLUDE_SHT4X=1`) | Better outdoor RH accuracy, but needs a build flag |
 | INA226 | **0x44** | ✅ | ⚠️ **Probed at 0x44 in the stock build**, which clashes with an SHT4x |
-| INA3221 | **0x42** (not the chip's 0x40 default) | ✅ | DNP. If fitted, strap its address pin for 0x42. |
+| INA3221 | **0x42** (not the chip's 0x40 default) | ✅ | On board in rev A: A0 strapped to SDA for 0x42. |
 | INA219 | 0x40 | ✅ | Not used |
 | LPS22HB | (supported) | ❌ | Not used with stock builds |
 | — | — | — | (The BQ25798 at 0x6B was dropped in rev A: the CN3722 charger has no I²C.) |
 | LIS2DH12 | 0x18 / 0x19 | not supported | Our firmware code |
+| RV-3028-C7 (RTC) | 0x52 | ✅ (`AutoDiscoverRTCClock`, no flag) | On board in rev A: keeps time through brownouts. Backup from the pack via a divider. |
 
 **Consequence for PLAN.md §8 (Tier 2 weather on stock firmware):**
 - The plan's **SHT45 outdoor pod is *not* read by stock MeshCore ProMicro builds.** The flag is missing, and an SHT4x at 0x44 sits where the stock build probes for an INA226.

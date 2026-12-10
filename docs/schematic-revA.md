@@ -104,6 +104,16 @@ The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. 
 
 The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even while the aux rail is off.
 
+### Real-time clock: RV-3028-C7
+- Keeps the time through brownouts, low-voltage cutouts and reboots, so a repeater doesn't need a clock sync after it comes back. Stock MeshCore finds it at **0x52** (`AutoDiscoverRTCClock`), with no build flag.
+- VDD is on 3V3. The I²C pull-ups are on 3V3_SW, which never exceeds 3V3.
+- **Backup comes from the LTO pack**, not a coin cell: coin cells are typically rated to about −20 to −30 °C and need replacing, while the pack works to −40 °C and has years of charge left below the 4.2 V cutout at this draw (45 nA typical, 330 nA max over −40 to +85 °C).
+- **Why a divider, not the pack directly:** stock MeshCore writes EEPROM Backup (0x37) = **0xB4** at every boot: Direct Switching Mode (backup is used whenever VDD < VBACKUP) with the trickle charger on (3 kΩ + Schottky from VDD). Raw pack voltage (up to 5.36 V) would sit above VDD, keeping the RTC on backup with its I²C off. So **R37 2.2 MΩ / R38 1.5 MΩ** give VBACKUP = 0.405 × VBAT: 2.17 V full, 1.70 V at the cutout, 1.22 V at 3.0 V; the backup minimum is 1.1 V. While 3V3 is up, the trickle charger holds RTC_VBAK near 3.05 V, about 0.25 V below VDD, and pushes about 1 µA into the divider. The datasheet calls DSM "not recommended" when VDD and VBACKUP are similar; 0.25 V is tight but the TPS62840 output is quiet. The divider draws about 1.5 µA from the pack.
+- **Factory default has switchover off** (BSM = 00). Stock MeshCore turns it on in RAM at each boot, so it works from the first boot. To keep time through a power-up that hasn't run MeshCore yet, program the EEPROM once at bring-up.
+- MeshCore's 0xB4 also forces bit 7 of 0x37 (EEOffset LSB, part of the factory calibration) to 1; the error is at most one LSB, well under 1 ppm.
+- INT and CLKOUT are unused (MeshCore turns CLKOUT off). EVI must not float, so it is tied to GND.
+- Range: −40 to +85 °C, matching the rest of the board's coldest parts.
+
 ### Radio
 - The E22's TXEN is tied to its own DIO2 on the board, which is what both firmwares expect. RXEN goes to P0.17.
 - NSS has a 100 kΩ pull-up, so the radio stays deselected while the MCU boots.
@@ -136,5 +146,6 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
    **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz, 5.36 V) is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.
-5. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
-6. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).
+5. **RTC switchover margin:** on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
+6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
+7. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).

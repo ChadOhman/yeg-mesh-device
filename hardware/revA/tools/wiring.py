@@ -218,11 +218,23 @@ class Layout:
         """Map each two-pin part to (anchor ref, net) or to a chain parent or to orphans."""
         attach, chain, orphans = {}, {}, []
         sats = [p for p in self.parts if self.two_pin(p)]
-        for p in sats:
+        last_anchor = None
+        for p in self.parts:
+            if self.is_anchor(p):
+                last_anchor = p
+                continue
+            if not self.two_pin(p):
+                continue
             nets = [n for n in self.nets_of(p) if n and n != "GND"]
             cands = [(len(self.anchor_nets[n]), n) for n in nets if n in self.anchor_nets]
-            if cands:
-                cands.sort()
+            if not cands:
+                continue
+            cands.sort()
+            # Parts listed right after an IC belong to it: prefer that IC when it shares a net.
+            mine = [n for _, n in cands if last_anchor is not None and last_anchor.ref in self.anchor_nets[n]]
+            if mine:
+                attach[p.ref] = (last_anchor.ref, mine[0])
+            else:
                 n = cands[0][1]
                 attach[p.ref] = (self.anchor_nets[n][0], n)
         # chains: parts with no anchor net hang below a part that reaches their net
@@ -454,7 +466,15 @@ class Layout:
                 sats_by_net.setdefault(attach[p.ref], []).append(p)
             if p.ref in chain:
                 chain_kids.setdefault(chain[p.ref][0], []).append(p)
-        blocks = [self.draw_anchor(a, sats_by_net, chain_kids) for a in self.parts if self.is_anchor(a)]
+        blocks = []
+        for a in self.parts:
+            if not self.is_anchor(a):
+                continue
+            blocks.append(self.draw_anchor(a, sats_by_net, chain_kids))
+            # parts the anchor could not hang (e.g. on its top pins) go in a small block beside it
+            mine = [k for k in sats_by_net if k[0] == a.ref]
+            if mine:
+                blocks.append(self.draw_orphans([p for k in mine for p in sats_by_net.pop(k)], []))
         left_over = [p for lst in sats_by_net.values() for p in lst]
         flags = [p for p in self.parts if p.lib_id == "power:PWR_FLAG"]
         if orphans or left_over or flags:

@@ -257,6 +257,24 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
         "12": "ACC_INT", "11": None, "5": "GND", "6": "GND", "7": "GND", "8": "GND"}),
     C("C25", "100nF", "3V3_SW"),
 
+    # Real-time clock: keeps time through brownouts and reboots. Stock MeshCore finds it at 0x52.
+    # VDD on 3V3 (on whenever the MCU runs; the I2C pull-ups on 3V3_SW never exceed it).
+    # Backup from the pack through a divider, kept well below VDD because MeshCore writes
+    # EEPROM Backup = 0xB4 at boot: Direct Switching Mode (VBACKUP used when VDD < VBACKUP)
+    # with the trickle charger on (3k + Schottky from VDD), which holds RTC_VBAK near 3.05 V
+    # while 3V3 is up.
+    Part("U15", "Timer_RTC:RV-3028-C7", "RV-3028-C7", {
+        "VDD": "3V3", "VBACKUP": "RTC_VBAK", "VSS": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA",
+        "EVI": "GND", "~{INT}": None, "CLKOUT": None},
+         manufacturer="Micro Crystal", mpn="RV-3028-C7 32.768kHz 1ppm-TA-QC",
+         note="EVI must not float (tied to GND). INT and CLKOUT unused; MeshCore turns CLKOUT off"),
+    C("C28", "100nF", "3V3"),
+    R("R37", "2.2M 1%", "VBAT", "RTC_VBAK",
+      note="VBACKUP = 0.405 x VBAT: 2.17 V full (5.36 V), 1.70 V at the 4.20 V cutout, 1.22 V at 3.0 V"),
+    R("R38", "1.5M 1%", "RTC_VBAK", "GND", note="Divider draws ~1.5 uA from the pack"),
+    C("C29", "100nF", "RTC_VBAK", note="Holds VBACKUP up during the switchover"),
+    FLAG("#FLG08", "RTC_VBAK"),
+
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
     CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"]),
 
@@ -273,7 +291,8 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"]),
     CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"]),
 ], notes=[
-    "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
+    "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, RV-3028 0x52, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
+    "RTC backup: stock MeshCore sets the RV-3028 to Direct Switching Mode at boot; RTC_VBAK stays ~0.25 V below 3V3 (see docs/schematic-revA.md).",
     "Field connectors (J6, J7) still need ESD protection and the cable gland plan before layout.",
 ])
 

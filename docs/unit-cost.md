@@ -19,9 +19,10 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Charger + power monitor | **CN3722** (MPPT, charge voltage set by resistors) + PMOS, inductor, diodes + **INA3221** at 0x42 | 4.50 | Any firmware fully charges the pack. Stock MeshCore reads the INA3221. See [schematic-revA.md](schematic-revA.md). |
 | 3V3 buck | TPS62840 + inductor | 1.50 | |
 | Low-voltage cutout + power path + load switches | TPS3808 + 2× LM66100 + 3× TPS22917 | 2.00 | |
+| Real-time clock | **RV-3028-C7** (LCSC C3019759, ~2.20 USD) + backup divider from the pack, no coin cell | 2.80 | Keeps time through brownouts and reboots; stock MeshCore reads it. See [schematic-revA.md](schematic-revA.md). |
 | On-board sensors | AHT20 (box RH), LIS2DH12 (tilt). BMP280 footprint **DNP**. | 1.50 | Pressure comes from the BME280 pod. A BMP280 would clash with it at 0x76 ([pinmap §4](pinmap.md)). |
 | Connectors & passives | USB-C, u.FL, buttons, TVS, NTC, R/C | 4.00 | |
-| **Electronics subtotal** | | **≈ 40** | |
+| **Electronics subtotal** | | **≈ 43** | |
 | Outdoor T/RH/pressure pod | **BME280** on a tiny dual-footprint PCB (takes an SHT45 later) + 4-core cable through a cable gland | 8.00 | Read by stock MeshCore and Meshtastic. **Cable gland instead of M8 connectors** saves ~8. |
 | Radiation shield | DIY: stacked white plant saucers on threaded rod, or ASA print | 3.00 | A bought shield is 30–60 |
 | Battery | **2S1P LTO 18650** (2 cells) + 2S LTO balancer + nickel strip | 18.00 | ~6 Wh (Standard). Extended: 2S2P, +14. See below. |
@@ -31,13 +32,13 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Antenna | **DIY ¼-wave ground plane** (brass rod + N chassis jack), tuned with the VNA | 5.00 | A fiberglass collinear is 25–100. A DIY antenna performs well on a mast. |
 | N bulkhead → u.FL pigtail | | 3.00 | |
 | Mounting & misc | Stainless hose clamps, silicone wire, conformal coating share | 5.00 | |
-| **Total** | | **≈ 97** | **About $3 under the limit** |
+| **Total** | | **≈ 100** | **At the limit** after adding the RTC: see the cost levers below |
 
 ### Two solar variants: same board, different pack (decided)
 | Variant | Pack | Energy | Cold-derated autonomy* | Pack cost | Unit total | Use at |
 |---|---|---|---|---|---|---|
-| **Standard** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~18 | **≈ $97** (meets R9) | Most sites, and sites that can be reached in winter |
-| **Extended** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~32 | **≈ $111** | Hard-to-reach or critical backbone sites, and any Standard site whose telemetry shows winter outages |
+| **Standard** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~18 | **≈ $100** (at the R9 limit) | Most sites, and sites that can be reached in winter |
+| **Extended** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~32 | **≈ $114** | Hard-to-reach or critical backbone sites, and any Standard site whose telemetry shows winter outages |
 
 Rules that keep the two interchangeable:
 - **One PCB, one enclosure, one firmware build.** The enclosure (~160×90×60 mm) fits a 2×2 cell block and the board, so a Standard node can be **upgraded in the field** by swapping the pack.
@@ -52,9 +53,9 @@ Rules that keep the two interchangeable:
 
 | Node | What's different | ~CAD |
 |---|---|---|
-| **Solar outdoor, Standard** (above) | 2S1P | **≈ 97** |
-| **Solar outdoor, Extended** | 2S2P | **≈ 111** |
-| **Powered outdoor** (mains/PoE site) | No panel. Smaller backup (2S1P LTO, kept). Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 80 |
+| **Solar outdoor, Standard** (above) | 2S1P | **≈ 100** |
+| **Solar outdoor, Extended** | 2S2P | **≈ 114** |
+| **Powered outdoor** (mains/PoE site) | No panel. Smaller backup (2S1P LTO, kept). Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 83 |
 | **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 30 |
 | Observer Pi (per powered site, not per node) | Pi 4/5 4 GB + PoE HAT + SD | ≈ 120–150, shared site infrastructure |
 
