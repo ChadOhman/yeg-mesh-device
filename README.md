@@ -1,10 +1,13 @@
 # yeg-mesh-device
 
-A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. It costs **under $100 CAD in parts**.
+A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $116 ([unit-cost.md](docs/unit-cost.md)).
 
 The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the ProMicro nRF52840 + E22 ("faketec") target. Stock MeshCore and Meshtastic firmware run on it unchanged, so it can be reflashed to whatever replaces MeshCore.
 
-**Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next. The rev A schematic is started: [hardware/revA](hardware/revA/), notes in [docs/schematic-revA.md](docs/schematic-revA.md).
+**Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next.
+
+- **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 114 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
+- **PCB layout:** started. The board file has the outline, a 4-layer stack-up, JLCPCB design rules, every footprint and a first placement by function. Nothing is routed yet, so there are no Gerber or assembly files yet. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
 
 ## At a glance
 
@@ -14,6 +17,8 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
 | Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
 | Variants | **Standard:** 2 cells, ~5–6 days without sun, ≈ $116 (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **Extended:** 4 cells, ~11–12 days, ≈ $130. |
+| Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
+| Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |
 | Data | Home Assistant via `meshcore-ha`, and weather published back onto the mesh |
 

@@ -155,7 +155,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
         "VDD": "VSYS", "GND": "GND", "SENSE": "LVCO_SENSE", "~{MR}": None, "CT": None, "~{RESET}": "EN_3V3"}),
     R("R17", "2.15M 1%", "VSYS", "LVCO_SENSE"),
     R("R18", "200k 1%", "LVCO_SENSE", "GND"),
-    R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", note="Hysteresis"),
+    R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: LCSC stocks 13.7M only in 0603"),
     R("R20", "1M", "VSYS", "EN_3V3", note="Pull-up for open-drain RESET"),
     C("C13", "100nF", "VSYS"),
 
@@ -219,8 +219,8 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet
         "VCC": "3V3", "GND": "GND", "~{RESET}": "NRESET", "SWCLK": "SWCLK", "SWDIO": "SWDIO", "SWO": None}),
 
     # UI: user button, reset, LED (default off)
-    Part("SW1", "Switch:SW_Push", "USER", {"1": "BTN", "2": "GND"}, "Button_Switch_SMD:SW_SPST_TL3342"),
-    Part("SW2", "Switch:SW_Push", "RESET", {"1": "NRESET", "2": "GND"}, "Button_Switch_SMD:SW_SPST_TL3342"),
+    Part("SW1", "Switch:SW_Push", "USER", {"1": "BTN", "2": "GND"}, "Button_Switch_SMD:SW_SPST_PTS810"),
+    Part("SW2", "Switch:SW_Push", "RESET", {"1": "NRESET", "2": "GND"}, "Button_Switch_SMD:SW_SPST_PTS810"),
     R("R24", "1k", "LED", "LED_A"),
     Part("D3", "Device:LED", "GREEN", {"1": "GND", "2": "LED_A"}, "LED_SMD:LED_0603_1608Metric"),
 
@@ -354,6 +354,54 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
 ])
 
 SHEETS = [power, mcu, radio, io]
+
+# ---------------------------------------------------------------- LCSC part numbers (JLCPCB assembly)
+# Looked up Dec 2026 (jlcsearch index, LCSC/JLCPCB listings). Every part is rated -40 C or lower.
+# Check stock in the JLCPCB BOM upload before ordering: L1 (C2044311) and U6 (C2071859) had under 50.
+LCSC_BY_VALUE = {
+    # resistors (value, footprint size)
+    ("0.1R 1%", "1206"): "C25334", ("0.2R 1%", "1206"): "C160920", ("20k", "0603"): "C4184",
+    ("120R", "0402"): "C25079", ("243k 1%", "0402"): "C43249", ("200k 1%", "0402"): "C25764",
+    ("750k 1%", "0402"): "C122545", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
+    ("10k", "0402"): "C25744", ("10k 1%", "0402"): "C25744", ("0R", "0402"): "C17168", ("27k 1%", "0402"): "C25771",
+    ("2M 1%", "0402"): "C11512", ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",
+    ("2.15M 1%", "0402"): "C407705", ("13.7M 1%", "0603"): "C422989", ("267k 1%", "0402"): "C2998050",
+    ("5.1k", "0402"): "C25905", ("1k", "0402"): "C11702", ("4.7k", "0402"): "C25900", ("330R", "0402"): "C25104",
+    ("2.2M 1%", "0402"): "C11490", ("1.5M 1%", "0402"): "C22276",
+    # capacitors (X7R/C0G, X5R only where the schematic allows it)
+    ("10uF 50V X7R", "1206"): "C89632", ("100nF 50V", "0402"): "C307331", ("470pF", "0402"): "C1537",
+    ("220nF", "0402"): "C16772", ("100nF", "0402"): "C1525", ("10uF 16V X7R", "0805"): "C95841",
+    ("6.8pF C0G", "0402"): "C1576", ("10uF 10V X7R", "0805"): "C32635", ("100nF 50V X7R", "0603"): "C14663",
+    ("4.7uF 10V X7R", "0805"): "C3833702", ("22uF 6.3V X5R", "0805"): "C45783", ("10uF 6.3V X5R", "0805"): "C15850",
+    ("1uF", "0402"): "C528974", ("1nF", "0402"): "C1523", ("10nF", "0402"): "C15195",
+}
+LCSC_BY_REF = {
+    "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
+    "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C19653", "U6": "C2071859", "F1": "C20988",
+    "J2": "C503478", "L2": "C354533", "U7": "C5118826", "U8": "C7519", "J3": "C3020560", "F2": "C43379",
+    "SW1": "C221895", "SW2": "C221895", "D3": "C12624", "TH1": "C95939", "J5": "C88374", "L3": "C74310",
+    "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
+    "U14": "C110926", "U15": "C3019759",
+}
+# Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/J9/JP1/H1 (pads and PCB features).
+NO_LCSC = {"J4", "J6", "J8", "J9", "JP1", "H1"}
+
+
+def _apply_lcsc():
+    import re
+    for sh in SHEETS:
+        for p in sh.parts:
+            if p.lib_id.startswith("power:") or p.ref in NO_LCSC or "LCSC" in p.fields:
+                continue
+            size = re.search(r"_(0402|0603|0805|1206)_", p.footprint or "")
+            code = LCSC_BY_REF.get(p.ref) or LCSC_BY_VALUE.get((p.value, size and size.group(1)))
+            if code:
+                p.fields["LCSC"] = code
+            elif not p.dnp:
+                raise SystemExit(f"no LCSC number for {p.ref} {p.value} {p.footprint}")
+
+
+_apply_lcsc()
 
 ROOT_NOTES = [
     "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-1MV2) + SX1262 (Ebyte E22-900M22S).",

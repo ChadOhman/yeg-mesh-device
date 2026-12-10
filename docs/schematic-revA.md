@@ -10,6 +10,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 - [tools/gen_schematic.py](../hardware/revA/tools/gen_schematic.py) turns it into the `.kicad_sch` files and the custom symbol library `lib/yeg.kicad_sym`. Run `python tools/gen_schematic.py` from `hardware/revA`.
 - [tools/gen_footprints.py](../hardware/revA/tools/gen_footprints.py) writes the custom footprints in `lib/yeg.pretty` (see [Footprints](#footprints)).
 - Once someone starts editing the schematic by hand in KiCad, stop regenerating it, or their edits will be overwritten.
+- [tools/gen_pcb.py](../hardware/revA/tools/gen_pcb.py) created the board once (see [PCB](#pcb-layout-started)). Run it with KiCad's own Python.
 
 **Checks run on this version (KiCad 9.0.4 `kicad-cli`):**
 - **Netlist:** 114 nets, none with only one connection. Spot-checked the LoRa, I²C, reset and charger-status nets against [pinmap.md](pinmap.md).
@@ -68,7 +69,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 ### Power path and low-voltage cutout
 - **Power path:** two LM66100 ideal diodes OR the battery and USB VBUS into `VSYS`, which feeds the cutout and the buck.
 - **Cutout:** a TPS3808G01 watches `VSYS`. Its open-drain RESET drives the buck's EN directly, so below the threshold the whole node is off.
-- **Resistors:** R17 2.15 MΩ, R18 200 kΩ, hysteresis R19 13.7 MΩ, pull-up R20 1 MΩ.
+- **Resistors:** R17 2.15 MΩ, R18 200 kΩ, hysteresis R19 13.7 MΩ (0603: LCSC stocks it only in that size), pull-up R20 1 MΩ.
 
 | | Calculated |
 |---|---|
@@ -161,6 +162,32 @@ Every symbol pin has a matching pad (checked by script for all three parts below
 | E22-900M22S | `yeg:Ebyte_E22-900M22S` | 14 × 20 mm body, 22 castellated pads at 1.27 mm pitch on the long edges, pads 1–3 and 20–22 grouped at one end. Pad positions checked against Ebyte's dimension drawing (product page, Pin Definition tab): pads 1/22 centred 1.00 mm from one end and 11/12 2.00 mm from the other, 1.27 mm pitch, 5.57 mm between pads 3–4 and 19–20, all matching. The module's pads are 0.8 mm wide × 0.9 mm deep (bottom); our lands are 2.0 × 0.9 mm centred on the body edge, so they cover the module pad and leave 1 mm outside for the fillet. |
 
 The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 and C24 now use 330 Ω and 10 µF.
+
+## Sourcing for JLCPCB assembly
+
+Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VALUE` for resistors and capacitors, `LCSC_BY_REF` for the rest). The generator stops if a fitted part has none. Numbers were looked up in December 2026 in the JLC parts index and on LCSC/JLCPCB listings, and every choice is rated −40 °C or lower.
+
+- **Not on LCSC:** J6, the Phoenix MC 1,5/4-G-3,81 (1803293). It's through-hole, so hand-solder it (Digi-Key or Mouser). J4 (Tag-Connect), J8/J9 (DNP pads), JP1 and H1 are board features with no part.
+- **Low stock when checked:** L1 SRN6045TA-330M (C2044311, about 44) and U6 TPS62840DLCR (C2071859, 30). Check both in the BOM upload; the alternatives are a Bourns SRN6045-330M and the TPS62840 in its BGA package (C2071139), which needs a new footprint.
+- **Changed for the cold:** SW1/SW2 are now C&K PTS810SJG250SMTRLFS (C221895, −40 to +85 °C). The TL3342 they replace is rated only −20 °C.
+- **Module:** U7 is the Raytac MDBT50Q-1MV2 as JLCPCB lists it (C5118826). Check that the listing is the chip-antenna 1MV2, not the P1MV2 (PCB antenna) or U1MV2 (u.FL).
+- **Extended parts cost a JLCPCB loading fee** of about $3 USD each per order, which adds up for a short run.
+
+## PCB (layout started)
+
+`tools/gen_pcb.py` creates `yeg-node.kicad_pcb` from the exported netlist, **once**. It refuses to overwrite an existing board, because layout is hand work from here on. After that, use KiCad's *Update PCB from Schematic*.
+
+- **Board:** 75 × 60 mm, 4 layers (signal / GND plane / signal and power / signal), first pass. Shrink it once placement settles.
+- **Rules:** 0.15 mm clearance, 0.2 mm default track and 0.6/0.3 mm vias. These are inside JLCPCB's standard 4-layer process.
+- **Placement:** connectors on the edges: panel and battery on the left, USB-C on top, the add-on and pod cables on the bottom. The nRF52840 module's antenna end is on the top edge; its footprint carries the keep-out. The E22 is top right, and the u.FL and static-drain inductor sit right at its ANT pad. The GND bond hole is bottom right, by the N bulkhead. Every other part is packed by schematic sheet near its group. That packing only gets parts onto the board: it is not a real placement.
+- **Checks:** no overlaps, and no schematic-parity errors. The remaining DRC items are expected for an unrouted board: unrouted nets, silkscreen overlaps, and the USB-C footprint's alignment holes at 0.19 mm from its own GND pads (library footprint, same net).
+
+**Still to do, by hand:**
+- Check that J1, J2, J6 and J7 face out of the board.
+- Group the charger's switching loop (Q1, D5, D2, L1, C1/C2) and the buck (U6, L2, C15/C16) tightly.
+- Route the 50 Ω feed from the ANT pad to the u.FL.
+- Place decoupling capacitors at their pins.
+- Route, refill zones, run DRC, and shrink the outline.
 
 ## Open items before layout
 
