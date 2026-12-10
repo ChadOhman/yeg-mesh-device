@@ -1,0 +1,76 @@
+# Per-Unit Cost: Target < $100 CAD per Deployed Node
+
+**Requirement R9:** a complete, deployable **Standard solar outdoor node** costs **under $100 CAD** in parts at a build of 25. That covers the board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna and mounting.
+
+This is separate from **development spend** (tools, eval boards, prototypes, test sensors) in [phase0-parts.md](phase0-parts.md). That is paid once, not per node.
+
+Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells, panels and enclosures; DigiKey/Mouser or JLCPCB parts for chips). Confirm them with a real quote at the end of Phase 0.
+
+---
+
+## 1. Solar outdoor node (rev A, qty 25)
+
+| Item | Choice | ~CAD | Notes / cost lever |
+|---|---|---|---|
+| PCB | 4-layer, ~60×50 mm, JLCPCB | 1.50 | |
+| Assembly | JLCPCB, setup + "extended part" fees spread over 25 boards | 3.00 | Drops to ~1.50 at qty 50 |
+| MCU module | **Ebyte E73-2G4M08S1C** or **Holyiot 18010** (nRF52840) | 7.00 | The Raytac MDBT50Q is ~12, so +5. Check DCC/DC-DC access and the −40 °C rating (§3 of the plan). |
+| LoRa module | **E22-900M22S** (SX1262 + TCXO) | 9.00 | A chip-down SX1262 in rev B saves ~3–4 |
+| Charger | **BQ25798** (MPPT, 2S LTO, NTC, **built-in ADC**) | 5.00 | Its ADC replaces the INA3221 (−3 and avoids the ~350 µA issue) |
+| 3V3 buck | TPS62840 + inductor | 1.50 | |
+| Low-voltage cutout + load switches | Voltage supervisor + 2 load switches | 1.50 | |
+| On-board sensors | AHT20 (box RH), LIS2DH12 (tilt). BMP280 footprint **DNP**. | 1.50 | Pressure comes from the BME280 pod. A BMP280 would clash with it at 0x76 ([pinmap §4](pinmap.md)). |
+| Connectors & passives | USB-C, u.FL, buttons, TVS, NTC, R/C | 4.00 | |
+| **Electronics subtotal** | | **≈ 35** | |
+| Outdoor T/RH/pressure pod | **BME280** on a tiny dual-footprint PCB (takes an SHT45 later) + 4-core cable through a cable gland | 8.00 | Read by stock MeshCore and Meshtastic. **Cable gland instead of M8 connectors** saves ~8. |
+| Radiation shield | DIY: stacked white plant saucers on threaded rod, or ASA print | 3.00 | A bought shield is 30–60 |
+| Battery | **2S1P LTO 18650** (2 cells) + 2S LTO balancer + nickel strip | 18.00 | ~6 Wh (Standard). Extended: 2S2P, +14. See below. |
+| Solar panel | 5 W, 6–12 V, budget | 13.00 | |
+| Enclosure | Polycarbonate IP65/67 junction box ~160×90×60 | 9.00 | Check the gasket temperature rating |
+| Vent, glands, desiccant | ePTFE vent + 2 cold-rated glands + silica gel | 4.00 | |
+| Antenna | **DIY ¼-wave ground plane** (brass rod + N chassis jack), tuned with the VNA | 5.00 | A fiberglass collinear is 25–100. A DIY antenna performs well on a mast. |
+| N bulkhead → u.FL pigtail | | 3.00 | |
+| Mounting & misc | Stainless hose clamps, silicone wire, conformal coating share | 5.00 | |
+| **Total** | | **≈ 92** | **About $8 under the limit** |
+
+### Two solar variants: same board, different pack (decided)
+| Variant | Pack | Energy | Cold-derated autonomy* | Pack cost | Unit total | Use at |
+|---|---|---|---|---|---|---|
+| **Standard** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~18 | **≈ $92** (meets R9) | Most sites, and sites that can be reached in winter |
+| **Extended** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~32 | **≈ $106** | Hard-to-reach or critical backbone sites, and any Standard site whose telemetry shows winter outages |
+
+Rules that keep the two interchangeable:
+- **One PCB, one enclosure, one firmware build.** The enclosure (~160×90×60 mm) fits a 2×2 cell block and the board, so a Standard node can be **upgraded in the field** by swapping the pack.
+- The pack plugs into a keyed 2-pin + balance connector. The balancer and NTC work with either pack (in 2S2P, each parallel pair acts as one cell).
+- Pack size is a **config setting** (capacity in mAh), so the state-of-charge estimate and alerts are right for each variant.
+
+\*At ~0.75 Wh/day (≈ 6 mA average). Every mA saved adds about 15% autonomy. The RX duty-cycle stretch goal (§6 of the plan) could push 2S1P toward 8–10 days at no extra cost.
+
+5–6 days rides out most Edmonton cold-cloudy spells. A long January inversion can last longer. The hardware low-voltage cutout means the node **switches off cleanly and comes back by itself** when the sun returns, rather than dying for good. Telemetry shows which sites need the bigger pack.
+
+## 2. Other node types (same PCB, populated differently)
+
+| Node | What's different | ~CAD |
+|---|---|---|
+| **Solar outdoor, Standard** (above) | 2S1P | **≈ 92** |
+| **Solar outdoor, Extended** | 2S2P | **≈ 106** |
+| **Powered outdoor** (mains/PoE site) | No panel. Smaller backup (2S1P LTO, kept). Fed by USB or DC from the indoor Pi/splitter. | ≈ 75 |
+| **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 30 |
+| Observer Pi (per powered site, not per node) | Pi 4/5 4 GB + PoE HAT + SD | ≈ 120–150, shared site infrastructure |
+
+## 3. Not included: Tier 3/4 site add-on kits
+
+These are **optional per-site kits**, not part of the device. They plug into the weather-meter port and the 1-wire pad.
+| Kit | ~CAD |
+|---|---|
+| Weather meter kit (wind speed and direction, rain) | 110–140 |
+| Ultrasonic snow-depth sensor | 150–200 |
+| DS18B20 ground-temperature probe | 5 |
+| PMSA003I air quality (powered sites only) | 60 |
+
+## 4. Further levers if prices come in high
+1. **Volume:** at qty 50–100, assembly fees, PCB and module prices all drop. Probably −$5 to −$10.
+2. **Rev B chip-down SX1262:** −$3 to −$4, but RF work and certification.
+3. **Drop the LIS2DH12:** −$1 (lose tilt/tamper detection).
+4. **3 W panel:** −$3 to −$5. A riskier winter energy margin. Decide after the Phase 0 winter data.
+5. **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).
