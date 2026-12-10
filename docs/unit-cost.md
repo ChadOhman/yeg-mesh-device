@@ -21,8 +21,8 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Low-voltage cutout + power path + load switches | TPS3808 + 2× LM66100 + 3× TPS22917 | 2.00 | |
 | Real-time clock | **RV-3028-C7** (LCSC C3019759, ~2.20 USD) + backup divider from the pack, no coin cell | 2.80 | Keeps time through brownouts and reboots; stock MeshCore reads it. See [schematic-revA.md](schematic-revA.md). |
 | On-board sensors | AHT20 (box RH), LIS2DH12 (tilt). BMP280 footprint **DNP**. | 1.50 | Pressure comes from the BME280 pod. A BMP280 would clash with it at 0x76 ([pinmap §4](pinmap.md)). |
-| Connectors & passives | USB-C, u.FL, buttons, TVS, NTC, R/C | 4.00 | |
-| **Electronics subtotal** | | **≈ 43** | |
+| Connectors & passives | USB-C, u.FL, buttons, NTC, R/C. ESD: **TVS2700** on the panel input + 3× **TPD4E05U06** on the pod and add-on cables (~0.75 USD together) | 4.50 | J8/J9 are bare pads (no JST), which offsets part of the ESD cost |
+| **Electronics subtotal** | | **≈ 42** (42.30) | |
 | Outdoor T/RH/pressure pod | **BME280** on a tiny dual-footprint PCB (takes an SHT45 later) + 4-core cable through a cable gland | 8.00 | Read by stock MeshCore and Meshtastic. **Cable gland instead of M8 connectors** saves ~8. |
 | Radiation shield | DIY: stacked white plant saucers on threaded rod, or ASA print | 3.00 | A bought shield is 30–60 |
 | Battery | **2S1P LTO 18650** (2 cells) + 2S LTO balancer + nickel strip | 18.00 | ~6 Wh (Standard). Extended: 2S2P, +14. See below. |
@@ -32,13 +32,13 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Antenna | **DIY ¼-wave ground plane** (brass rod + N chassis jack), tuned with the VNA | 5.00 | A fiberglass collinear is 25–100. A DIY antenna performs well on a mast. |
 | N bulkhead → u.FL pigtail | | 3.00 | |
 | Mounting & misc | Stainless hose clamps, silicone wire, conformal coating share | 5.00 | |
-| **Total** | | **≈ 100** | **At the limit** after adding the RTC: see the cost levers below |
+| **Total** | | **≈ 110** (110.30) | **About $10 over the R9 limit.** Until Dec 2026 this table stated ≈ 92, then 97, then 100, but the rows always summed about $10 higher. See [§4](#4-getting-back-under-100) for the way back. |
 
 ### Two solar variants: same board, different pack (decided)
 | Variant | Pack | Energy | Cold-derated autonomy* | Pack cost | Unit total | Use at |
 |---|---|---|---|---|---|---|
-| **Standard** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~18 | **≈ $100** (at the R9 limit) | Most sites, and sites that can be reached in winter |
-| **Extended** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~32 | **≈ $114** | Hard-to-reach or critical backbone sites, and any Standard site whose telemetry shows winter outages |
+| **Standard** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~18 | **≈ $110** (about $10 over R9) | Most sites, and sites that can be reached in winter |
+| **Extended** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~32 | **≈ $124** | Hard-to-reach or critical backbone sites, and any Standard site whose telemetry shows winter outages |
 
 Rules that keep the two interchangeable:
 - **One PCB, one enclosure, one firmware build.** The enclosure (~160×90×60 mm) fits a 2×2 cell block and the board, so a Standard node can be **upgraded in the field** by swapping the pack.
@@ -53,10 +53,10 @@ Rules that keep the two interchangeable:
 
 | Node | What's different | ~CAD |
 |---|---|---|
-| **Solar outdoor, Standard** (above) | 2S1P | **≈ 100** |
-| **Solar outdoor, Extended** | 2S2P | **≈ 114** |
-| **Powered outdoor** (mains/PoE site) | No panel. Smaller backup (2S1P LTO, kept). Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 83 |
-| **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 30 |
+| **Solar outdoor, Standard** (above) | 2S1P | **≈ 110** |
+| **Solar outdoor, Extended** | 2S2P | **≈ 124** |
+| **Powered outdoor** (mains/PoE site) | No panel. Smaller backup (2S1P LTO, kept). Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 97 (Standard minus the panel; plus a 12 V adapter or PoE splitter if the site has none) |
+| **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 47 (the fully populated board alone is ≈ 42; leaving the charger, power monitor and RTC unfitted saves about 7) |
 | Observer Pi (per powered site, not per node) | Pi 4/5 4 GB + PoE HAT + SD | ≈ 120–150, shared site infrastructure |
 
 ## 3. Not included: Tier 3/4 site add-on kits
@@ -69,9 +69,20 @@ These are **optional per-site kits**, not part of the device. They plug into the
 | DS18B20 ground-temperature probe | 5 |
 | PMSA003I air quality (powered sites only) | 60 |
 
-## 4. Further levers if prices come in high
-1. **Volume:** at qty 50–100, assembly fees, PCB and module prices all drop. Probably −$5 to −$10.
-2. **Rev B chip-down SX1262:** −$3 to −$4, but RF work and certification.
-3. **Drop the LIS2DH12:** −$1 (lose tilt/tamper detection).
-4. **3 W panel:** −$3 to −$5. A riskier winter energy margin. Decide after the Phase 0 winter data.
-5. **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).
+## 4. Getting back under $100
+
+R9 is set at a build of 25, so the Standard node needs about **$10.30** cut. No single lever does it without a trade-off:
+
+| Lever | Saves (CAD) | Trade-off |
+|---|---|---|
+| Build 50 instead of 25 (assembly fees, PCB and module price breaks) | 5–10 | R9 is defined at 25: needs more up-front money and enough sites |
+| 3 W panel instead of 5 W | 3–5 | Thinner winter energy margin. Decide after the Phase 0 winter data |
+| Ebyte E73 instead of the Raytac module | ~5 | Not certified for FCC/ISED, and no KiCad part |
+| Rev B chip-down SX1262 instead of the E22 | 3–4 | RF layout work and certification |
+| Drop the RTC | 2.80 | The node loses its time after every outage until the mesh resyncs it |
+| Drop the LIS2DH12 | 1 | No tilt/tamper detection |
+
+The only combinations that reach $10 without new certification risk are a **build of 50 plus a 3 W panel** (−8 to −15) or a **build of 50 plus dropping the RTC and tilt sensor** (−9 to −14). The other choice is to **raise R9 to about $110–115** and keep every feature.
+
+### Other notes
+- **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).

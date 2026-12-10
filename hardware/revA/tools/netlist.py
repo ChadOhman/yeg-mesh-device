@@ -12,6 +12,7 @@ R0603 = "Resistor_SMD:R_0603_1608Metric"
 R1206 = "Resistor_SMD:R_1206_3216Metric"
 C0402 = "Capacitor_SMD:C_0402_1005Metric"
 C0805 = "Capacitor_SMD:C_0805_2012Metric"
+C0603 = "Capacitor_SMD:C_0603_1608Metric"
 C1206 = "Capacitor_SMD:C_1206_3216Metric"
 PH = "Connector_JST:JST_PH_S{n}B-PH-K_1x0{n}_P2.00mm_Horizontal"
 
@@ -66,6 +67,13 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     C("C1", "10uF 50V X7R", "VCHG", fp=C1206),
     C("C2", "10uF 50V X7R", "VCHG", fp=C1206),
     FLAG("#FLG01", "VCHG"),
+    # Surge and ESD clamp right at J1 (panel cable). Flat clamp: 27 V standoff, VBR 29.3 V min,
+    # <= 34.1 V at 40 A 8/20 us, so the CN3722 (30 V abs max) sits behind D1 and 20 uF.
+    # Unidirectional: a reversed panel is clamped near -0.5 V (500 mA DC forward max, panel Isc ~0.3 A).
+    Part("U19", "Power_Protection:TVS2700DRV", "TVS2700", {
+        "4": "VIN_RAW", "5": "VIN_RAW", "6": "VIN_RAW", "1": "GND", "2": "GND", "3": "GND", "7": "GND"},
+         manufacturer="Texas Instruments", mpn="TVS2700DRVR", lcsc="C523797",
+         note="27 V standoff, VBR 29.3-33.9 V, clamp <= 34.1 V at 40 A 8/20 us, IEC 61000-4-2 level 4, -40 to +125 C (SLVSED6A)"),
 
     # --- CN3722 charger: VREG 5.36 V (2S LTO), ICH 1 A, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
     Part("U1", "yeg:CN3722", "CN3722", {
@@ -123,10 +131,14 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
 
     # --- Power monitor (stock MeshCore reads INA3221 at 0x42) ---
     Part("U4", "Power_Management:INA3221", "INA3221", {
-        "IN+1": "VIN_RAW", "IN-1": "VIN_SH", "IN+2": "VBAT_FUSED", "IN-2": "VBAT", "IN+3": "VSYS_OR", "IN-3": "VSYS",
+        "IN+1": "INA_IN1P", "IN-1": "INA_IN1N", "IN+2": "VBAT_FUSED", "IN-2": "VBAT", "IN+3": "VSYS_OR", "IN-3": "VSYS",
         "VS": "3V3_SW", "GND": "GND", "EP": "GND", "VPU": "3V3_SW", "SDA": "I2C_SDA", "SCL": "I2C_SCL",
         "A0": "I2C_SDA", "PV": None, "CRITICAL": None, "WARNING": None, "TC": None}),
     C("C12", "100nF", "3V3_SW"),
+    # Channel 1 sees the panel cable: 10 ohm in each input (TI's dV/dt protection, SBOS576 sec. 7.4.3)
+    R("R39", "10R", "VIN_RAW", "INA_IN1P", note="TI: 10 ohm in series with each input protects against dV/dt overstress"),
+    R("R40", "10R", "VIN_SH", "INA_IN1N"),
+    C("C30", "100nF 50V X7R", "INA_IN1P", "INA_IN1N", fp=C0603, note="Differential filter, TI recommends 0.1-1 uF"),
 
     # --- Low-voltage cutout: off below 4.20 V, on above 4.82 V (VSYS) ---
     Part("U5", "Power_Supervisor:TPS3808DBV", "TPS3808G01DBV", {
@@ -150,6 +162,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     "Input is 7.5-24 V only (CN3722 UVLO 6 V): a 12 V-class panel (Vmp ~17 V), or 12 V DC at powered sites with JP1 closed.",
     "USB-C VBUS powers the node through U3 but does not charge the battery.",
     "INA3221 inputs are rated 26 V: choose a panel whose cold Voc stays below 26 V.",
+    "U19 clamps surges and ESD on the panel input; R39/R40 (10 ohm) protect the INA3221 inputs behind it.",
 ])
 
 # ======================================================================= mcu
@@ -281,6 +294,12 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
 
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
     CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"]),
+    # ESD on every line of the pod cable: 0.5 pF/line, so the I2C bus is barely loaded
+    Part("U16", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
+        "1": "POD_3V3", "2": "I2C_SDA", "4": "I2C_SCL", "5": None, "3": "GND", "8": "GND",
+        "6": None, "7": None, "9": None, "10": None},
+         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714",
+         note="5.5 V standoff, VBR 6.5 V min, 0.5 pF, +/-12 kV contact, -40 to +125 C (SLVSBO7O). Place at J6"),
 
     # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
     CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"]),
@@ -290,6 +309,15 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     C("C27", "10nF", "RAIN"),
     R("R35", "10k", "VANE_ADC", "GND", note="Vane resistor network sits between VANE_PWR and VANE_ADC"),
     R("R36", "4.7k", "ONEWIRE", "AUX_3V3"),
+    # ESD on all six live lines of the add-on cable (two of the same part as U16)
+    Part("U17", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
+        "1": "AUX_3V3", "2": "WIND", "4": "RAIN", "5": "VANE_PWR", "3": "GND", "8": "GND",
+        "6": None, "7": None, "9": None, "10": None},
+         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
+    Part("U18", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
+        "1": "VANE_ADC", "2": "ONEWIRE", "4": None, "5": None, "3": "GND", "8": "GND",
+        "6": None, "7": None, "9": None, "10": None},
+         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
 
     # ESP32 companion (powered sites) and serial / expansion: bare pads, not assembled.
     # Only some sites use them, so a JST-PH on every board would be wasted area and cost.
@@ -300,7 +328,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
 ], notes=[
     "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, RV-3028 0x52, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
     "RTC backup: stock MeshCore sets the RV-3028 to Direct Switching Mode at boot; RTC_VBAK stays ~0.25 V below 3V3 (see docs/schematic-revA.md).",
-    "Field connectors (J6, J7) still need ESD protection and the cable gland plan before layout.",
+    "Field connectors: U16 (pod) and U17/U18 (add-ons) clamp ESD at J6/J7; place them at the connectors, GND straight to the plane.",
 ])
 
 SHEETS = [power, mcu, radio, io]

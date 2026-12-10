@@ -119,6 +119,20 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - INT and CLKOUT are unused (MeshCore turns CLKOUT off). EVI must not float, so it is tied to GND.
 - Range: −40 to +85 °C, matching the rest of the board's coldest parts.
 
+### Field connector protection
+- **Panel input (J1): U19, TI TVS2700** flat-clamp TVS (WSON-6 2×2 mm, LCSC C523797), right at the terminal. It has a 27 V standoff, breaks down at 29.3–33.9 V, and clamps at 34.1 V max with 40 A 8/20 µs. It is rated IEC 61000-4-2 level 4 and −40 to +125 °C (TI SLVSED6A).
+  - The standoff covers the panel rule already in place (cold Voc below 26 V). The CN3722 (30 V abs max) sits behind D1 and 20 µF, which soak up the few volts of overshoot during a surge.
+  - It is unidirectional, so a reversed panel is clamped near −0.5 V. Its DC forward rating is 500 mA, and a 5 W panel's short-circuit current is about 0.3 A. D1 already blocks reverse current into the charger.
+  - TI asks for input slew below 2.5 V/µs, or the device clamps briefly. The panel charging the input capacitors through D1 rises at well under 0.1 V/µs.
+- **INA3221 channel 1 (R39, R40, C30).** Its IN+1/IN−1 pins were wired straight to the panel cable, and they are rated only −0.3 to 26 V per pin. Following TI's guidance (SBOS576 §7.4.3), each input now has a 10 Ω series resistor, and a 100 nF differential capacitor sits across them. TI states that 10 Ω per input protects against dV/dt overstress up to the 26 V rating. The 10 µA input bias current gives a 0.1 mV error, which is negligible. A full-energy surge still drives the input above 26 V for microseconds through 10 Ω; that residual risk is accepted.
+- **Pod cable (J6): U16, TI TPD4E05U06** (USON-10, LCSC C138714) on POD_3V3, SDA and SCL. It has a 5.5 V standoff, breaks down at 6.5 V min and clamps at 10 V at 1 A. It is rated ±12 kV contact / ±15 kV air and −40 to +125 °C (TI SLVSBO7O). At 0.5 pF per line it barely loads the I²C bus, which matters on a cable run.
+- **Add-on cable (J7): U17 and U18**, two more TPD4E05U06s, cover all six live lines (AUX_3V3, WIND, RAIN, VANE_PWR, VANE_ADC, ONEWIRE). Using one part number for all three keeps the BOM short, and two of them cost less than one 6-channel TPD6E05U06.
+- **Not protected on purpose:**
+  - USB already has U8 (USBLC6-2SC6).
+  - The battery connector (J2) and the J8/J9 pads stay inside the enclosure.
+  - The u.FL antenna port has no ESD part, because a clamp diode would load the +22 dBm RF signal. Protect it at the antenna instead: bond the N bulkhead to the mast ground, and fit a gas-discharge arrester at the bulkhead or use a DC-grounded antenna.
+- **Layout:** place each clamp at its connector, with the shortest path to the ground plane, before the trace reaches anything else.
+
 ### Radio
 - The E22's TXEN is tied to its own DIO2 on the board, which is what both firmwares expect. RXEN goes to P0.17.
 - NSS has a 100 kΩ pull-up, so the radio stays deselected while the MCU boots.
@@ -150,7 +164,7 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
 2. **Charger PMOS:** chosen: **Q1 = Diodes DMP4065S-7** (SOT-23, LCSC C182476; check stock before ordering). From its datasheet (DS37646 rev 3): −40 V Vds, ±20 V Vgs, Rds(on) 100 mΩ max at Vgs −4.5 V (80 mΩ at −10 V), Qg 6.1 nC, Crss 40 pF, rated −55 to +150 °C; pins G/S/D match the symbol. The CN3722 drives the gate 5–8 V (typ. 6.5 V) below VCC, so a logic-level part is needed, and the datasheet's suggested parts (AO3407A, AO4459) are only −30 V, too close to a cold panel's open-circuit voltage. Loss is roughly 0.1–0.2 W in the worst case, fine for SOT-23. The DMP4065SQ is an AEC-Q101 drop-in; the Vishay Si2319CDS (−40 V, 108 mΩ max at −4.5 V) is the second source.
    **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz, 5.36 V) is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
-4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.
+4. **ESD and filtering:** done in the schematic (see Field connector protection). Still to do: the antenna side (mast bonding and an arrester at the N bulkhead).
 5. **RTC switchover margin:** on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 7. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).
