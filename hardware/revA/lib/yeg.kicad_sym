@@ -838,7 +838,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "yeg:TI_DLC_VSON-HR-8_1.5x2mm"
+		(property "Footprint" "Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -1047,7 +1047,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "yeg:Aosong_DFN-6_3x3mm_P1.0mm"
+		(property "Footprint" "yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm"
 			(at 0 0 0)
 			(effects
 				(font

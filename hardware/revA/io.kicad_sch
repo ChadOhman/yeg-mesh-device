@@ -586,7 +586,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "yeg:Aosong_DFN-6_3x3mm_P1.0mm"
+		(property "Footprint" "yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -2172,10 +2172,10 @@
 (global_label "3V3_SW" (shape passive) (at 403.86 44.45 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9993ba0c-9bad-5574-a6ff-59db2241df2d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 403.86 44.45 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Device:R") (at 434.34 40.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f829fffa-f0e4-5b02-ad4e-e7ea9de6797c")
   (property "Reference" "R32" (at 434.34 34.29 0) (effects (font (size 1.27 1.27))))
-  (property "Value" "100R" (at 434.34 46.99 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "330R" (at 434.34 46.99 0) (effects (font (size 1.27 1.27))))
   (property "Footprint" "Resistor_SMD:R_0402_1005Metric" (at 434.34 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at 434.34 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
-  (property "Note" "AHT20 datasheet supply RC filter" (at 434.34 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Note" "AHT20 datasheet fig. 16: 330-390 R supply filter" (at 434.34 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (pin "1" (uuid "10c4babf-c664-50dc-b89e-4c05de7c5eb2"))
   (pin "2" (uuid "c0e254c7-6096-509f-8b8f-c69fd9f39e85"))
   (instances (project "yeg-node" (path "/c322436c-e21d-59e5-bcb1-6544265d96eb/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395" (reference "R32") (unit 1))))
@@ -2184,9 +2184,10 @@
 (global_label "AHT_VDD" (shape passive) (at 434.34 44.45 270) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify right)) (uuid "b08ee3db-9755-57a1-85ed-b837b2f4214e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 434.34 44.45 0) (effects (font (size 1.27 1.27)) (hide yes))))
 (symbol (lib_id "Device:C") (at 464.82 40.64 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "03aa2bdf-947f-58ed-b22a-bb7350ac1ed0")
   (property "Reference" "C24" (at 464.82 34.29 0) (effects (font (size 1.27 1.27))))
-  (property "Value" "1uF" (at 464.82 46.99 0) (effects (font (size 1.27 1.27))))
-  (property "Footprint" "Capacitor_SMD:C_0402_1005Metric" (at 464.82 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Value" "10uF 6.3V X5R" (at 464.82 46.99 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 464.82 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at 464.82 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Note" "AHT20 datasheet: 10 uF required" (at 464.82 40.64 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (pin "1" (uuid "5a32d7df-58e2-5584-b13b-8387d90855ca"))
   (pin "2" (uuid "52acc78b-f1b1-55ed-a7a3-8548c0480b65"))
   (instances (project "yeg-node" (path "/c322436c-e21d-59e5-bcb1-6544265d96eb/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395" (reference "C24") (unit 1))))
@@ -2205,7 +2206,7 @@
 (symbol (lib_id "yeg:AHT20") (at 533.40 38.10 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f93b98af-594c-5463-a082-eafd3dc734ce")
   (property "Reference" "U13" (at 533.40 33.02 0) (effects (font (size 1.27 1.27))))
   (property "Value" "AHT20" (at 533.40 43.18 0) (effects (font (size 1.27 1.27))))
-  (property "Footprint" "yeg:Aosong_DFN-6_3x3mm_P1.0mm" (at 533.40 38.10 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm" (at 533.40 38.10 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at 533.40 38.10 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (pin "2" (uuid "23d20c91-7010-5c43-be52-381390c539ec"))
   (pin "4" (uuid "f6ccf810-f815-58f3-a0cc-79a74adb3066"))

@@ -2,18 +2,19 @@
 
 The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.kicad_pro`. A PDF of every sheet is in [yeg-node-revA.pdf](../hardware/revA/yeg-node-revA.pdf).
 
-**Status: first pass, not yet reviewed.** Every part is placed and every pin is connected by a net label, so connectivity is exact and checkable. Wires, layout-friendly grouping and footprints for three custom parts come next.
+**Status: first pass, not yet reviewed.** Every part is placed and every pin is connected by a net label, so connectivity is exact and checkable. Every part has a footprint. Wires and layout-friendly grouping come next.
 
 ## How the schematic is built
 
 - [tools/netlist.py](../hardware/revA/tools/netlist.py) is the source of truth: parts, values, and the net on every pin.
 - [tools/gen_schematic.py](../hardware/revA/tools/gen_schematic.py) turns it into the `.kicad_sch` files and the custom symbol library `lib/yeg.kicad_sym`. Run `python tools/gen_schematic.py` from `hardware/revA`.
+- [tools/gen_footprints.py](../hardware/revA/tools/gen_footprints.py) writes the custom footprints in `lib/yeg.pretty` (see [Footprints](#footprints)).
 - Once someone starts editing the schematic by hand in KiCad, stop regenerating it, or their edits will be overwritten.
 
 **Checks run on this version (KiCad 9.0.4 `kicad-cli`):**
 - **Netlist:** 114 nets, none with only one connection. Spot-checked the LoRa, I²C, reset and charger-status nets against [pinmap.md](pinmap.md).
 - **ERC:** 1 error, and it is intentional. The two LM66100 outputs are tied together, which is TI's ideal-diode OR circuit, but KiCad flags any two power outputs joined.
-- **Warnings that are not design problems:** 3 footprints that don't exist yet (E22, TPS62840 DLC, AHT20). Also about 100 "library not in configuration" warnings, because this machine's KiCad has no global symbol library table yet. KiCad offers to create one the first time it opens.
+- **Warnings that are not design problems:** about 100 "library not in configuration" warnings, because this machine's KiCad has no global symbol library table yet. KiCad offers to create one the first time it opens.
 
 ## Sheets
 
@@ -113,13 +114,24 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 | Part | Source | Status |
 |---|---|---|
 | E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic) | Check against the Ebyte manual before layout |
-| AHT20 | Three public symbols agree: 1 NC, 2 VDD, 3 SCL, 4 SDA, 5 GND, 6 NC | Check against the Aosong drawing; the datasheet's pin table is an image |
 | LIS2DH12 | Four public symbols agree | Check against ST datasheet |
-| TPS62840 DLC, CN3722 | Manufacturer datasheets | — |
+| TPS62840 DLC, CN3722, AHT20 | Manufacturer datasheets (AHT20: table 5) | — |
+
+## Footprints
+
+Every symbol pin has a matching pad (checked by script for all three parts below). The project's `fp-lib-table` registers `lib/yeg.pretty` as `yeg`.
+
+| Part | Footprint | Source of the dimensions |
+|---|---|---|
+| TPS62840DLC | KiCad stock `Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm` | Matches TI's DLC0008B drawing in the TPS62840 datasheet: 2.0 × 1.5 mm body, 8 leads at 0.5 mm pitch, 0.25 mm-wide lands, no thermal pad |
+| AHT20 | `yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm` | Aosong datasheet V1.0, fig. 8: 0.8 × 0.5 mm pads, 1.0 mm pitch, rows 2.0 mm apart. **No centre pad** (fig. 1 bottom view), so the similar 3 × 3 mm Si7020 footprint would be wrong. Pin 1 top-left, counter-clockwise (table 5). |
+| E22-900M22S | `yeg:Ebyte_E22-900M22S` | 14 × 20 mm body, 22 castellated pads at 1.27 mm pitch on the long edges, pads 1–3 and 20–22 grouped at one end. Nine public footprints agree on the pad pattern; two with outlines agree pad 1 is centred 1.0 mm from its end of the body. Pads are 2.0 × 0.9 mm, centred on the body edge. **Check against Ebyte's drawing before ordering boards.** |
+
+The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 and C24 now use 330 Ω and 10 µF.
 
 ## Open items before layout
 
-1. **Footprints:** draw `yeg:Ebyte_E22-900M22S`, `yeg:TI_DLC_VSON-HR-8_1.5x2mm` and `yeg:Aosong_DFN-6_3x3mm_P1.0mm`.
+1. **E22 footprint:** confirm the outline and pad positions against Ebyte's mechanical drawing (the user manual PDF), and lay a real module on a 1:1 paper print of the footprint.
 2. **Charger PMOS:** pick a part rated −40 V Vds and ±12 V or more Vgs, with Rds(on) under 100 mΩ. Check the CN3722 inductor ripple at 24 V in.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.

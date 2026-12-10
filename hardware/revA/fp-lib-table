@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "yeg")(type "KiCad")(uri "${KIPRJMOD}/lib/yeg.pretty")(options "")(descr "yeg-mesh-device custom footprints"))
+)

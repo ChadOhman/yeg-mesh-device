@@ -2856,7 +2856,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "yeg:TI_DLC_VSON-HR-8_1.5x2mm"
+		(property "Footprint" "Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -3679,7 +3679,7 @@
 (symbol (lib_id "yeg:TPS62840DLC") (at 142.24 142.24 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6980914f-05bc-5b52-b85b-529927342f13")
   (property "Reference" "U6" (at 142.24 134.62 0) (effects (font (size 1.27 1.27))))
   (property "Value" "TPS62840DLC" (at 142.24 149.86 0) (effects (font (size 1.27 1.27))))
-  (property "Footprint" "yeg:TI_DLC_VSON-HR-8_1.5x2mm" (at 142.24 142.24 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm" (at 142.24 142.24 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at 142.24 142.24 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (pin "2" (uuid "ad9f5d1a-88af-569a-ba9a-f887e9cd2566"))
   (pin "4" (uuid "d7264517-96c9-5646-b43b-88fd5b20489b"))

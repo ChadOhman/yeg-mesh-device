@@ -238,8 +238,8 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     R("R31", "4.7k", "I2C_SCL", "3V3_SW"),
 
     # On-board sensors
-    R("R32", "100R", "3V3_SW", "AHT_VDD", note="AHT20 datasheet supply RC filter"),
-    C("C24", "1uF", "AHT_VDD"),
+    R("R32", "330R", "3V3_SW", "AHT_VDD", note="AHT20 datasheet fig. 16: 330-390 R supply filter"),
+    C("C24", "10uF 6.3V X5R", "AHT_VDD", fp=C0805, note="AHT20 datasheet: 10 uF required"),
     FLAG("#FLG07", "AHT_VDD"),
     Part("U13", "yeg:AHT20", "AHT20", {"2": "AHT_VDD", "4": "I2C_SDA", "3": "I2C_SCL", "5": "GND", "1": None, "6": None}),
     Part("U14", "yeg:LIS2DH12", "LIS2DH12", {
