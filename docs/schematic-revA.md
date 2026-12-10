@@ -113,7 +113,7 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 
 | Part | Source | Status |
 |---|---|---|
-| E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic) | Check against the Ebyte manual before layout |
+| E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic); checked against Ebyte's pin table on the [product page](https://www.cdebyte.com/products/E22-900M22S/2) | All signal pins match. Pin 12 is the exception: Ebyte lists it as NRST ("module reset pin, low reset"), the symbols as GND. It is left unconnected, which is safe either way (pin 15 drives reset; nine other pads are ground). |
 | LIS2DH12 | Four public symbols agree | Check against ST datasheet |
 | TPS62840 DLC, CN3722, AHT20 | Manufacturer datasheets (AHT20: table 5) | — |
 
@@ -125,13 +125,13 @@ Every symbol pin has a matching pad (checked by script for all three parts below
 |---|---|---|
 | TPS62840DLC | KiCad stock `Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm` | Matches TI's DLC0008B drawing in the TPS62840 datasheet: 2.0 × 1.5 mm body, 8 leads at 0.5 mm pitch, 0.25 mm-wide lands, no thermal pad |
 | AHT20 | `yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm` | Aosong datasheet V1.0, fig. 8: 0.8 × 0.5 mm pads, 1.0 mm pitch, rows 2.0 mm apart. **No centre pad** (fig. 1 bottom view), so the similar 3 × 3 mm Si7020 footprint would be wrong. Pin 1 top-left, counter-clockwise (table 5). |
-| E22-900M22S | `yeg:Ebyte_E22-900M22S` | 14 × 20 mm body, 22 castellated pads at 1.27 mm pitch on the long edges, pads 1–3 and 20–22 grouped at one end. Nine public footprints agree on the pad pattern; two with outlines agree pad 1 is centred 1.0 mm from its end of the body. Pads are 2.0 × 0.9 mm, centred on the body edge. **Check against Ebyte's drawing before ordering boards.** |
+| E22-900M22S | `yeg:Ebyte_E22-900M22S` | 14 × 20 mm body, 22 castellated pads at 1.27 mm pitch on the long edges, pads 1–3 and 20–22 grouped at one end. Pad positions checked against Ebyte's dimension drawing (product page, Pin Definition tab): pads 1/22 centred 1.00 mm from one end and 11/12 2.00 mm from the other, 1.27 mm pitch, 5.57 mm between pads 3–4 and 19–20, all matching. The module's pads are 0.8 mm wide × 0.9 mm deep (bottom); our lands are 2.0 × 0.9 mm centred on the body edge, so they cover the module pad and leave 1 mm outside for the fillet. |
 
 The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 and C24 now use 330 Ω and 10 µF.
 
 ## Open items before layout
 
-1. **E22 footprint:** confirm the outline and pad positions against Ebyte's mechanical drawing (the user manual PDF), and lay a real module on a 1:1 paper print of the footprint.
+1. **E22 footprint:** pad positions and outline now match Ebyte's dimension drawing (done). Still to do: lay a real module on a 1:1 paper print of the footprint, and confirm what pin 12 is (Ebyte's manual PDF or a continuity check on a module) — it is left open until then.
 2. **Charger PMOS:** pick a part rated −40 V Vds and ±12 V or more Vgs, with Rds(on) under 100 mΩ. Check the CN3722 inductor ripple at 24 V in.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.

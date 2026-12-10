@@ -205,7 +205,11 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", 
     Part("U9", "yeg:E22-900M22S", "E22-900M22S", {
         "9": "3V3", "19": "LORA_NSS", "18": "LORA_SCK", "17": "LORA_MOSI", "16": "LORA_MISO", "15": "LORA_RST",
         "14": "LORA_BUSY", "13": "LORA_DIO1", "8": "E22_TXEN", "7": "E22_TXEN", "6": "LORA_RXEN",
-        "21": "RF_ANT", "GND": "GND"}),
+        "21": "RF_ANT",
+        # Pin 12: Ebyte's pin table lists it as NRST ("module reset, low"), older symbols as GND.
+        # Left open, it is safe either way: pin 15 drives reset, and nine other pads are ground.
+        "12": None,
+        "GND": "GND"}),
     C("C19", "22uF 6.3V X5R", "3V3", fp=C0805),
     C("C20", "100nF", "3V3"),
     R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),

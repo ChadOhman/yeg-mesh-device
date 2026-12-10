@@ -72,6 +72,9 @@ def footprint(name, descr, tags, pads, body_w, body_h, silk, ref_y, extra=()):
 
 def e22():
     # 14 x 20 mm module, castellated pads on the long edges, 1.27 mm pitch.
+    # Checked against Ebyte's dimension drawing (cdebyte.com product page, Pin Definition tab):
+    # pad 12 is 2.00 mm from its end, pad 22 1.00 mm, 5.57 mm between pads 19 and 20.
+    # Module pads are 0.8 wide x 0.9 deep; these lands cover them and extend 1 mm outside.
     # Pads 1-11 on the right edge from y=+9.0 up to -8.0 (gap between 3 and 4),
     # pads 12-22 on the left edge from -8.0 down to +9.0. Top view, counter-clockwise.
     ys = [9.0, 7.73, 6.46, 0.89, -0.38, -1.65, -2.92, -4.19, -5.46, -6.73, -8.0]
