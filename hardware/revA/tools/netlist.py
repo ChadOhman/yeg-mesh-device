@@ -238,6 +238,10 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", 
     R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),
     Part("J5", "Connector:Conn_Coaxial", "U.FL", {"1": "RF_ANT", "2": "GND"},
          "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"),
+    # Static drain for the antenna (docs/antenna-protection.md): a DC short, ~575 ohm at 915 MHz
+    L("L3", "100nH", "RF_ANT", "GND", "Inductor_SMD:L_0603_1608Metric",
+      note="Wire-wound RF inductor, self-resonance well above 915 MHz. Drains static from the radiator; "
+           "~27 dB return loss, ~0.01 dB loss. Not a surge path. Set the final value with the VNA. Place beside J5"),
 ], notes=[
     "TXEN is driven by the SX1262's DIO2 (tied on the board), as both firmwares expect. RXEN is P0.17.",
     "The TCXO is powered from DIO3 at 1.8 V (firmware setting).",
@@ -309,6 +313,11 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     C("C27", "10nF", "RAIN"),
     R("R35", "10k", "VANE_ADC", "GND", note="Vane resistor network sits between VANE_PWR and VANE_ADC"),
     R("R36", "4.7k", "ONEWIRE", "AUX_3V3"),
+    # Bonding point: a plated GND hole near J1/J6/J7, wired to the N bulkhead's ground lug
+    # (docs/antenna-protection.md), so field-cable surges leave the box without crossing the board
+    Part("H1", "Mechanical:MountingHole_Pad", "GND bond", {"1": "GND"},
+         "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
+         note="M3 plated hole on GND, beside the field connectors. Short heavy lead to the N bulkhead lug"),
     # ESD on all six live lines of the add-on cable (two of the same part as U16)
     Part("U17", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
         "1": "AUX_3V3", "2": "WIND", "4": "RAIN", "5": "VANE_PWR", "3": "GND", "8": "GND",

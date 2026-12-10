@@ -67,6 +67,7 @@ These are **optional per-site kits**, not part of the device. They plug into the
 | Weather meter kit (wind speed and direction, rain) | 110–140 |
 | Ultrasonic snow-depth sensor | 150–200 |
 | DS18B20 ground-temperature probe | 5 |
+| N-type gas-discharge antenna arrester (exposed sites only, [antenna-protection.md](antenna-protection.md)) | 30–40 |
 | PMSA003I air quality (powered sites only) | 60 |
 
 ## 4. Getting back under $100

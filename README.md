@@ -27,6 +27,7 @@ Costs are rough CAD parts estimates at a build of 25.
 | [docs/pinmap.md](docs/pinmap.md) | nRF52840 pin map derived from the MeshCore and Meshtastic ProMicro variant files. This is the schematic contract. |
 | [docs/unit-cost.md](docs/unit-cost.md) | Per-node parts cost for each variant |
 | [docs/schematic-revA.md](docs/schematic-revA.md) | Rev A schematic: design decisions, component calculations, open items. The KiCad project is in [hardware/revA](hardware/revA/). |
+| [docs/antenna-protection.md](docs/antenna-protection.md) | Antenna static and lightning protection: bonding, arresters, mast grounding, which sites get what |
 | [docs/phase0-parts.md](docs/phase0-parts.md) | Phase 0 development parts list and budget, including a lean option |
 
 ## Phases
