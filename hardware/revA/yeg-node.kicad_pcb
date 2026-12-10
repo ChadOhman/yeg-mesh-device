@@ -27821,7 +27821,7 @@
 	(via
 		(at 125.6 102.9)
 		(size 0.45)
-		(drill 0.25)
+		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
 		(net 6)
 		(uuid "290bcec6-7460-4c7b-bc99-2cc7fe5703ba")
@@ -37557,7 +37557,7 @@
 	(via
 		(at 124.75 102.25)
 		(size 0.45)
-		(drill 0.25)
+		(drill 0.2)
 		(layers "F.Cu" "B.Cu")
 		(net 65)
 		(uuid "bb5eebda-70f8-49fb-8cae-a68a437743e9")
