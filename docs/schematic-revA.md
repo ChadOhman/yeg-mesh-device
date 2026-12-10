@@ -182,9 +182,22 @@ Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VA
 - **Placement:** connectors on the edges: panel and battery on the left, USB-C on top, the add-on and pod cables on the bottom. The nRF52840 module's antenna end is on the top edge; its footprint carries the keep-out. The E22 is top right, and the u.FL and static-drain inductor sit right at its ANT pad. The GND bond hole is bottom right, by the N bulkhead. Every other part is packed by schematic sheet near its group. That packing only gets parts onto the board: it is not a real placement.
 - **Checks:** no overlaps, and no schematic-parity errors. The remaining DRC items are expected for an unrouted board: unrouted nets, silkscreen overlaps, and the USB-C footprint's alignment holes at 0.19 mm from its own GND pads (library footprint, same net).
 
+**Switching loops (placed Dec 2026):** both switching converters are now placed as tight groups in the board's top-left and bottom-left. No other part sits inside either loop's outline. Distances are pad centre to pad centre:
+
+| Loop | Path | Distance |
+|---|---|---|
+| Charger hot loop (C1/C2 → Q1 → D5 → D2 → back to C1/C2) | C2+ → Q1 source / C1+ → Q1 source | 2.3 / 3.7 mm |
+| | Q1 drain → D5 anode | 2.9 mm |
+| | D5 cathode → L1 / → D2 cathode (switch node) | 3.7 / 6.0 mm |
+| | D2 anode → C1/C2 ground | 5.8 / 6.6 mm (also via the In1 GND plane) |
+| Charger output | L1 → R3 (sense) → C7/C8 | 2.7 mm to R3; C7/C8 at R3's battery end |
+| Charger gate drive | U1 DRV → Q1 gate | 9.0 mm (keep the trace short and direct, with a ground return under it) |
+| Buck (TPS62840) | C14 → U6 VIN / U6 SW → L2 / L2 → C15 | 2.5 / 1.9 / 2.4 mm |
+
+The three SMA diodes (7 × 3.5 mm) set the charger loop's size. Rev B could use smaller 3 A Schottkys in SMAF or SOD-123F packages to shrink it noticeably. When routing, pour the switch node (CHG_SW) only as large as it needs to be, and keep it away from the antenna feed and the I²C lines.
+
 **Still to do, by hand:**
 - Check that J1, J2, J6 and J7 face out of the board.
-- Group the charger's switching loop (Q1, D5, D2, L1, C1/C2) and the buck (U6, L2, C15/C16) tightly.
 - Route the 50 Ω feed from the ANT pad to the u.FL.
 - Place decoupling capacitors at their pins.
 - Route, refill zones, run DRC, and shrink the outline.
