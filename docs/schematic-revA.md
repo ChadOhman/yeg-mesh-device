@@ -217,11 +217,13 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - **Track widths by net class:** 0.4 mm for the charger path (panel input through the switch, diodes, inductor, shunt and fuse to the battery; about 1 A); 0.3 mm for VSYS, 3V3, the buck switch node, VBUS and the switched rails; 0.2 mm for signals; 0.29 mm with 0.25 mm gaps for the antenna feed. Clearance is 0.15 mm, and tracks may neck to 0.1 mm at fine-pitch pads (JLCPCB's 4-layer process builds 0.09 mm).
 - **USB-C:** the fuse, ESD array and CC resistors moved next to the connector. Between the connector's 0.5 mm-pitch pins, D+ and CC2 drop through small 0.45/0.25 mm vias. VBUS from the right-hand pin squeezes past the connector's locating hole on a 0.2 mm neck at 0.2 mm from the hole; `yeg-node.kicad_dru` allows that one case. JLCPCB builds 0.2 mm, and the library footprint's own ground pads already sit 0.19 mm from those holes.
 - **How it was routed:** Freerouting 2.6 (autorouter) did the bulk from a Specctra export; the USB-C fan-out was finished by hand. Re-routing after any placement change means repeating both.
-- DRC still lists the USB-C footprint's 4 pad-to-hole warnings (from KiCad's library footprint, not the routing) and silkscreen overlaps.
+- DRC still lists the USB-C footprint's 4 pad-to-hole warnings, from KiCad's library footprint, not the routing.
+
+**Silkscreen (tidied Dec 2026):** reference labels are 0.9 mm text (0.8 mm where space is tight), each placed beside its part clear of pads, outlines, other labels and the board edge. DRC finds no silkscreen problems. 26 labels had no room in the dense groups around the chips and are hidden on the silkscreen; they still appear on the F.Fab assembly layer: C4–C9, C12, C13, C17, C22, F1, R2, R4, R6, R8, R12, R14, R17, R18, R20, R25, R35, R36, R39, R40 and U5.
 
 **Still to do, by hand:**
-- Check that J1, J2, J6 and J7 face out of the board.
-- Tidy the silkscreen (reference designators overlap pads and each other), then shrink the outline if there is room.
+- Check that J2 (battery) faces the right way for the pack lead; J1, J3, J6 and J7 face out of the board edges.
+- Shrink the outline if there is room.
 - Review the routing by eye, especially the charger loop, the USB pair and the ground returns, before generating Gerbers.
 
 ## Open items before layout
