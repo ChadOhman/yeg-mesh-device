@@ -1,0 +1,277 @@
+"""Rev A netlist: the source of truth for gen_schematic.py.
+
+Pin assignments follow docs/pinmap.md. Component values and their reasoning
+are in docs/schematic-revA.md. Net names are global across sheets.
+"""
+
+PAPER = "A2"
+SHEET_WIDTH, SHEET_HEIGHT = 594, 420
+
+R0402 = "Resistor_SMD:R_0402_1005Metric"
+R0603 = "Resistor_SMD:R_0603_1608Metric"
+R1206 = "Resistor_SMD:R_1206_3216Metric"
+C0402 = "Capacitor_SMD:C_0402_1005Metric"
+C0805 = "Capacitor_SMD:C_0805_2012Metric"
+C1206 = "Capacitor_SMD:C_1206_3216Metric"
+PH = "Connector_JST:JST_PH_S{n}B-PH-K_1x0{n}_P2.00mm_Horizontal"
+
+
+class Part:
+    def __init__(self, ref, lib_id, value, pins, footprint=None, dnp=False, **fields):
+        self.ref, self.lib_id, self.value = ref, lib_id, value
+        self.pins, self.footprint, self.dnp = dict(pins), footprint, dnp
+        self.fields = {k.replace("_", " ").title(): v for k, v in fields.items()}
+
+
+def R(ref, value, a, b, fp=R0402, dnp=False, **kw):
+    return Part(ref, "Device:R", value, {"1": a, "2": b}, fp, dnp, **kw)
+
+
+def C(ref, value, a, b="GND", fp=C0402, dnp=False, **kw):
+    return Part(ref, "Device:C", value, {"1": a, "2": b}, fp, dnp, **kw)
+
+
+def L(ref, value, a, b, fp, **kw):
+    return Part(ref, "Device:L", value, {"1": a, "2": b}, fp, **kw)
+
+
+def CONN(ref, value, nets, fp=None):
+    n = len(nets)
+    return Part(ref, f"Connector_Generic:Conn_01x{n:02d}", value,
+                {str(i + 1): net for i, net in enumerate(nets)}, fp or PH.format(n=n))
+
+
+def FLAG(ref, net):
+    return Part(ref, "power:PWR_FLAG", "PWR_FLAG", {"1": net}, "")
+
+
+class Sheet:
+    def __init__(self, name, file, title, comment, parts, notes=()):
+        self.name, self.file, self.title, self.comment = name, file, title, comment
+        self.parts, self.notes = parts, list(notes)
+
+
+# ======================================================================= power
+power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3V3", "Sheet 2 of 5", [
+    # --- Input: 12 V-class solar panel or 12 V DC (PoE splitter / adapter) ---
+    Part("J1", "Connector:Screw_Terminal_01x02", "VIN 7.5-24V", {"1": "VIN_RAW", "2": "GND"},
+         "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"),
+    R("R1", "0.1R 1%", "VIN_RAW", "VIN_SH", R1206, note="INA3221 ch1 shunt: input current"),
+    Part("D1", "Diode:SS34", "SS34", {"1": "VCHG", "2": "VIN_SH"}, "Diode_SMD:D_SMA"),
+    C("C1", "10uF 50V X7R", "VCHG", fp=C1206),
+    C("C2", "10uF 50V X7R", "VCHG", fp=C1206),
+    FLAG("#FLG01", "VCHG"),
+
+    # --- CN3722 charger: VREG 5.36 V (2S LTO), ICH 1 A, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
+    Part("U1", "yeg:CN3722", "CN3722", {
+        "15": "VCHG", "1": "CHG_VG", "7": "CHG_MPPT", "6": "CHG_TEMP", "8": "CHG_COM1", "9": "CHG_COM2",
+        "11": "CHG_COM3", "12": None, "16": "CHG_DRV", "13": "CHG_CSP", "14": "VBAT", "10": "CHG_FB",
+        "4": "CHG_STAT_N", "5": "GND", "3": "GND", "2": "GND"}),
+    C("C3", "100nF 50V", "CHG_VG", "VCHG"),
+    C("C4", "470pF", "CHG_COM1"),
+    R("R2", "120R", "CHG_COM2", "CHG_COM2_RC"),
+    C("C5", "220nF", "CHG_COM2_RC"),
+    C("C6", "100nF", "CHG_COM3"),
+    Part("Q1", "Transistor_FET:Q_PMOS_GSD", "PMOS -40V", {"1": "CHG_DRV", "2": "VCHG", "3": "CHG_SW"},
+         "Package_TO_SOT_SMD:SOT-23", note="Vds >= 40 V, Vgs >= +/-12 V, Rds(on) < 100 mOhm; part TBD"),
+    Part("D2", "Diode:SS34", "SS34", {"1": "CHG_SW", "2": "GND"}, "Diode_SMD:D_SMA"),
+    L("L1", "22uH 2A", "CHG_SW", "CHG_CSP", "Inductor_SMD:L_Bourns_SRN6045TA"),
+    R("R3", "0.2R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 1 A"),
+    C("C7", "10uF 16V X7R", "VBAT", fp=C0805),
+    C("C8", "10uF 16V X7R", "VBAT", fp=C0805),
+    R("R4", "243k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 243k/200k) + IB x 243k = 5.36 V"),
+    R("R5", "200k 1%", "CHG_FB", "GND"),
+    C("C9", "6.8pF C0G", "VBAT", "CHG_FB", note="C7 in CN3722 fig. 1; datasheet: 8 x (R6/R7) pF. Verify placement"),
+    R("R6", "750k 1%", "VCHG", "CHG_MPPT_A"),
+    R("R7", "750k 1%", "CHG_MPPT_A", "CHG_MPPT"),
+    Part("JP1", "Jumper:SolderJumper_2_Open", "MPPT: open=solar, closed=DC", {"1": "CHG_MPPT_A", "2": "CHG_MPPT"},
+         "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"),
+    R("R8", "100k 1%", "CHG_MPPT", "GND", note="VMPPT = 1.04 x (1 + Rtop/100k): 16.6 V open, 8.8 V closed"),
+    R("R9", "10k", "CHG_TEMP", "GND", note="Fixed: no charger temperature cutoff (see schematic doc)"),
+    R("R10", "0R", "CHG_TEMP", "BAT_NTC", dnp=True, note="Fit with R11 and remove R9 to use the pack NTC"),
+    R("R11", "27k 1%", "BAT_NTC", "GND", dnp=True),
+    R("R12", "100k", "CHG_STAT_N", "3V3"),
+
+    # --- Battery: 2S LTO pack with its own balancer ---
+    Part("J2", "Connector_Generic:Conn_01x03", "BATT 2S LTO", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
+         PH.format(n=3)),
+    Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
+    R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
+    FLAG("#FLG02", "VBAT"),
+    R("R14", "2M 1%", "VBAT", "VBAT_SENSE", note="pinmap.md section 3: always connected"),
+    R("R15", "1M 1%", "VBAT_SENSE", "GND"),
+    C("C10", "100nF", "VBAT_SENSE"),
+
+    # --- Power path: ideal-diode OR of battery and USB VBUS ---
+    Part("U2", "Power_Management:LM66100DCK", "LM66100",
+         {"VIN": "VBAT", "VOUT": "VSYS_OR", "~{CE}": "GND", "ST": None, "NC": None, "GND": "GND"}),
+    Part("U3", "Power_Management:LM66100DCK", "LM66100",
+         {"VIN": "VBUS", "VOUT": "VSYS_OR", "~{CE}": "GND", "ST": None, "NC": None, "GND": "GND"}),
+    R("R16", "0.1R 1%", "VSYS_OR", "VSYS", R1206, note="INA3221 ch3 shunt: system load"),
+    C("C11", "10uF 10V X7R", "VSYS", fp=C0805),
+    FLAG("#FLG03", "VSYS"),
+
+    # --- Power monitor (stock MeshCore reads INA3221 at 0x42) ---
+    Part("U4", "Power_Management:INA3221", "INA3221", {
+        "IN+1": "VIN_RAW", "IN-1": "VIN_SH", "IN+2": "VBAT_FUSED", "IN-2": "VBAT", "IN+3": "VSYS_OR", "IN-3": "VSYS",
+        "VS": "3V3_SW", "GND": "GND", "EP": "GND", "VPU": "3V3_SW", "SDA": "I2C_SDA", "SCL": "I2C_SCL",
+        "A0": "I2C_SDA", "PV": None, "CRITICAL": None, "WARNING": None, "TC": None}),
+    C("C12", "100nF", "3V3_SW"),
+
+    # --- Low-voltage cutout: off below 4.20 V, on above 4.82 V (VSYS) ---
+    Part("U5", "Power_Supervisor:TPS3808DBV", "TPS3808G01DBV", {
+        "VDD": "VSYS", "GND": "GND", "SENSE": "LVCO_SENSE", "~{MR}": None, "CT": None, "~{RESET}": "EN_3V3"}),
+    R("R17", "2.15M 1%", "VSYS", "LVCO_SENSE"),
+    R("R18", "200k 1%", "LVCO_SENSE", "GND"),
+    R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", note="Hysteresis"),
+    R("R20", "1M", "VSYS", "EN_3V3", note="Pull-up for open-drain RESET"),
+    C("C13", "100nF", "VSYS"),
+
+    # --- 3V3 buck, 60 nA Iq ---
+    Part("U6", "yeg:TPS62840DLC", "TPS62840DLC", {
+        "2": "VSYS", "4": "EN_3V3", "3": "GND", "6": "GND", "5": "BUCK_VSET", "7": "BUCK_SW", "8": "3V3", "1": "GND"}),
+    C("C14", "4.7uF 10V X7R", "VSYS", fp=C0805),
+    R("R21", "267k 1%", "BUCK_VSET", "GND", note="TPS62840 Table 1: 3.3 V"),
+    L("L2", "2.2uH", "BUCK_SW", "3V3", "Inductor_SMD:L_Cenker_CKCS201610"),
+    C("C15", "22uF 6.3V X5R", "3V3", fp=C0805),
+    FLAG("#FLG04", "3V3"),
+    FLAG("#FLG05", "GND"),
+], notes=[
+    "Input is 7.5-24 V only (CN3722 UVLO 6 V): a 12 V-class panel (Vmp ~17 V), or 12 V DC at powered sites with JP1 closed.",
+    "USB-C VBUS powers the node through U3 but does not charge the battery.",
+    "INA3221 inputs are rated 26 V: choose a panel whose cold Voc stays below 26 V.",
+])
+
+# ======================================================================= mcu
+GPIO = {
+    # LoRa (pinmap.md section 1)
+    "P1.11": "LORA_SCK", "P1.15": "LORA_MOSI", "P0.02": "LORA_MISO", "P1.13": "LORA_NSS",
+    "P0.10": "LORA_DIO1", "P0.29": "LORA_BUSY", "P0.09": "LORA_RST", "P0.17": "LORA_RXEN",
+    # board (pinmap.md sections 1, 3)
+    "P0.13": "EN_3V3_SW", "P0.31": "VBAT_SENSE", "P1.04": "I2C_SDA", "P0.11": "I2C_SCL",
+    "P1.00": "BTN", "P0.15": "LED", "P0.18": "NRESET",
+    # extras (pinmap.md section 5)
+    "P1.03": "EN_POD", "P1.08": "EN_AUX", "P0.16": "ACC_INT", "P1.12": "CHG_STAT_N",
+    "P1.14": "WIND", "P0.12": "RAIN", "P0.03": "VANE_ADC", "P1.10": "VANE_PWR", "P0.14": "ONEWIRE",
+    "P0.30": "NTC_ADC", "P0.04": "SPARE_P004", "P0.28": "SPARE_P028",
+    "P1.09": "ESP_EN", "P0.26": "ESP_UART_A", "P0.27": "ESP_UART_B",
+    "P0.06": "UART_P006", "P0.08": "UART_P008",
+}
+UNUSED = ["P0.00", "P0.01", "P0.05", "P0.07", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
+          "P1.01", "P1.02", "P1.05", "P1.06", "P1.07", "DCCH"]
+
+mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet 3 of 5", [
+    Part("U7", "RF_Module:MDBT50Q-1MV2", "MDBT50Q-1MV2", {
+        **GPIO, **{p: None for p in UNUSED},
+        "VDD": "3V3", "VDDH": "3V3", "VBUS": "VBUS", "D+": "USB_DP", "D-": "USB_DM", "GND": "GND",
+        "SWDIO": "SWDIO", "SWDCLK": "SWCLK"}),
+    C("C16", "10uF 6.3V X5R", "3V3", fp=C0805),
+    C("C17", "100nF", "3V3"),
+    C("C18", "4.7uF 10V X7R", "VBUS", fp=C0805),
+
+    # USB-C (device, USB 2.0)
+    Part("J3", "Connector:USB_C_Receptacle_USB2.0_16P", "USB-C", {
+        "VBUS": "VBUS_C", "GND": "GND", "SHIELD": "GND", "CC1": "USB_CC1", "CC2": "USB_CC2",
+        "D+": "USB_DP", "D-": "USB_DM", "SBU1": None, "SBU2": None},
+         "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal"),
+    Part("F2", "Device:Polyfuse", "500mA hold", {"1": "VBUS_C", "2": "VBUS"}, "Fuse:Fuse_1206_3216Metric"),
+    R("R22", "5.1k", "USB_CC1", "GND"),
+    R("R23", "5.1k", "USB_CC2", "GND"),
+    Part("U8", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6",
+         {"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": "GND"}),
+    FLAG("#FLG06", "VBUS"),
+
+    # SWD (Tag-Connect, no legs)
+    Part("J4", "Connector:Conn_ARM_SWD_TagConnect_TC2030-NL", "SWD TC2030", {
+        "VCC": "3V3", "GND": "GND", "~{RESET}": "NRESET", "SWCLK": "SWCLK", "SWDIO": "SWDIO", "SWO": None}),
+
+    # UI: user button, reset, LED (default off)
+    Part("SW1", "Switch:SW_Push", "USER", {"1": "BTN", "2": "GND"}, "Button_Switch_SMD:SW_SPST_TL3342"),
+    Part("SW2", "Switch:SW_Push", "RESET", {"1": "NRESET", "2": "GND"}, "Button_Switch_SMD:SW_SPST_TL3342"),
+    R("R24", "1k", "LED", "LED_A"),
+    Part("D3", "Device:LED", "GREEN", {"1": "GND", "2": "LED_A"}, "LED_SMD:LED_0603_1608Metric"),
+
+    # Board temperature (enclosure), read on P0.30
+    R("R25", "10k 1%", "3V3_SW", "NTC_ADC"),
+    Part("TH1", "Device:Thermistor_NTC", "10k B3950", {"1": "NTC_ADC", "2": "GND"}, R0402),
+], notes=[
+    "GPIO assignment follows docs/pinmap.md: ProMicro / faketec compatible, so stock MeshCore and Meshtastic builds run unchanged.",
+    "P0.09 / P0.10 are NFC pins: UICR NFCPINS must be set to GPIO (the bootloader does this on faketec boards).",
+    "No 32.768 kHz crystal: firmware uses LFRC, as on the ProMicro.",
+])
+
+# ======================================================================= radio
+radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", [
+    Part("U9", "yeg:E22-900M22S", "E22-900M22S", {
+        "9": "3V3", "19": "LORA_NSS", "18": "LORA_SCK", "17": "LORA_MOSI", "16": "LORA_MISO", "15": "LORA_RST",
+        "14": "LORA_BUSY", "13": "LORA_DIO1", "8": "E22_TXEN", "7": "E22_TXEN", "6": "LORA_RXEN",
+        "21": "RF_ANT", "GND": "GND"}),
+    C("C19", "22uF 6.3V X5R", "3V3", fp=C0805),
+    C("C20", "100nF", "3V3"),
+    R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),
+    Part("J5", "Connector:Conn_Coaxial", "U.FL", {"1": "RF_ANT", "2": "GND"},
+         "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"),
+], notes=[
+    "TXEN is driven by the SX1262's DIO2 (tied on the board), as both firmwares expect. RXEN is P0.17.",
+    "The TCXO is powered from DIO3 at 1.8 V (firmware setting).",
+    "Antenna: U.FL to a bulkhead N or SMA pigtail on the enclosure.",
+])
+
+# ======================================================================= io
+io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connectors", "Sheet 5 of 5", [
+    # Switched rails
+    Part("U10", "Power_Management:TPS22917DBV", "TPS22917", {
+        "VIN": "3V3", "ON": "EN_3V3_SW", "VOUT": "3V3_SW", "GND": "GND", "CT": None, "QOD": None}),
+    R("R27", "1M", "EN_3V3_SW", "GND", note="Off until firmware drives P0.13 high (both firmwares do)"),
+    C("C21", "1uF", "3V3_SW"),
+    Part("U11", "Power_Management:TPS22917DBV", "TPS22917", {
+        "VIN": "3V3", "ON": "EN_POD", "VOUT": "POD_3V3", "GND": "GND", "CT": None, "QOD": None}),
+    R("R28", "1M", "EN_POD", "3V3", note="On by default, so stock firmware sees the pod; P1.03 low turns it off"),
+    C("C22", "1uF", "POD_3V3"),
+    Part("U12", "Power_Management:TPS22917DBV", "TPS22917", {
+        "VIN": "3V3", "ON": "EN_AUX", "VOUT": "AUX_3V3", "GND": "GND", "CT": None, "QOD": None}),
+    R("R29", "1M", "EN_AUX", "GND", note="Off by default; add-on kits need custom firmware"),
+    C("C23", "1uF", "AUX_3V3"),
+
+    # I2C bus
+    R("R30", "4.7k", "I2C_SDA", "3V3_SW"),
+    R("R31", "4.7k", "I2C_SCL", "3V3_SW"),
+
+    # On-board sensors
+    R("R32", "100R", "3V3_SW", "AHT_VDD", note="AHT20 datasheet supply RC filter"),
+    C("C24", "1uF", "AHT_VDD"),
+    FLAG("#FLG07", "AHT_VDD"),
+    Part("U13", "yeg:AHT20", "AHT20", {"2": "AHT_VDD", "4": "I2C_SDA", "3": "I2C_SCL", "5": "GND", "1": None, "6": None}),
+    Part("U14", "yeg:LIS2DH12", "LIS2DH12", {
+        "9": "3V3_SW", "10": "3V3_SW", "4": "I2C_SDA", "1": "I2C_SCL", "2": "3V3_SW", "3": "GND",
+        "12": "ACC_INT", "11": None, "5": "GND", "6": "GND", "7": "GND", "8": "GND"}),
+    C("C25", "100nF", "3V3_SW"),
+
+    # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
+    CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"]),
+
+    # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
+    CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"]),
+    R("R33", "1M", "WIND", "3V3", note="Reed switch pull-up, always on so counts are never missed"),
+    C("C26", "1nF", "WIND", note="1 ms debounce: fast enough for ~40 Hz anemometer pulses"),
+    R("R34", "1M", "RAIN", "3V3"),
+    C("C27", "10nF", "RAIN"),
+    R("R35", "10k", "VANE_ADC", "GND", note="Vane resistor network sits between VANE_PWR and VANE_ADC"),
+    R("R36", "4.7k", "ONEWIRE", "AUX_3V3"),
+
+    # ESP32 companion (powered sites) and serial / expansion
+    CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"]),
+    CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"]),
+], notes=[
+    "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
+    "Field connectors (J6, J7) still need ESD protection and the cable gland plan before layout.",
+])
+
+SHEETS = [power, mcu, radio, io]
+
+ROOT_NOTES = [
+    "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-1MV2) + SX1262 (Ebyte E22-900M22S).",
+    "Pin-compatible with the ProMicro nRF52840 'faketec' target: see docs/pinmap.md.",
+    "Design notes and calculations: docs/schematic-revA.md.",
+    "Scaffold: every pin carries a global label. Draw wires as the schematic is refined.",
+]

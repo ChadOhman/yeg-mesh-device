@@ -95,7 +95,7 @@ MeshCore's `ProMicro` env enables: `ENV_INCLUDE_AHTX0`, `BME280`, `BMP280`, `INA
 | INA3221 | **0x42** (not the chip's 0x40 default) | ✅ | DNP. If fitted, strap its address pin for 0x42. |
 | INA219 | 0x40 | ✅ | Not used |
 | LPS22HB | (supported) | ❌ | Not used with stock builds |
-| BQ25798 charger | 0x6B | not a telemetry sensor | Our firmware code reads its ADC |
+| — | — | — | (The BQ25798 at 0x6B was dropped in rev A: the CN3722 charger has no I²C.) |
 | LIS2DH12 | 0x18 / 0x19 | not supported | Our firmware code |
 
 **Consequence for PLAN.md §8 (Tier 2 weather on stock firmware):**
@@ -117,7 +117,7 @@ These are nRF52840 GPIOs that **MeshCore's ProMicro `g_ADigitalPinMap` doesn't m
 | Sensor-pod rail enable (switched mode) | **P1.03** | Pull-down. With the solder jumper set to "always-on", stock firmware still sees the pod. |
 | Aux 5 V/12 V rail enable (DNP) | **P1.08** | Snow sensor / PM sensor at powered sites |
 | LIS2DH12 INT1 (wake on motion) | **P0.16** | |
-| BQ25798 /INT | **P1.12** | Open-drain. External pull-up to 3V3. |
+| CN3722 ~CHRG (charging) | **P1.12** | Open-drain. External pull-up to 3V3. Low while charging. |
 | Wind pulse (anemometer reed) | **P1.14** | ≥ 470 kΩ pull-up + RC debounce + TVS |
 | Rain pulse (tipping bucket reed) | **P0.12** | Same as wind |
 | Wind vane analog | **P0.03** (AIN1) | Divider powered from P1.10 only while reading |

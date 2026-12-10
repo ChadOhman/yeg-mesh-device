@@ -1,0 +1,127 @@
+# Rev A schematic: design notes
+
+The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.kicad_pro`. A PDF of every sheet is in [yeg-node-revA.pdf](../hardware/revA/yeg-node-revA.pdf).
+
+**Status: first pass, not yet reviewed.** Every part is placed and every pin is connected by a net label, so connectivity is exact and checkable. Wires, layout-friendly grouping and footprints for three custom parts come next.
+
+## How the schematic is built
+
+- [tools/netlist.py](../hardware/revA/tools/netlist.py) is the source of truth: parts, values, and the net on every pin.
+- [tools/gen_schematic.py](../hardware/revA/tools/gen_schematic.py) turns it into the `.kicad_sch` files and the custom symbol library `lib/yeg.kicad_sym`. Run `python tools/gen_schematic.py` from `hardware/revA`.
+- Once someone starts editing the schematic by hand in KiCad, stop regenerating it, or their edits will be overwritten.
+
+**Checks run on this version (KiCad 9.0.4 `kicad-cli`):**
+- **Netlist:** 114 nets, none with only one connection. Spot-checked the LoRa, I²C, reset and charger-status nets against [pinmap.md](pinmap.md).
+- **ERC:** 1 error, and it is intentional. The two LM66100 outputs are tied together, which is TI's ideal-diode OR circuit, but KiCad flags any two power outputs joined.
+- **Warnings that are not design problems:** 3 footprints that don't exist yet (E22, TPS62840 DLC, AHT20). Also about 100 "library not in configuration" warnings, because this machine's KiCad has no global symbol library table yet. KiCad offers to create one the first time it opens.
+
+## Sheets
+
+| Sheet | Contents |
+|---|---|
+| Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
+| MCU | Raytac MDBT50Q-1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
+| Radio | E22-900M22S, u.FL |
+| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, pod / add-on / ESP32 / serial connectors |
+
+## Decisions made for rev A
+
+### MCU module: Raytac MDBT50Q-1MV2
+- It has FCC/ISED certification, and KiCad has an official symbol and footprint for it. All 48 GPIOs are broken out, so every pin in [pinmap.md](pinmap.md) is reachable.
+- It costs about $5 more than an E73, which takes the Standard node from about $92 to about $97 ([unit-cost.md](unit-cost.md)).
+- **Supply:** VDD and VDDH are both on 3V3, which is the module's normal-voltage mode. Its internal DC/DC regulator is used, and DCCH is not connected.
+
+### Charger: CN3722, set by resistors, not BQ25798
+- **Why it changed:** the BQ25798 can only be set to LTO voltages over I²C. It also returns to its defaults about 40 s after firmware stops talking to it, and stock MeshCore and Meshtastic never talk to it. With stock firmware the pack would only charge to 4.2 V.
+- **What the CN3722 does instead:** its charge voltage is set by resistors, so any firmware gets a full charge. It has MPPT, works at −40 °C, and costs well under $1.
+- **Power telemetry:** stock MeshCore reads an INA3221 at 0x42, so one is fitted ([§ Power monitor](#power-monitor)).
+
+| Setting | Value | Calculation |
+|---|---|---|
+| Charge voltage | **5.36 V** (2.68 V per cell) | 2.416 V × (1 + 243k/200k) + 50 nA × 243k |
+| Overvoltage trip | 5.79 V (2.9 V per cell) | 1.08 × VREG. LTO's limit is about 3.0 V per cell. |
+| Charge current | **1 A** | 200 mV / 0.2 Ω. A 5 W panel can't supply more than about 0.9 A into the pack anyway. |
+| Trickle charge | 150 mA below 3.57 V | 15 % of 1 A, below 66.7 % of VREG |
+| Termination / recharge | 95 mA / 5.13 V | 9.5 % of 1 A / 95.8 % of VREG |
+| MPPT, JP1 open (solar) | **16.6 V** at 25 °C | 1.04 V × (1 + 1.5M/100k). The −0.4 %/°C tempco tracks a panel's Vmp in the cold. |
+| MPPT, JP1 closed (12 V DC) | 8.8 V | 1.04 V × (1 + 750k/100k). This must stay below the DC supply voltage, or the charger won't start. |
+
+**Consequences for the plan:**
+- **Input is 7.5–24 V only.** The CN3722's UVLO is about 6 V, so a 6 V panel won't work. Use a **12 V-class panel (Vmp about 17 V)**. At powered sites, use **12 V DC** from the PoE splitter or an adapter, with JP1 closed.
+- **USB-C does not charge the battery.** It powers the node through the second ideal diode, and handles programming and the Pi observer link.
+- **Choose a panel whose cold Voc stays below about 26 V.** That limit comes from the INA3221's inputs. A 36-cell panel's 21.6 V Voc rises about 20 % at −40 °C.
+- **Battery drain from the charger at night** is about 5–15 µA into the BAT pin plus 12 µA through the feedback divider. That is under 1 mAh/day, against about 144 mAh/day for the node.
+
+**Charger temperature input (TEMP):**
+- **Fitted by default:** a fixed 10 kΩ (R9), so the charger never stops for temperature.
+- **Why not a plain NTC:** with one, the charger would stop charging below about 0 °C, which is useless in Edmonton.
+- **Why not a tuned NTC network:** the TEMP pull-up current varies ±25 %. A network tuned for −30 °C would put the hot cutoff anywhere from about 36 to 61 °C, and a sunny summer enclosure could stop charging.
+- **Why this is acceptable:** LTO is the chemistry that best tolerates charging hot or cold, and the charge rate is low.
+- **Option:** a pack NTC can still be used by fitting R10 (0 Ω) and R11 (27 kΩ in parallel) and removing R9.
+- **Phase 0 action:** measure real enclosure temperatures and decide.
+
+### Power path and low-voltage cutout
+- **Power path:** two LM66100 ideal diodes OR the battery and USB VBUS into `VSYS`, which feeds the cutout and the buck.
+- **Cutout:** a TPS3808G01 watches `VSYS`. Its open-drain RESET drives the buck's EN directly, so below the threshold the whole node is off.
+- **Resistors:** R17 2.15 MΩ, R18 200 kΩ, hysteresis R19 13.7 MΩ, pull-up R20 1 MΩ.
+
+| | Calculated |
+|---|---|
+| Turns off when VSYS falls below | **4.20 V** (2.1 V per cell) |
+| Turns back on when VSYS rises above | **4.82 V** |
+| Divider current | about 2 µA |
+| Current while cut out | about 5 µA through the pull-up, plus the TPS3808's 2.4 µA |
+
+Over-temperature, overcharge and cell balancing are handled by the pack's own 2S LTO balancer board.
+
+### 3V3 buck: TPS62840DLC
+- VSET is 267 kΩ, which gives 3.3 V (datasheet table 1).
+- The inductor is 2.2 µH and the output capacitor 22 µF, from the datasheet's recommended combinations.
+- MODE is tied low (power-save) and STOP is tied low.
+- Its quiescent current is 60 nA. The input range of 1.8–6.5 V covers both the 2S LTO pack and USB.
+
+### Power monitor
+The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. Its shunts are 0.1 Ω each.
+
+| Channel | Measures | Shunt |
+|---|---|---|
+| 1 | Input (panel or DC) current and voltage | R1 |
+| 2 | Battery current, both directions | R13 |
+| 3 | System load (VSYS) | R16 |
+
+- **Known cost:** the INA3221 draws about 350 µA while running, and stock firmware never puts it to sleep. It sits on the switched `3V3_SW` rail.
+- **Upstream fix:** [meshcore-dev/MeshCore#4017](https://github.com/meshcore-dev/MeshCore/pull/4017) (open) sleeps power monitors between reads, which would fix this.
+- **Phase 0 action:** measure the real cost.
+
+### Switched rails: three TPS22917s
+
+| Rail | Enable | Default | Feeds |
+|---|---|---|---|
+| `3V3_SW` | P0.13 | Off until firmware drives it high. Both stock firmwares do. | INA3221, AHT20, LIS2DH12, I²C pull-ups, enclosure NTC |
+| `POD_3V3` | P1.03 | **On** (1 MΩ pull-up), so stock firmware sees the BME280 pod | Outdoor sensor pod |
+| `AUX_3V3` | P1.08 | Off | Tier 3 add-on kits, which need custom firmware anyway |
+
+The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even while the aux rail is off.
+
+### Radio
+- The E22's TXEN is tied to its own DIO2 on the board, which is what both firmwares expect. RXEN goes to P0.17.
+- NSS has a 100 kΩ pull-up, so the radio stays deselected while the MCU boots.
+- The antenna is a u.FL connector, with a pigtail to an N bulkhead on the enclosure.
+
+## Pin numbers taken from sources other than a manufacturer datasheet
+
+| Part | Source | Status |
+|---|---|---|
+| E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic) | Check against the Ebyte manual before layout |
+| AHT20 | Three public symbols agree: 1 NC, 2 VDD, 3 SCL, 4 SDA, 5 GND, 6 NC | Check against the Aosong drawing; the datasheet's pin table is an image |
+| LIS2DH12 | Four public symbols agree | Check against ST datasheet |
+| TPS62840 DLC, CN3722 | Manufacturer datasheets | — |
+
+## Open items before layout
+
+1. **Footprints:** draw `yeg:Ebyte_E22-900M22S`, `yeg:TI_DLC_VSON-HR-8_1.5x2mm` and `yeg:Aosong_DFN-6_3x3mm_P1.0mm`.
+2. **Charger PMOS:** pick a part rated −40 V Vds and ±12 V or more Vgs, with Rds(on) under 100 mΩ. Check the CN3722 inductor ripple at 24 V in.
+3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
+4. **ESD and filtering:** add them on the field connectors (input, pod, add-on kits) and choose a TVS for the input.
+5. **Layout groups:** decide which parts sit near the antenna and which near the switching nodes, then draw wires sheet by sheet.
+6. **Bench test in Phase 0:** a CN3722 module on a real 2S LTO pack at −30 °C (charge voltage, MPPT behaviour, night-time drain).

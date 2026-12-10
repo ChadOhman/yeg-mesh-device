@@ -24,7 +24,7 @@
 | R6 | Reflashable to future firmware (Meshtastic, Reticulum/RNode, ZephCore, whatever comes next) | See §3: the main board-design driver |
 | R7 | **Survives Edmonton winters unattended: −40 °C, weeks of low sun, snow and ice, no site visits from Nov to Mar** | See §7: the main power and mechanical driver |
 | R8 | 902–928 MHz (Canada/US) | Use the local MeshCore preset |
-| R9 | **< $100 CAD in parts per complete Standard solar outdoor node** (qty 25: board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna, mounting) | See [docs/unit-cost.md](docs/unit-cost.md). Standard (2S1P) **≈ $92**. Extended (2S2P) **≈ $106** is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
+| R9 | **< $100 CAD in parts per complete Standard solar outdoor node** (qty 25: board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna, mounting) | See [docs/unit-cost.md](docs/unit-cost.md). Standard (2S1P) **≈ $97**. Extended (2S2P) **≈ $111** is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
 
 ---
 
@@ -128,9 +128,10 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 | Variant | Input | Storage |
 |---|---|---|
 | **Solar** | Solar panel → MPPT charger | 2S LTO pack sized for ≥ 2 weeks (§7) |
-| **Powered** | USB-C 5 V from the Pi, or a **5–24 V DC terminal block** (from a PoE splitter or wall adapter) | Smaller 2S LTO pack to ride through outages |
+| **Powered** | **12 V DC** into the input terminal (from a PoE splitter or wall adapter, JP1 closed). USB-C from the Pi powers the node but does not charge. | Smaller 2S LTO pack to ride through outages |
 
-- Combine the inputs with an ideal-diode OR into one **BQ25798** charger. It has a wide input range, MPPT for solar, a 1–4S configurable charge voltage, and a TS/NTC input. It is a candidate: confirm it can be configured for LTO (§7).
+- **Charger: CN3722** (decided for rev A). Its charge voltage (5.36 V for 2S LTO), charge current and MPPT point are set by resistors, so stock firmware fully charges the pack. Input is 7.5–24 V: a **12 V-class panel** or 12 V DC. The BQ25798 was dropped because it needs firmware to hold its LTO settings. See [docs/schematic-revA.md](docs/schematic-revA.md).
+- Battery and USB VBUS are combined by an ideal-diode OR (2× LM66100) into the system rail.
 - **No PoE circuitry on the node.** Do PoE outside the board: a splitter, or the Pi's PoE HAT.
 - Leave room for an **inline SAW or cavity bandpass filter** at noisy urban powered sites.
 
@@ -152,8 +153,8 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **Why 2 in series:** 2 × 2.3–2.4 V nominal (charged to about 5.4–5.6 V) feeds the 3V3 buck well. A single cell (1.5–2.8 V) would need a boost converter.
 - **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. 14 days of autonomy ≈ 10.5 Wh. Derate about 30% for capacity loss at −40 °C and ageing → **≈ 15 Wh usable**. A 2S LTO pack of about 3–4 Ah (e.g. 2S2P of 18650/26650 LTO cells, or 2S of larger cylindrical cells) gives that.
 - **Two variants (decided), same board, enclosure and firmware:**
-  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $92. Most sites.
-  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $106. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
+  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $97. Most sites.
+  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $111. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
   - The enclosure fits the 2×2 block, so a Standard node **upgrades in the field by swapping the pack**. Pack capacity is a config setting, so state-of-charge estimates stay correct. The low-voltage cutout with hysteresis is what makes a short-autonomy pack safe: the node switches off cleanly and recovers by itself.
 - **Charger temperature window, configured for LTO:** charge from about −30 °C to +55 °C (from the cell datasheet). The NTC must be **taped to a cell**, not just placed on the PCB.
 - **Balancing:** 2S LTO needs at least passive balancing or matched cells. Add a balancer footprint and check the cell voltages during testing.
@@ -195,15 +196,15 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 2. **Sample, don't stream.** Sensors sleep at µA levels and are read every 5–15 min. Anything above about 100 µA while asleep goes behind a load switch.
 3. **No I²C address clashes.** SHT4x and INA226 both sit at 0x44, and MeshCore had a bug from exactly that clash. Use the **INA3221** (0x40), keep only one SHT4x on the bus, and use an AHT20 (0x38) for the second humidity point.
 4. **Outside air is measured outside the box,** in a radiation shield. A sensor inside a sun-heated enclosure only measures the enclosure.
-5. **Watch the idle current of "free" parts.** The INA3221 draws about 350 µA when converting continuously, which is about 6% of the whole budget. It must run in single-shot or power-down mode. If stock firmware leaves it converting, use the BQ25798's built-in ADC for power metrics instead.
+5. **Watch the idle current of "free" parts.** The INA3221 draws about 350 µA when converting continuously, which is about 6% of the whole budget. It must run in single-shot or power-down mode. Stock firmware leaves it converting today; [MeshCore#4017](https://github.com/meshcore-dev/MeshCore/pull/4017) (open) would fix that. Measure it in Phase 0.
 
 ### 8.2 What we measure
 
 **Tier 1: node health. Every node, nearly free.**
 | Metric | Source | Idle cost | Stock MeshCore? |
 |---|---|---|---|
-| Panel V/I, battery V/I (net charge/discharge), load current | INA3221 (3 channels) **or** BQ25798 internal ADC (VBUS, IBUS, VBAT, IBAT, TS) | ~0.5 µA power-down / 0 | INA3221 yes (flag). BQ25798 needs custom code. |
-| Pack temperature | NTC (BQ25798 TS pin or nRF ADC) | ~0 (switched divider) | Custom |
+| Panel V/I, battery V/I (net charge/discharge), load current | INA3221 (3 channels: input, battery, load) at 0x42 | ~0.5 µA power-down, ~350 µA converting | Yes (flag) |
+| Pack temperature | NTC on the nRF ADC (pack NTC optional on the charger) | ~0 (switched divider) | Custom |
 | MCU die temperature | nRF52840 TEMP peripheral | 0 | Partly (varies by build) |
 | **Enclosure humidity + temperature** (condensation/leak alarm) | AHT20 on board | ~0.25 µA | Yes (AHTX0) |
 | Noise floor, RSSI/SNR, packets RX/TX/forwarded/dupes, airtime, uptime | SX1262 + firmware stats | 0 | Yes (repeater stats) |
@@ -273,7 +274,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### 8.4 Hardware additions (rev A)
 - **On board, on the target's I²C pins:** AHT20, BMP280 **DNP** (fit it only with an SHT45 pod: it shares 0x76 with the BME280 pod), LIS2DH12 (interrupt pin to a spare GPIO).
-- **Power metrics come from the BQ25798's built-in ADC**, not an INA3221. That saves ~$3 and avoids the INA3221's idle draw, but needs our firmware code. **DNP INA3221 footprint** kept, so stock firmware can get power telemetry if wanted.
+- **Power metrics come from an INA3221 at 0x42**, which stock MeshCore reads. It sits on a switched rail; its idle draw is a known cost until firmware sleeps it.
 - **Sensor pod:** 4-core cable (3V3, GND, SDA, SCL) **through a cable gland to a screw terminal or JST**, not M8 connectors. That saves ~$8 per node. Add I²C TVS diodes and series resistors. Add a **solder jumper** for pod power, either always-on or load-switched:
   - *Always-on:* stock firmware sees the sensor.
   - *Switched:* a wet or damaged cable can't hold the bus down and hang boot (the failure mode in the MeshCore PR). Needs our firmware.
@@ -288,7 +289,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 0: prototype on the target we're copying (2–4 weeks, start now to catch this winter)
 - Full parts list: [docs/phase0-parts.md](docs/phase0-parts.md)
-- Buy: **ProMicro nRF52840 + E22-900M22S on a fakeTec PCB** (this is the target we copy), a 900 MHz antenna, **Nordic PPK2** (power profiler), an SWD probe (J-Link EDU Mini or Pico debugprobe), a **NanoVNA/LiteVNA**, a **tinySA Ultra**, and LTO cells plus a charger eval board (e.g. a BQ25798 EVM).
+- Buy: **ProMicro nRF52840 + E22-900M22S on a fakeTec PCB** (this is the target we copy), a 900 MHz antenna, **Nordic PPK2** (power profiler), an SWD probe (J-Link EDU Mini or Pico debugprobe), a **NanoVNA/LiteVNA**, a **tinySA Ultra**, and LTO cells plus two CN3722 charger modules (the rev A charger).
 - Pull the ProMicro `variant.h` from both MeshCore and Meshtastic and write **`docs/pinmap.md`**. That file is the contract the schematic must follow. Settle the battery ADC scaling question (§3, rule 5).
 - Flash the repeater, companion and room server builds. Measure current in each role.
 - Test room server + `set repeat on` and list which repeater features are missing.
@@ -302,14 +303,14 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 1: firmware decisions (in parallel)
 - Stock vs forked room server + repeat.
-- Custom metrics module (§8): reset reason and brown-out counts, pack NTC, BQ25798 ADC, accelerometer, wind/rain pulse counters, vane, snow depth, DS18B20, all as CayenneLPP channels. Plan to upstream it.
+- Custom metrics module (§8): reset reason and brown-out counts, pack NTC, INA3221, accelerometer, wind/rain pulse counters, vane, snow depth, DS18B20, all as CayenneLPP channels. Plan to upstream it.
 - Evaluate ZephCore power numbers.
 - Optional: prototype RX duty-cycle.
 
 ### Phase 2: custom PCB rev A (4–6 weeks)
 - KiCad, 4-layer: **nRF52840 module + E22-900M22S**, wired per `docs/pinmap.md`.
 - RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the u.FL, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
-- Power: solar MPPT + DC terminal + USB-C → ideal-diode OR → BQ25798 (2S LTO, NTC on the cell) → TPS62840 3V3. Hardware low-voltage cutout with hysteresis. Balancer footprint.
+- Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62840 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
 - USB-C (native), reset button, SWD Tag-Connect, Qwiic, UART header, DNP QSPI flash, DNP ESP32-C3 + load switch.
 - Sensors per §8.4: on-board AHT20, LPS22HB, INA3221, LIS2DH12. M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.
 - **BOM gate:** every part rated ≥ −40 °C. X7R/C0G only. No electrolytics. **Complete solar node ≤ $100 CAD at qty 25** ([unit-cost.md](docs/unit-cost.md)): get a real JLCPCB quote before ordering.
@@ -339,7 +340,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 7. **Which sites get Tier 3 weather** (wind, snow depth)? Those need a boom or mast space and custom firmware.
 8. ~~Where does the data go~~ **Decided:** Home Assistant (`meshcore-ha`) + back onto the mesh (on-demand bot, weather room server, and agreed `#yeg-wx` broadcasts).
 9. **Mesh etiquette:** who in the YEG MeshCore community signs off on a broadcast channel name and schedule?
-10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P (≈ $92) and Extended 2S2P (≈ $106), interchangeable on one board.
+10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P (≈ $97) and Extended 2S2P (≈ $111), interchangeable on one board.
 11. **Which planned sites are Extended?** List the sites that are hard to reach in winter, or are critical backbone links.
 
 ## References

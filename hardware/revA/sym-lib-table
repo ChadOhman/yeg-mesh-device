@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "yeg")(type "KiCad")(uri "${KIPRJMOD}/lib/yeg.kicad_sym")(options "")(descr "yeg-mesh-device custom symbols"))
+)
