@@ -333,6 +333,10 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     Part("H1", "Mechanical:MountingHole_Pad", "GND bond", {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad_Via",
          note="M3 plated hole on GND, beside the field connectors. Short heavy lead to the N bulkhead lug"),
+    # Mounting: four plain M3 holes near the corners to fix the board in the enclosure (the board was
+    # widened 7 mm on the left in Dec 2026 to make room for them; see docs/schematic-revA.md)
+    *[Part(h, "Mechanical:MountingHole", "M3 mount", {}, "MountingHole:MountingHole_3.2mm_M3",
+           note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5")],
     # ESD on all six live lines of the add-on cable (two of the same part as U16)
     Part("U17", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
         "1": "AUX_3V3", "2": "WIND", "4": "RAIN", "5": "VANE_PWR", "3": "GND", "8": "GND",
@@ -386,7 +390,7 @@ LCSC_BY_REF = {
     "U14": "C110926", "U15": "C3019759",
 }
 # Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/J9/JP1/H1 (pads and PCB features).
-NO_LCSC = {"J4", "J6", "J8", "J9", "JP1", "H1"}
+NO_LCSC = {"J4", "J6", "J8", "J9", "JP1", "H1", "H2", "H3", "H4", "H5"}
 
 
 def _apply_lcsc():

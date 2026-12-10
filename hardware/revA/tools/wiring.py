@@ -434,6 +434,7 @@ class Layout:
         """Parts with no anchor: a short rail per net, parts hanging from it."""
         D = Drawing(self.G, self.path)
         singles = [p for p in orphans if len(p.pins) == 1]
+        pinless = [p for p in orphans if not p.pins]
         orphans = [p for p in orphans if len(p.pins) > 1]
         groups = {}
         for p in orphans:
@@ -461,6 +462,11 @@ class Layout:
             D.wire(x0, 0, x0, GRID)
             D.power(p.pins[num], x0, GRID, "D")
             x0 += 15.24
+        for p in pinless:
+            # No pins at all (plain mounting holes): just the symbol, in a row
+            D.place(p, x0, 0, 0)
+            D.pts += [(x0 - 3, -4), (x0 + 3, 4)]
+            x0 += 10.16
         for f in flags:
             net = f.pins["1"]
             D.symbols.append(("part", f, x0, 0, 0))

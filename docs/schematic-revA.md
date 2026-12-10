@@ -177,7 +177,8 @@ Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VA
 
 `tools/gen_pcb.py` creates `yeg-node.kicad_pcb` from the exported netlist, **once**. It refuses to overwrite an existing board, because layout is hand work from here on. After that, use KiCad's *Update PCB from Schematic*.
 
-- **Board:** 75 × 60 mm, 4 layers (signal / GND plane / signal and power / signal), first pass. Shrink it once placement settles.
+- **Board:** 82 × 60 mm, 4 layers (signal / GND plane / signal and power / signal).
+- **Mounting (added Dec 2026):** four non-plated M3 holes, H2–H5, near the corners: (3.5, 3.5) and (3.5, 56.5) from the top-left corner, and (79, 12.5) and (78.5, 56.5). Each has a 5.7 mm keep-out with no copper on the outer layers, for a pan-head screw or a nylon standoff. The board was 75 mm wide, with the panel terminal and the add-on connector running into both left corners. Rather than move parts and re-route, the left edge moved out 7 mm. The top-right hole sits 9 mm below the corner to clear the radio module. H1 stays the separate plated ground-bond hole.
 - **Rules:** 0.15 mm clearance, 0.2 mm default track and 0.6/0.3 mm vias. These are inside JLCPCB's standard 4-layer process.
 - **Placement:** connectors on the edges: panel and battery on the left, USB-C on top, the add-on and pod cables on the bottom. The nRF52840 module's antenna end is on the top edge; its footprint carries the keep-out. The E22 is top right, and the u.FL and static-drain inductor sit right at its ANT pad. The GND bond hole is bottom right, by the N bulkhead. Every other part is packed by schematic sheet near its group. That packing only gets parts onto the board: it is not a real placement.
 - **Checks:** no overlaps, and no schematic-parity errors. The remaining DRC items are expected for an unrouted board: unrouted nets, silkscreen overlaps, and the USB-C footprint's alignment holes at 0.19 mm from its own GND pads (library footprint, same net).
@@ -223,7 +224,6 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 
 **Still to do, by hand:**
 - Check that J2 (battery) faces the right way for the pack lead; J1, J3, J6 and J7 face out of the board edges.
-- Shrink the outline if there is room.
 - Review the routing by eye, especially the charger loop, the USB pair and the ground returns, before generating Gerbers.
 
 ## Open items before layout
