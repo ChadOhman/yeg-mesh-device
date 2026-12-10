@@ -20,7 +20,8 @@ class Part:
     def __init__(self, ref, lib_id, value, pins, footprint=None, dnp=False, **fields):
         self.ref, self.lib_id, self.value = ref, lib_id, value
         self.pins, self.footprint, self.dnp = dict(pins), footprint, dnp
-        self.fields = {k.replace("_", " ").title(): v for k, v in fields.items()}
+        acronyms = {"mpn": "MPN", "lcsc": "LCSC"}
+        self.fields = {acronyms.get(k, k.replace("_", " ").title()): v for k, v in fields.items()}
 
 
 def R(ref, value, a, b, fp=R0402, dnp=False, **kw):
@@ -72,10 +73,15 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R2", "120R", "CHG_COM2", "CHG_COM2_RC"),
     C("C5", "220nF", "CHG_COM2_RC"),
     C("C6", "100nF", "CHG_COM3"),
-    Part("Q1", "Transistor_FET:Q_PMOS_GSD", "PMOS -40V", {"1": "CHG_DRV", "2": "VCHG", "3": "CHG_SW"},
-         "Package_TO_SOT_SMD:SOT-23", note="Vds >= 40 V, Vgs >= +/-12 V, Rds(on) < 100 mOhm; part TBD"),
+    Part("Q1", "Transistor_FET:Q_PMOS_GSD", "DMP4065S", {"1": "CHG_DRV", "2": "VCHG", "3": "CHG_SW"},
+         "Package_TO_SOT_SMD:SOT-23", manufacturer="Diodes Inc", mpn="DMP4065S-7", lcsc="C182476",
+         note="-40 V, +/-20 V Vgs, 100 mOhm max at Vgs -4.5 V, Qg 6.1 nC, -55 to +150 C (DS37646 rev 3). "
+              "CN3722 drives the gate ~6.5 V below VCC. DMP4065SQ is the AEC-Q101 drop-in"),
     Part("D2", "Diode:SS34", "SS34", {"1": "CHG_SW", "2": "GND"}, "Diode_SMD:D_SMA"),
-    L("L1", "22uH 2A", "CHG_SW", "CHG_CSP", "Inductor_SMD:L_Bourns_SRN6045TA"),
+    L("L1", "33uH 1.8A", "CHG_SW", "CHG_CSP", "Inductor_SMD:L_Bourns_SRN6045TA",
+      manufacturer="Bourns", mpn="SRN6045TA-330M",
+      note="Ripple 0.37 A at the 16.6 V MPPT point, 0.42 A at 24 V (CN3722 guide: 0.4 x ICH). "
+           "Irms 1.8 A, Isat 2.5 A, DCR 145 mOhm; peak ~1.2 A. AEC-Q200, -55 to +125 C"),
     R("R3", "0.2R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 1 A"),
     C("C7", "10uF 16V X7R", "VBAT", fp=C0805),
     C("C8", "10uF 16V X7R", "VBAT", fp=C0805),
