@@ -68,6 +68,7 @@ These are **optional per-site kits**, not part of the device. They plug into the
 | Ultrasonic snow-depth sensor | 150–200 |
 | DS18B20 ground-temperature probe | 5 |
 | N-type gas-discharge antenna arrester (exposed sites only, [antenna-protection.md](antenna-protection.md)) | 30–40 |
+| Quarter-wave stub antenna arrester, PolyPhaser QWP-NFNFB (hard-to-reach backbone towers, instead of the gas-discharge one) | about 172 |
 | PMSA003I air quality (powered sites only) | 60 |
 
 ## 4. Getting back under $100

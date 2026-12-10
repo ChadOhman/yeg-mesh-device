@@ -43,7 +43,16 @@ Add an **N-type gas-discharge (GDT) arrester** as the antenna entry, in place of
 - **Bonding:** its lug becomes the bonding point for steps 2 and 3 above.
 - **Insertion loss:** about 0.1 dB.
 - **Inspection:** check the gas tube after each storm season.
-- **Alternative:** a quarter-wave stub arrester, which is a DC short with nothing to wear out, suits a single-band 915 MHz node. It is usually dearer; price it before choosing.
+- **Alternative: a quarter-wave stub arrester.** It shorts the antenna side to ground at DC, so it also drains static, and it has nothing to wear out. It costs about six times as much as a GDT (priced Dec 2026):
+
+  | Part | Band | Price | Notes |
+  |---|---|---|---|
+  | PolyPhaser **QWP-NFNFB** (N F/F) | 800–2250 MHz | $132.99 USD (1–24), about $172 CAD from a Canadian reseller | Best fit. The N M/F version, QWP-NMNFB, is $143.99 USD |
+  | Fairview **FMSP1066** / Pasternack **PE73SP1066** (N M/F) | 800–2250 MHz | $181.99 USD from Pasternack; Fairview unpriced | Same class, dearer |
+  | Citel **PRC900-N/FF** | 870–900 MHz | $100 USD | **Does not cover 902–928 MHz. Do not use** |
+  | Unbranded "quarter-wave" N F/F (Alibaba) | Varies, often unstated | $4–6 USD, often 100-piece minimum | Unverified band and surge rating; some listings claim 0–6 GHz, which a quarter-wave stub cannot do |
+
+  **Recommendation:** use a GDT at exposed sites, which is a sixth of the price. Keep the PolyPhaser QWP for a few hard-to-reach backbone towers, where a worn-out gas tube would mean a climb. At about $172 CAD it costs more than the whole node. An unbranded stub could be tried on the VNA, which shows its band, and with an ohmmeter (centre pin shorted to the shell). Its surge rating cannot be checked, so do not rely on it at a tower.
 
 ## Grounding the mast
 
@@ -58,7 +67,7 @@ Add an **N-type gas-discharge (GDT) arrester** as the antenna entry, in place of
 |---|---|---|---|
 | Below the roofline, sheltered (most home sites) | ✅ | Optional | ✅ |
 | Rooftop mast above the roofline | ✅ | ✅ | ✅ |
-| Tower, hilltop or backbone repeater | ✅ | ✅ (or a stub arrester) | ✅ |
+| Tower, hilltop or backbone repeater | ✅ | ✅ (or a PolyPhaser QWP stub if the site is hard to reach) | ✅ |
 | Indoor companion | Not needed | — | — |
 
 ## Checks
@@ -77,6 +86,7 @@ Add an **N-type gas-discharge (GDT) arrester** as the antenna entry, in place of
 | Shunt RF inductor at J5 | Every node | 0.10 |
 | Ring lug, bonding lead, mast clamp bond | Every node | 3–5 (inside "Mounting & misc") |
 | GDT N arrester | Exposed sites only | 30–40 |
+| PolyPhaser QWP-NFNFB quarter-wave stub, instead of the GDT | Hard-to-reach backbone towers only | about 172 |
 | Mast grounding conductor and clamps | Per site, not per node | Depends on the site |
 
 The arrester is a per-site add-on, like the Tier 3/4 kits, and is not counted in the $100 target.
@@ -85,5 +95,4 @@ The arrester is a per-site add-on, like the Tier 3/4 kits, and is not counted in
 
 - Place L3 beside J5 and H1 beside the field connectors at layout. Both are in the rev A schematic.
 - Pick the inductor value and part with the VNA on the first boards.
-- Price a quarter-wave stub arrester for backbone sites.
 - Get an electrician's sign-off on the mast grounding for a typical rooftop site.
