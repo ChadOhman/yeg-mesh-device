@@ -23,7 +23,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 | Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
 | MCU | Raytac MDBT50Q-1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
 | Radio | E22-900M22S, u.FL |
-| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, pod / add-on / ESP32 / serial connectors |
+| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, RV-3028 RTC, pod and add-on connectors, ESP32 and serial pads (not assembled) |
 
 ## Decisions made for rev A
 
@@ -103,6 +103,11 @@ The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. 
 | `AUX_3V3` | P1.08 | Off | Tier 3 add-on kits, which need custom firmware anyway |
 
 The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even while the aux rail is off.
+
+### ESP32 and serial / expansion: bare pads
+- **J8 (ESP32) and J9 (serial/expansion) are 2.54 mm through-hole pads, not assembled** (DNP). Only some sites use them, so a JST-PH on every board would waste money and about 150 mm² of board.
+- At a site that needs one, solder in a pin header, plug in Dupont leads, or solder wires straight to the pads. J9's pitch matches a standard USB-serial adapter lead.
+- They sit inside the enclosure, so they need no ESD protection beyond what the MCU already has.
 
 ### Real-time clock: RV-3028-C7
 - Keeps the time through brownouts, low-voltage cutouts and reboots, so a repeater doesn't need a clock sync after it comes back. Stock MeshCore finds it at **0x52** (`AutoDiscoverRTCClock`), with no build flag.

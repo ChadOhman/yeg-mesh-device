@@ -36,10 +36,14 @@ def L(ref, value, a, b, fp, **kw):
     return Part(ref, "Device:L", value, {"1": a, "2": b}, fp, **kw)
 
 
-def CONN(ref, value, nets, fp=None):
+def CONN(ref, value, nets, fp=None, dnp=False, **kw):
     n = len(nets)
     return Part(ref, f"Connector_Generic:Conn_01x{n:02d}", value,
-                {str(i + 1): net for i, net in enumerate(nets)}, fp or PH.format(n=n))
+                {str(i + 1): net for i, net in enumerate(nets)}, fp or PH.format(n=n), dnp, **kw)
+
+
+# Bare 2.54 mm through-hole pads, not assembled: take a pin header, Dupont leads or soldered wires.
+PADS = "Connector_PinHeader_2.54mm:PinHeader_1x{n:02d}_P2.54mm_Vertical"
 
 
 def FLAG(ref, net):
@@ -287,9 +291,12 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     R("R35", "10k", "VANE_ADC", "GND", note="Vane resistor network sits between VANE_PWR and VANE_ADC"),
     R("R36", "4.7k", "ONEWIRE", "AUX_3V3"),
 
-    # ESP32 companion (powered sites) and serial / expansion
-    CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"]),
-    CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"]),
+    # ESP32 companion (powered sites) and serial / expansion: bare pads, not assembled.
+    # Only some sites use them, so a JST-PH on every board would be wasted area and cost.
+    CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5), dnp=True,
+         note="Bare 2.54 mm pads, not assembled. Fit a header or solder wires at sites that use an ESP32"),
+    CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"], fp=PADS.format(n=6), dnp=True,
+         note="Bare 2.54 mm pads, not assembled. Fits a standard USB-serial adapter lead"),
 ], notes=[
     "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, RV-3028 0x52, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
     "RTC backup: stock MeshCore sets the RV-3028 to Direct Switching Mode at boot; RTC_VBAK stays ~0.25 V below 3V3 (see docs/schematic-revA.md).",
