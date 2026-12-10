@@ -130,7 +130,7 @@
         "min_text_height": 0.8,
         "min_text_thickness": 0.08,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.127,
+        "min_track_width": 0.1,
         "min_via_annular_width": 0.1,
         "min_via_diameter": 0.45,
         "solder_mask_to_copper_clearance": 0.0,
@@ -270,6 +270,42 @@
         "via_diameter": 0.6,
         "via_drill": 0.3,
         "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PWR_HI",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.25,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "PWR",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
@@ -281,6 +317,86 @@
       {
         "netclass": "RF_50R",
         "pattern": "RF_ANT"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VIN_RAW"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VIN_SH"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VCHG"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "CHG_SW"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "CHG_Q"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VBAT"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "VBAT_FUSED"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "/Power/VBAT_PACK"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "/Power/CHG_CSP"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "INA_IN1P"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "/Power/INA_IN1N"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "VSYS"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "VSYS_OR"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "3V3"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "3V3_SW"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "BUCK_SW"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "VBUS_C"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "POD_3V3"
+      },
+      {
+        "netclass": "PWR",
+        "pattern": "AUX_3V3"
       }
     ]
   },

@@ -213,9 +213,16 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 
 **Antenna feed (routed Dec 2026):** RF_ANT runs 8.9 mm on F.Cu from the E22's ANT pad to the SMA centre pin as grounded coplanar waveguide: 0.29 mm track, 0.25 mm gaps to a top-layer ground pour, In1 ground 0.21 mm below (JLC04161H-7628, εr ≈ 4.4–4.6). That computes to 49–50 Ω. A 45° corner, GND vias stitching the pour along the line, and L3 (the 100 nH DC-to-ground shunt) sitting on the line. Net class RF_50R holds the width and gap. Order the boards with JLCPCB's impedance control on, and the JLC04161H-7628 stack-up, so the 0.21 mm dielectric is guaranteed.
 
+**Routing (done Dec 2026):** every connection is routed: about 2.6 m of track and 213 vias. Top layer and inner layer 2 carry most signals, In1 is the unbroken ground plane, and the bottom is a third routing layer. DRC finds no unconnected nets, no copper errors and no differences from the schematic.
+- **Track widths by net class:** 0.4 mm for the charger path (panel input through the switch, diodes, inductor, shunt and fuse to the battery; about 1 A); 0.3 mm for VSYS, 3V3, the buck switch node, VBUS and the switched rails; 0.2 mm for signals; 0.29 mm with 0.25 mm gaps for the antenna feed. Clearance is 0.15 mm, and tracks may neck to 0.1 mm at fine-pitch pads (JLCPCB's 4-layer process builds 0.09 mm).
+- **USB-C:** the fuse, ESD array and CC resistors moved next to the connector. Between the connector's 0.5 mm-pitch pins, D+ and CC2 drop through small 0.45/0.25 mm vias. VBUS from the right-hand pin squeezes past the connector's locating hole on a 0.2 mm neck at 0.2 mm from the hole; `yeg-node.kicad_dru` allows that one case. JLCPCB builds 0.2 mm, and the library footprint's own ground pads already sit 0.19 mm from those holes.
+- **How it was routed:** Freerouting 2.6 (autorouter) did the bulk from a Specctra export; the USB-C fan-out was finished by hand. Re-routing after any placement change means repeating both.
+- DRC still lists the USB-C footprint's 4 pad-to-hole warnings (from KiCad's library footprint, not the routing) and silkscreen overlaps.
+
 **Still to do, by hand:**
 - Check that J1, J2, J6 and J7 face out of the board.
-- Route, refill zones, run DRC, and shrink the outline.
+- Tidy the silkscreen (reference designators overlap pads and each other), then shrink the outline if there is room.
+- Review the routing by eye, especially the charger loop, the USB pair and the ground returns, before generating Gerbers.
 
 ## Open items before layout
 

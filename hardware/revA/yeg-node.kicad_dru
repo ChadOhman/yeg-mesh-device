@@ -1,0 +1,7 @@
+(version 1)
+
+# USB-C (J3): its VBUS pins sit right beside the connector's locating holes. JLCPCB builds
+# 0.2 mm from an NPTH to copper; the footprint's own GND pads are already at 0.19 mm.
+(rule "USB-C VBUS past the locating hole"
+  (constraint hole_clearance (min 0.2mm))
+  (condition "(A.NetName == 'VBUS_C' && B.memberOfFootprint('J3')) || (B.NetName == 'VBUS_C' && A.memberOfFootprint('J3'))"))
