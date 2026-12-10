@@ -32,7 +32,7 @@ If you want to spend less now, this is the minimum that still answers the Phase 
 | 1.1 | **fakeTec PCB** (gerbers from [gargomoma/fakeTec_pcb](https://github.com/gargomoma/fakeTec_pcb)), from JLCPCB | 5 (minimum order) | ~$2 (+ shipping) | Pick a revision with the **E22 footprint**. Check the repo's README for the latest recommended revision. |
 | 1.2 | **ProMicro nRF52840** (nice!nano v2 clone / "SuperMini nRF52840") | 5 | $6–10 | Get the version that ships with the **nice!nano UF2 bootloader**. One spare, since clone quality varies. |
 | 1.3 | **Ebyte E22-900M22S** (SX1262 **with TCXO**) | 5 | $10–15 | ⚠️ **Not the E22-900MM22S** (no TCXO): it drifts in the cold and needs the other firmware target. An HT-RA62 also works. |
-| 1.4 | u.FL (IPEX1) → SMA pigtail, 10–15 cm | 4 | $3 | For bench antennas |
+| 1.4 | u.FL (IPEX1) → SMA pigtail, 10–15 cm | 4 | $3 | For the bench modules' u.FL ports; the rev A board has an SMA jack itself |
 | 1.5 | 915 MHz bench whip antenna (SMA) | 4 | $8 | Bench and indoor use |
 | 1.6 | Headers, Li-ion cell for bench node | — | $10 | Node A can run from the PPK2 instead |
 
@@ -61,11 +61,11 @@ If you want to spend less now, this is the minimum that still answers the Phase 
 | 3.3 | Indicating silica-gel desiccant packs | 1 pack | $10 | Swap them at the spring visit |
 | 3.4 | **Cable glands rated −40 °C**, sized for the panel cable | 3 | $3 | Check the datasheet: many nylon glands are rated only to −20 °C |
 | 3.5 | **915 MHz fiberglass collinear antenna**, N-female, about 3–6 dBi | 1 | $60–150 | Mast-mounted. Check VSWR with the VNA. |
-| 3.6 | **N-female bulkhead → u.FL pigtail** | 2 | $8 | Through the enclosure wall |
+| 3.6 | **N-female bulkhead → SMA-male pigtail** | 2 | $8 | Through the enclosure wall, to the board's SMA jack |
 | 3.7 | Short low-loss coax jumper (LMR-240 class), N-male both ends, if the antenna is mounted away from the box | 1 | $25 | Keep it short. Loss matters more than length. |
 | 3.8 | Self-amalgamating tape + UV-rated electrical tape | 1 each | $15 | Weatherproof every outdoor RF joint |
 | 3.9 | Closed-cell foam sheet | 1 | $10 | Wrap the battery pack |
-| 3.10 | **Silicone conformal coating** (aerosol) + masking tape | 1 | $25 | Mask the u.FL, buttons, USB and SWD pads |
+| 3.10 | **Silicone conformal coating** (aerosol) + masking tape | 1 | $25 | Mask the SMA jack, buttons, USB and SWD pads |
 | 3.11 | Mast clamps / U-bolts, stainless hardware | 1 set | $20 | |
 
 ## 4. Measurement and programming tools

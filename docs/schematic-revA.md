@@ -23,7 +23,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 |---|---|
 | Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
 | MCU | Raytac MDBT50Q-1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
-| Radio | E22-900M22S, u.FL |
+| Radio | E22-900M22S, SMA jack |
 | Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, RV-3028 RTC, pod and add-on connectors, ESP32 and serial pads (not assembled) |
 
 ## Decisions made for rev A
@@ -135,13 +135,13 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - **Not protected on purpose:**
   - USB already has U8 (USBLC6-2SC6).
   - The battery connector (J2) and the J8/J9 pads stay inside the enclosure.
-  - The u.FL antenna port has no ESD part, because a clamp diode would load the +22 dBm RF signal. It is protected outside the board instead; see [antenna-protection.md](antenna-protection.md). The board's part of that plan is in the schematic: **L3** (100 nH shunt inductor, RF_ANT to GND beside J5) drains static from the radiator, and **H1** (plated M3 hole on GND near the field connectors) is wired to the bulkhead's ground lug.
+  - The SMA antenna port has no ESD part, because a clamp diode would load the +22 dBm RF signal. It is protected outside the board instead; see [antenna-protection.md](antenna-protection.md). The board's part of that plan is in the schematic: **L3** (100 nH shunt inductor, RF_ANT to GND beside J5) drains static from the radiator, and **H1** (plated M3 hole on GND near the field connectors) is wired to the bulkhead's ground lug.
 - **Layout:** place each clamp at its connector, with the shortest path to the ground plane, before the trace reaches anything else.
 
 ### Radio
 - The E22's TXEN is tied to its own DIO2 on the board, which is what both firmwares expect. RXEN goes to P0.17.
 - NSS has a 100 kΩ pull-up, so the radio stays deselected while the MCU boots.
-- The antenna is a u.FL connector, with a pigtail to an N bulkhead on the enclosure.
+- The antenna port is a vertical through-hole SMA jack (J5, BAT Wireless BWSMA-KE-Z001, −65 to +165 °C), with an SMA-male pigtail to an N bulkhead on the enclosure. An SMA screws on and survives hundreds of matings; a u.FL is rated for about 30 and can pop off under vibration.
 
 ## Pin numbers taken from sources other than a manufacturer datasheet
 
@@ -211,9 +211,10 @@ The three SMA diodes (7 × 3.5 mm) set the charger loop's size. Rev B could use 
 
 To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R16, the buttons and the unfitted headers. It re-placed them next to the parts they connect to. C11, the VSYS bulk capacitor, sits 7 mm from R16; it is a bulk capacitor, and C13/C14 decouple that rail at its chips. SW1 is now on the top edge beside the USB-C.
 
+**Antenna feed (routed Dec 2026):** RF_ANT runs 8.9 mm on F.Cu from the E22's ANT pad to the SMA centre pin as grounded coplanar waveguide: 0.29 mm track, 0.25 mm gaps to a top-layer ground pour, In1 ground 0.21 mm below (JLC04161H-7628, εr ≈ 4.4–4.6). That computes to 49–50 Ω. A 45° corner, GND vias stitching the pour along the line, and L3 (the 100 nH DC-to-ground shunt) sitting on the line. Net class RF_50R holds the width and gap. Order the boards with JLCPCB's impedance control on, and the JLC04161H-7628 stack-up, so the 0.21 mm dielectric is guaranteed.
+
 **Still to do, by hand:**
 - Check that J1, J2, J6 and J7 face out of the board.
-- Route the 50 Ω feed from the ANT pad to the u.FL.
 - Route, refill zones, run DRC, and shrink the outline.
 
 ## Open items before layout

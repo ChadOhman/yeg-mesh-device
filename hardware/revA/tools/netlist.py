@@ -246,8 +246,10 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", 
     C("C19", "22uF 6.3V X5R", "3V3", fp=C0805),
     C("C20", "100nF", "3V3"),
     R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),
-    Part("J5", "Connector:Conn_Coaxial", "U.FL", {"1": "RF_ANT", "2": "GND"},
-         "Connector_Coaxial:U.FL_Hirose_U.FL-R-SMT-1_Vertical"),
+    Part("J5", "Connector:Conn_Coaxial", "SMA", {"1": "RF_ANT", "2": "GND"},
+         "Connector_Coaxial:SMA_Amphenol_132134_Vertical", manufacturer="BAT Wireless", mpn="BWSMA-KE-Z001",
+         note="Vertical through-hole SMA jack, -65 to +165 C. Screws on, unlike a u.FL (about 30 matings, can pop off). "
+              "Pigtail to the N bulkhead: SMA male to N female bulkhead"),
     # Static drain for the antenna (docs/antenna-protection.md): a DC short, ~575 ohm at 915 MHz
     L("L3", "100nH", "RF_ANT", "GND", "Inductor_SMD:L_0603_1608Metric",
       note="Wire-wound RF inductor, self-resonance well above 915 MHz. Drains static from the radiator; "
@@ -255,7 +257,7 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", 
 ], notes=[
     "TXEN is driven by the SX1262's DIO2 (tied on the board), as both firmwares expect. RXEN is P0.17.",
     "The TCXO is powered from DIO3 at 1.8 V (firmware setting).",
-    "Antenna: U.FL to a bulkhead N or SMA pigtail on the enclosure.",
+    "Antenna: SMA jack (J5) to an N female bulkhead on the enclosure, by an SMA-male pigtail.",
 ])
 
 # ======================================================================= io
@@ -379,7 +381,7 @@ LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
     "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C19653", "U6": "C2071859", "F1": "C20988",
     "J2": "C503478", "L2": "C354533", "U7": "C5118826", "U8": "C7519", "J3": "C3020560", "F2": "C43379",
-    "SW1": "C221895", "SW2": "C221895", "D3": "C12624", "TH1": "C95939", "J5": "C88374", "L3": "C74310",
+    "SW1": "C221895", "SW2": "C221895", "D3": "C12624", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
     "U14": "C110926", "U15": "C3019759",
 }

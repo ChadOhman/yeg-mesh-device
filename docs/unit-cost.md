@@ -21,7 +21,7 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Low-voltage cutout + power path + load switches | TPS3808 + 2× LM66100 + 3× TPS22917 | 2.00 | |
 | Real-time clock | **RV-3028-C7** (LCSC C3019759, ~2.20 USD) + backup divider from the pack, no coin cell | 2.80 | Keeps time through brownouts and reboots; stock MeshCore reads it. See [schematic-revA.md](schematic-revA.md). |
 | On-board sensors | AHT20 (box RH), LIS2DH12 (tilt). BMP280 footprint **DNP**. | 1.50 | Pressure comes from the BME280 pod. A BMP280 would clash with it at 0x76 ([pinmap §4](pinmap.md)). |
-| Connectors & passives | USB-C, u.FL, buttons, NTC, R/C. **−40 °C field connectors:** Molex Micro-Fit 3.0 for the battery (J2), Phoenix MC 1,5 pluggable headers for the pod (J6) and add-on cable (J7), and the pod's screw plug. ESD: **TVS2700** on the panel input + 3× **TPD4E05U06** on the pod and add-on cables (~0.75 USD together) | 10.50 | **Estimate, not yet priced at qty 25.** JST-PH (−25 °C) was replaced in Dec 2026 for the winter rule, adding about 6. Generic 3.81 mm pluggable blocks would cost about a tenth of Phoenix, but their −40 °C rating is unverified. J8/J9 are bare pads. |
+| Connectors & passives | USB-C, SMA jack, buttons, NTC, R/C. **−40 °C field connectors:** Molex Micro-Fit 3.0 for the battery (J2), Phoenix MC 1,5 pluggable headers for the pod (J6) and add-on cable (J7), and the pod's screw plug. ESD: **TVS2700** on the panel input + 3× **TPD4E05U06** on the pod and add-on cables (~0.75 USD together) | 10.50 | **Estimate, not yet priced at qty 25.** JST-PH (−25 °C) was replaced in Dec 2026 for the winter rule, adding about 6. Generic 3.81 mm pluggable blocks would cost about a tenth of Phoenix, but their −40 °C rating is unverified. J8/J9 are bare pads. |
 | **Electronics subtotal** | | **≈ 48** (48.30) | |
 | Outdoor T/RH/pressure pod | **BME280** on a tiny dual-footprint PCB (takes an SHT45 later) + 4-core cable through a cable gland | 8.00 | Read by stock MeshCore and Meshtastic. **Cable gland instead of M8 connectors** saves ~8. |
 | Radiation shield | DIY: stacked white plant saucers on threaded rod, or ASA print | 3.00 | A bought shield is 30–60 |
@@ -30,7 +30,7 @@ Prices are **rough CAD estimates as of Dec 2026** (AliExpress for modules, cells
 | Enclosure | Polycarbonate IP65/67 junction box ~160×90×60 | 9.00 | Check the gasket temperature rating |
 | Vent, glands, desiccant | ePTFE vent + 2 cold-rated glands + silica gel | 4.00 | |
 | Antenna | **DIY ¼-wave ground plane** (brass rod + N chassis jack), tuned with the VNA | 5.00 | A fiberglass collinear is 25–100. A DIY antenna performs well on a mast. |
-| N bulkhead → u.FL pigtail | | 3.00 | |
+| N bulkhead → SMA pigtail | | 3.00 | |
 | Mounting & misc | Stainless hose clamps, silicone wire, conformal coating share | 5.00 | |
 | **Total** | | **≈ 116** (116.30) | **About $16 over the R9 limit.** Until Dec 2026 this table stated ≈ 92, then 97, then 100, but the rows always summed about $10 higher. The −40 °C connectors added about 6 more. See [§4](#4-getting-back-under-100) for the way back. |
 

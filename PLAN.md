@@ -61,7 +61,7 @@ The nRF52840 and SX1262 are both rated for −40 to +85 °C, which covers R7 at 
 ### How "discrete" to go: staged
 | Stage | MCU | LoRa | RF effort | Certification | When |
 |---|---|---|---|---|---|
-| **Rev A** | Certified nRF52840 **module** (e.g. Raytac MDBT50Q-1MV2, Ebyte E73, Holyiot 18010) | **E22-900M22S** or HT-RA62 module (SX1262 + **TCXO** + RF switch) | Low: a 50 Ω trace to u.FL | Modules carry some approvals. Check each one, especially the Ebyte parts. | First boards |
+| **Rev A** | Certified nRF52840 **module** (e.g. Raytac MDBT50Q-1MV2, Ebyte E73, Holyiot 18010) | **E22-900M22S** or HT-RA62 module (SX1262 + **TCXO** + RF switch) | Low: a 50 Ω trace to an SMA jack | Modules carry some approvals. Check each one, especially the Ebyte parts. | First boards |
 | Rev B | Same module | **SX1262 placed directly on our PCB** (chip-down): TCXO, RF switch, matching network, optional SAW filter or LNA | High: needs a VNA and a spectrum analyzer | No modular approval for the radio | Once volume justifies the BOM saving, or we want a custom RF front-end |
 | Rev C (optional) | Chip-down nRF52840 (aQFN73, 4-layer, fine pitch) | Chip-down | Highest: 2.4 GHz antenna design too | Full system certification | Only at real volume |
 
@@ -166,13 +166,13 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - Use a panel with a sealed junction box and a cold-rated cable (§7.5).
 
 ### 7.4 Electronics
-- **Every part rated −40 °C or lower** (industrial grade). That includes the modules, charger, buck, load switches, ESD diodes, USB-C connector, u.FL and the battery holder. Add a "temp min" column to the BOM and fail any part above −40 °C.
+- **Every part rated −40 °C or lower** (industrial grade). That includes the modules, charger, buck, load switches, ESD diodes, USB-C connector, SMA jack and the battery holder. Add a "temp min" column to the BOM and fail any part above −40 °C.
 - **TCXO is mandatory.** A plain crystal drifts enough at −40 °C to break narrow-bandwidth LoRa. The E22-900M22S has one, and the `_tcxo` target sets the DIO3 TCXO voltage. Measure the frequency error at −40 °C with the tinySA.
 - **Capacitors: X7R or C0G only.** No Y5V or Z5U (they lose most of their capacitance in the cold). **No aluminum electrolytics** (their ESR climbs sharply in the cold). Use ceramic or polymer for bulk capacitance.
 - **Low-voltage cutout with hysteresis** in hardware. For example: cut off at about 4.2 V, turn back on at about 4.8 V (2S LTO). Without it, at dawn the node boots, the inrush pulls the pack down, it browns out, and it repeats ("motorboating") and never recovers.
 - **Firmware recovery:** enable the nRF52840 power-fail comparator, keep the watchdog on, and **test cold boot from a flat pack at −40 °C**. The board must come back by itself when the sun returns.
 - **Telemetry over the mesh:** pack voltage, board temperature (the nRF52840's internal sensor plus the pack NTC) and charge state. Use it to spot failing nodes before they die.
-- **Conformal coating** (acrylic or silicone) on the assembled board. Mask the connectors, buttons, u.FL and the SWD pads.
+- **Conformal coating** (acrylic or silicone) on the assembled board. Mask the connectors, buttons, SMA jack and the SWD pads.
 
 ### 7.5 Mechanical
 - **Enclosure:** polycarbonate or fiberglass, IP67, UV-stable. **Avoid ABS and PLA** (brittle in the cold). PETG is risky. ASA is okay if 3D-printed.
@@ -309,7 +309,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 2: custom PCB rev A (4–6 weeks)
 - KiCad, 4-layer: **nRF52840 module + E22-900M22S**, wired per `docs/pinmap.md`.
-- RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the u.FL, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
+- RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the SMA jack, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
 - Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62840 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
 - USB-C (native), reset button, SWD Tag-Connect, Qwiic, UART header, DNP QSPI flash, DNP ESP32-C3 + load switch.
 - Sensors per §8.4: on-board AHT20, LPS22HB, INA3221, LIS2DH12. M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.

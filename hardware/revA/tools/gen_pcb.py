@@ -36,8 +36,8 @@ ANCHORS = {
     "J3": (24.0, 4.5, 0),      # USB-C, top edge
     "U7": (40.0, 10.0, 0),     # nRF52840 module, antenna end at the top edge
     "U9": (60.0, 14.0, 0),     # E22 radio
-    "J5": (53.5, 27.5, 0),     # u.FL right below the E22's ANT pad (pin 21, lower left)
-    "L3": (56.5, 27.5, 90),    # static-drain shunt, at the u.FL
+    "J5": (51.0, 29.0, 0),     # SMA jack below the E22 ANT pad (pin 21); centre pin is the origin
+    "L3": (51.0, 23.2, 180),   # static-drain shunt, on the feed (approx; route_rf placed it by pad)
     "H1": (69.0, 45.0, 0),     # GND bond to the bulkhead
     "J7": (20.0, 53.5, 0),     # add-on cable, bottom edge
     "J6": (50.0, 53.5, 0),     # sensor pod, bottom edge
