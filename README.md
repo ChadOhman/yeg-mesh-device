@@ -1,6 +1,6 @@
 # yeg-mesh-device
 
-A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $116 ([unit-cost.md](docs/unit-cost.md)).
+A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $110 ([unit-cost.md](docs/unit-cost.md)).
 
 The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the ProMicro nRF52840 + E22 ("faketec") target. Stock MeshCore and Meshtastic firmware run on it unchanged, so it can be reflashed to whatever replaces MeshCore.
 
@@ -16,7 +16,7 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 | MCU / radio | Raytac MDBT50Q-P1MV2 (nRF52840) + Ebyte E22-900M22S (SX1262 with TCXO), 902–928 MHz |
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
 | Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
-| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $116 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $144, 4 cells ≈ $185, plus a balancer not yet priced. |
+| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $110 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $138, 4 cells ≈ $179, plus a balancer not yet priced. |
 | Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
 | Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |

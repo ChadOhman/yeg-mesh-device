@@ -293,8 +293,12 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     # No accelerometer or RTC: both removed 11 Dec 2026 to cut cost (the mesh sets the time).
 
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
-    CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"], manufacturer="Phoenix Contact",
-         mpn="MC 1,5/ 4-G-3,81", note="-40 C rated pluggable header; mates with MC 1,5/ 4-ST-3,81 screw plug"),
+    CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"],
+         fp="yeg:Kangnex_WJ15EDGRC-3.81-04P_1x04_P3.81mm_Horizontal",
+         manufacturer="Ningbo Kangnex", mpn="WJ15EDGRC-3.81-04P-14-00A", lcsc="C7245",
+         note="-40 to +105 C right-angle pluggable header, assembled by JLCPCB. Pin-compatible with "
+              "Phoenix MC 1,5/ 4-G-3,81. Mates with WJ15EDGK-3.81-04P-14-00A screw plug (LCSC C7244), "
+              "bought loose with the order"),
     # ESD on every line of the pod cable: 0.5 pF/line, so the I2C bus is barely loaded
     Part("U16", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
         "1": "POD_3V3", "2": "I2C_SDA", "4": "I2C_SCL", "5": None, "3": "GND", "8": "GND",
@@ -371,7 +375,7 @@ LCSC_BY_REF = {
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
 # Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/JP1/H1 (pads and PCB features).
-NO_LCSC = {"J4", "J6", "J8", "JP1", "H1", "H2", "H3", "H4", "H5"}
+NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5"}
 
 
 def _apply_lcsc():

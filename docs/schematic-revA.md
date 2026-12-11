@@ -170,7 +170,7 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
 
 Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VALUE` for resistors and capacitors, `LCSC_BY_REF` for the rest). The generator stops if a fitted part has none. Numbers were looked up in December 2026 in the JLC parts index and on LCSC/JLCPCB listings, and every choice is rated −40 °C or lower.
 
-- **Not on LCSC:** J6, the Phoenix MC 1,5/4-G-3,81 (1803293). It's through-hole, so hand-solder it (Digi-Key or Mouser). J4 (Tag-Connect), J8 (DNP pads), JP1 and H1 are board features with no part.
+- **J6 (pod) is the Kangnex WJ15EDGRC-3.81-04P (LCSC C7245)** since 11 Dec 2026, assembled by JLCPCB. It replaced the hand-soldered Phoenix MC 1,5/4-G-3,81 (not on LCSC) and is pin-compatible; its footprint (yeg:Kangnex_WJ15EDGRC-3.81-04P) is the Phoenix one with the drill opened from 1.2 to 1.3 mm for Kangnex's 1.26 mm hole. Its screw plug, WJ15EDGK-3.81-04P (C7244), is bought loose. J4 (Tag-Connect), J8 (DNP pads), JP1 and H1 are board features with no part.
 - **Low stock when checked:** L1 SRN6045TA-330M (C2044311, about 44). Check it in the BOM upload; the alternative is a Bourns SRN6045-330M. (U6 was the TPS62840DLCR with 27 in stock until Dec 2026; see below.) Not an option for U6: the TPS62840 in its BGA package (C2071139), which needs a new footprint.
 - **Changed for the cold:** SW1/SW2 are now C&K PTS810SJG250SMTRLFS (C221895, −40 to +85 °C). The TL3342 they replace is rated only −20 °C.
 - **Module:** U7 is the Raytac MDBT50Q-P1MV2 (C5119772), a JLCPCB pre-order part (none in stock in Dec 2026, about 9 days to source). Check that the listing is the PCB-antenna P1MV2, not the 1MV2 (chip antenna) or U1MV2 (u.FL).
@@ -242,13 +242,13 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - **`yeg-node-revA-gerbers.zip`:** Gerbers for the 4 copper layers, both masks, paste, silkscreen and outline, plus Excellon drills (PTH and NPTH separate, mm, absolute origin). Settings follow JLCPCB's KiCad guide: Protel extensions, no X2, no netlist, silk trimmed by the mask.
 - **`yeg-node-revA-bom.csv`:** Comment, Designator, Footprint and LCSC Part #, grouped by part: 67 lines, 106 parts. It is built from the schematic, where `netlist.py` sets the LCSC numbers.
 - **`yeg-node-revA-cpl.csv`:** placements for the same 106 parts, all on the top side. Positions are the centre of each part's body outline (F.Fab), not KiCad's footprint origin, which is pin 1 on the connectors. Rotations are KiCad's.
-- **`not-assembled.txt`:** the 11 parts left off. These are the mounting and bond holes H1–H5, J4 (Tag-Connect footprint), JP1 (solder jumper), J6 (hand-soldered; not on LCSC), and the DNP parts J8, R10 and R11.
+- **`not-assembled.txt`:** the 11 parts left off. These are the mounting and bond holes H1–H5, J4 (Tag-Connect footprint), JP1 (solder jumper), and the DNP parts J7, J8, R10 and R11.
 
 **When ordering:**
 - 4 layers, 1.6 mm, stack-up JLC04161H-7628, impedance control on (for the 50 Ω antenna feed).
 - Minimum via 0.45/0.2 mm. The 9 small vias in the USB fan-out use it; the rest are 0.6/0.3 mm.
 - **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
-- J1, J2 and J5 are through-hole. Choose THT assembly for them, or leave them off and hand-solder them with J6. **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- J1, J2, J5 and J6 are through-hole. Choose THT assembly for them. **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
 - Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
 
 ## Open items before layout
@@ -261,4 +261,4 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 5. *(Removed: the RTC switchover check. Rev A has no RTC since 11 Dec 2026.)*
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.13 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
-8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 and J7 are Phoenix MC 1,5/4-G-3,81 and MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with MC 1,5/x-ST-3,81 screw plugs. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.
+8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 is a Kangnex WJ15EDGRC-3.81-04P with a WJ15EDGK-3.81-04P plug (−40 to +105 °C per LCSC). J7 is a Phoenix MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with an MC 1,5/8-ST-3,81 screw plug; the Kangnex 8-pin pair (C14235, C14234) is a cheaper pin-compatible option. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

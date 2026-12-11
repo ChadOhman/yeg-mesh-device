@@ -12,7 +12,7 @@ Outputs:
 
 The BOM comes from the schematic (the LCSC numbers live there, set by netlist.py). Parts marked
 DNP or excluded from the BOM, and parts with no LCSC number (holes, the Tag-Connect footprint,
-the solder jumper, J6), are left out. Placement centres are the centre of each footprint's body
+the solder jumper), are left out. Placement centres are the centre of each footprint's body
 outline on F.Fab, which is what JLCPCB matches against, not KiCad's footprint origin.
 """
 import csv
