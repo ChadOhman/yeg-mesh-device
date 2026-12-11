@@ -42,19 +42,19 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 
 | Part | 1S Li-ion (default) | 2S LTO (variant) |
 |---|---|---|
-| R4 (charge voltage) | 140 kΩ (C270645) | 243 kΩ (C43249) |
+| R4 (charge voltage) | 330 kΩ (C25778) | 562 kΩ (E96; any 0402 1 % part) |
 | R3 (charge current) | 1 Ω 1206 (C17928) | 0.2 Ω 1206 (C160920) |
-| R17 (low-voltage cutout) | 1.5 MΩ (C22276) | 2.15 MΩ (C407705) |
+| R17 (low-voltage cutout) | 510 kΩ (C11616) | 715 kΩ (E96; any 0402 1 % part) |
 
 | Setting | 1S Li-ion (default) | 2S LTO (variant) | Calculation |
 |---|---|---|---|
-| Charge voltage | **4.11 V** | **5.36 V** (2.68 V per cell) | 2.416 V × (1 + R4/200k) + 50 nA × R4. Li-ion stops just under 4.2 V: gentler on a cell charged in the cold, and margin for the CN3722's ±1 %. |
-| Overvoltage trip | 4.44 V | 5.79 V (2.9 V per cell) | 1.08 × VREG |
+| Charge voltage | **4.13 V** | **5.33 V** (2.67 V per cell) | 2.416 V × (1 + R4/R5) + 50 nA × R4, with R5 = 470 kΩ. Li-ion stops just under 4.2 V: gentler on a cell charged in the cold, and margin for the CN3722's ±1 %. |
+| Overvoltage trip | 4.46 V | 5.76 V (2.88 V per cell) | 1.08 × VREG |
 | Charge current | **200 mA** (about 0.03 C into 7 Ah) | **1 A** | 200 mV / R3. 200 mA is about 0.8 W into the pack, several times the node's daily use, so a short winter day still refills it. |
-| Trickle charge | 30 mA below 2.74 V | 150 mA below 3.57 V | 15 % of ICH, below 66.7 % of VREG |
-| Termination / recharge | 19 mA / 3.94 V | 95 mA / 5.13 V | 9.5 % of ICH / 95.8 % of VREG |
-| MPPT, JP1 open (solar) | **16.6 V** at 25 °C | 1.04 V × (1 + 1.5M/100k). The −0.4 %/°C tempco tracks a panel's Vmp in the cold. |
-| MPPT, JP1 closed (12 V DC) | 8.8 V | 1.04 V × (1 + 750k/100k). This must stay below the DC supply voltage, or the charger won't start. |
+| Trickle charge | 30 mA below 2.75 V | 150 mA below 3.56 V | 15 % of ICH, below 66.7 % of VREG |
+| Termination / recharge | 19 mA / 3.96 V | 95 mA / 5.11 V | 9.5 % of ICH / 95.8 % of VREG |
+| MPPT, JP1 open (solar) | **16.6 V** at 25 °C | 1.04 V × (1 + 1.02M/68k), R6 + R7 = 2 × 510 kΩ. The −0.4 %/°C tempco tracks a panel's Vmp in the cold. |
+| MPPT, JP1 closed (12 V DC) | 8.8 V | 1.04 V × (1 + 510k/68k). This must stay below the DC supply voltage, or the charger won't start. |
 
 **Consequences for the plan:**
 - **Input is 7.5–24 V only.** The CN3722's UVLO is about 6 V, so a 6 V panel won't work. Use a **12 V-class panel (Vmp about 17 V)**. At powered sites, use **12 V DC** from the PoE splitter or an adapter, with JP1 closed.
@@ -77,23 +77,23 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 ### Power path and low-voltage cutout
 - **Power path:** two LM66100 ideal diodes OR the battery and USB VBUS into `VSYS`, which feeds the cutout and the buck.
 - **Cutout:** a TPS3808G01 (the 2 × 2 mm WSON-6 DRV package since Dec 2026; the SOT-23 version was out of stock) watches `VSYS`. Its open-drain RESET drives the buck's EN directly, so below the threshold the whole node is off.
-- **Resistors:** R17 1.5 MΩ (LTO variant 2.15 MΩ), R18 200 kΩ, hysteresis R19 13.7 MΩ (0603: LCSC stocks it only in that size), pull-up R20 1 MΩ.
+- **Resistors:** R17 510 kΩ (LTO variant 715 kΩ), R18 68 kΩ, hysteresis R19 4.7 MΩ (0603: the no-fee JLCPCB part comes only in that size), pull-up R20 1 MΩ. Before Dec 11 2026 these were 1.5 MΩ / 200 kΩ / 13.7 MΩ (3.16 V / 3.49 V); they were changed to JLCPCB Basic and Promotional values to drop feeder fees.
 
 | | Calculated |
 |---|---|
-| Turns off when VSYS falls below | **3.16 V** (1S Li-ion, R17 1.5 MΩ); 4.20 V for the LTO variant (R17 2.15 MΩ) |
-| Turns back on when VSYS rises above | **3.49 V**; 4.82 V for the LTO variant |
-| Divider current | about 2 µA |
+| Turns off when VSYS falls below | **3.19 V** (1S Li-ion, R17 510 kΩ); 4.19 V for the LTO variant (R17 715 kΩ) |
+| Turns back on when VSYS rises above | **3.49 V**; 4.73 V for the LTO variant |
+| Divider current | about 6 µA |
 | Current while cut out | about 5 µA through the pull-up, plus the TPS3808's 2.4 µA |
 
-The cutout also protects unprotected Li-ion cells from over-discharge: 3.16 V is well above a cell's 2.5–3.0 V limit, with margin for cold sag under transmit. The LTO variant's pack has its own 2S balancer board for cell balancing.
+The cutout also protects unprotected Li-ion cells from over-discharge: 3.19 V is well above a cell's 2.5–3.0 V limit, with margin for cold sag under transmit. The LTO variant's pack has its own 2S balancer board for cell balancing.
 
 ### 3V3 buck: TPS62842DGR
 - The TPS62840 family's HVSSOP-8 (DGR) version, chosen in Dec 2026 for cost and stock (US$0.51 against US$3.79 for the TPS62840DLC at JLCPCB). Same 60 nA quiescent current, 750 mA and 1.8–6.5 V input. It has a MODE pin but no STOP pin.
 - VSET is 52.3 kΩ, which gives 3.3 V on the TPS62842DGR (TPS62840 datasheet, table 1, TPS62842DGR column; its range is 1.8–3.6 V).
 - The inductor is 2.2 µH and the output capacitor 22 µF, from the datasheet's recommended combinations.
 - MODE is tied low (power-save). Pin 7 is NC. The exposed pad and pin 8 are GND, with four 0.2 mm vias in the pad to the ground plane.
-- Its quiescent current is 60 nA. The input range of 1.8–6.5 V covers a 1S Li-ion pack, the 2S LTO variant and USB. Below about 3.4 V on VSYS it runs at 100 % duty, so 3V3 follows the pack down to the 3.16 V cutout (3.1 V or so on the rail); the nRF52840 and E22 both run there.
+- Its quiescent current is 60 nA. The input range of 1.8–6.5 V covers a 1S Li-ion pack, the 2S LTO variant and USB. Below about 3.4 V on VSYS it runs at 100 % duty, so 3V3 follows the pack down to the 3.19 V cutout (3.1 V or so on the rail); the nRF52840 and E22 both run there.
 
 ### Power monitor
 The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. Its shunts are 0.1 Ω each.
@@ -128,7 +128,7 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - Keeps the time through brownouts, low-voltage cutouts and reboots, so a repeater doesn't need a clock sync after it comes back. Stock MeshCore finds it at **0x52** (`AutoDiscoverRTCClock`), with no build flag.
 - VDD is on 3V3. The I²C pull-ups are on 3V3_SW, which never exceeds 3V3.
 - **Backup comes from the battery pack**, not a coin cell: coin cells are typically rated to about −20 to −30 °C and need replacing, while the pack has years of charge left below the low-voltage cutout at this draw (45 nA typical, 330 nA max over −40 to +85 °C).
-- **Why a divider, not the pack directly:** stock MeshCore writes EEPROM Backup (0x37) = **0xB4** at every boot: Direct Switching Mode (backup is used whenever VDD < VBACKUP) with the trickle charger on (3 kΩ + Schottky from VDD). Raw pack voltage (4.11 V Li-ion, up to 5.36 V LTO) would sit above VDD, keeping the RTC on backup with its I²C off. So **R37 2.2 MΩ / R38 1.5 MΩ** give VBACKUP = 0.405 × VBAT. Li-ion: 1.66 V full, 1.28 V at the 3.16 V cutout, reaching the 1.1 V backup minimum only at 2.72 V. LTO variant: 2.17 V full, 1.70 V at its cutout. While 3V3 is up, the trickle charger holds RTC_VBAK near 3.05 V, about 0.25 V below VDD, and pushes about 1 µA into the divider. The datasheet calls DSM "not recommended" when VDD and VBACKUP are similar; 0.25 V is tight but the TPS62840 output is quiet. The divider draws about 1.5 µA from the pack.
+- **Why a divider, not the pack directly:** stock MeshCore writes EEPROM Backup (0x37) = **0xB4** at every boot: Direct Switching Mode (backup is used whenever VDD < VBACKUP) with the trickle charger on (3 kΩ + Schottky from VDD). Raw pack voltage (4.13 V Li-ion, up to 5.33 V LTO) would sit above VDD, keeping the RTC on backup with its I²C off. So **R37 470 kΩ / R38 330 kΩ** give VBACKUP = 0.4125 × VBAT. Li-ion: 1.70 V full, 1.32 V at the 3.19 V cutout, reaching the 1.1 V backup minimum only at 2.67 V. LTO variant: 2.20 V full, 1.73 V at its cutout. (Until Dec 11 2026 this was 2.2 MΩ / 1.5 MΩ, ratio 0.405; changed to no-fee JLCPCB values.) While 3V3 is up, the trickle charger holds RTC_VBAK near 3.05 V, about 0.25 V below VDD, and pushes about 1 µA into the divider. The datasheet calls DSM "not recommended" when VDD and VBACKUP are similar; 0.25 V is tight but the TPS62842 output is quiet. The divider draws about 5 µA from the pack.
 - **Factory default has switchover off** (BSM = 00). Stock MeshCore turns it on in RAM at each boot, so it works from the first boot. To keep time through a power-up that hasn't run MeshCore yet, program the EEPROM once at bring-up.
 - MeshCore's 0xB4 also forces bit 7 of 0x37 (EEOffset LSB, part of the factory calibration) to 1; the error is at most one LSB, well under 1 ppm.
 - INT and CLKOUT are unused (MeshCore turns CLKOUT off). EVI must not float, so it is tied to GND.
@@ -143,7 +143,7 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - **Pod cable (J6): U16, TI TPD4E05U06** (USON-10, LCSC C138714) on POD_3V3, SDA and SCL. It has a 5.5 V standoff, breaks down at 6.5 V min and clamps at 10 V at 1 A. It is rated ±12 kV contact / ±15 kV air and −40 to +125 °C (TI SLVSBO7O). At 0.5 pF per line it barely loads the I²C bus, which matters on a cable run.
 - **Add-on cable (J7): U17 and U18**, two more TPD4E05U06s, cover all six live lines (AUX_3V3, WIND, RAIN, VANE_PWR, VANE_ADC, ONEWIRE). Using one part number for all three keeps the BOM short, and two of them cost less than one 6-channel TPD6E05U06.
 - **Not protected on purpose:**
-  - USB already has U8 (USBLC6-2SC6).
+  - USB already has U8: an SRV05-4 (C7420376) since Dec 11 2026, pin-compatible with the USBLC6-2SC6 it replaced (C7519, which had 25 in stock). D+ and D− each use two of its four channels, joined on the board.
   - The battery connector (J2) and the J8 pads stay inside the enclosure.
   - The SMA antenna port has no ESD part, because a clamp diode would load the +22 dBm RF signal. It is protected outside the board instead; see [antenna-protection.md](antenna-protection.md). The board's part of that plan is in the schematic: **L3** (100 nH shunt inductor, RF_ANT to GND beside J5) drains static from the radiator, and **H1** (plated M3 hole on GND near the field connectors) is wired to the bulkhead's ground lug.
 - **Layout:** place each clamp at its connector, with the shortest path to the ground plane, before the trace reaches anything else.
@@ -256,17 +256,17 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - 4 layers, 1.6 mm, stack-up JLC04161H-7628, impedance control on (for the 50 Ω antenna feed).
 - Minimum via 0.45/0.2 mm. The 9 small vias in the USB fan-out use it; the rest are 0.6/0.3 mm.
 - **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
-- J1, J2, J5 and J7 are through-hole. Choose THT assembly for them, or leave them off and hand-solder them with J6. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- J1, J2 and J5 are through-hole. Choose THT assembly for them, or leave them off and hand-solder them with J6. **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
 - Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
 
 ## Open items before layout
 
 1. **E22 footprint:** pad positions, outline, pin-1 corner and pin numbering match Ebyte's dimension drawing and the user manual (done). The manual lists pin 12 as GND; it stays unconnected, which is safe either way. Still to do: lay a real module on a 1:1 paper print of the footprint.
 2. **Charger PMOS:** chosen: **Q1 = Diodes DMP4065S-7** (SOT-23, LCSC C182476; check stock before ordering). From its datasheet (DS37646 rev 3): −40 V Vds, ±20 V Vgs, Rds(on) 100 mΩ max at Vgs −4.5 V (80 mΩ at −10 V), Qg 6.1 nC, Crss 40 pF, rated −55 to +150 °C; pins G/S/D match the symbol. The CN3722 drives the gate 5–8 V (typ. 6.5 V) below VCC, so a logic-level part is needed, and the datasheet's suggested parts (AO3407A, AO4459) are only −30 V, too close to a cold panel's open-circuit voltage. Loss is roughly 0.1–0.2 W in the worst case, fine for SOT-23. The DMP4065SQ is an AEC-Q101 drop-in; the Vishay Si2319CDS (−40 V, 108 mΩ max at −4.5 V) is the second source.
-   **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz). With the 1S Li-ion default (4.11 V, 200 mA) it is 0.27 A at 12 V in, 0.31 A at 16.6 V and 0.34 A at 24 V, so the inductor current stays just continuous at 200 mA and goes discontinuous near termination; check charge-current accuracy on the bench. For the LTO variant (5.36 V, 1 A) it is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
+   **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz). With the 1S Li-ion default (4.13 V, 200 mA) it is 0.27 A at 12 V in, 0.31 A at 16.6 V and 0.34 A at 24 V, so the inductor current stays just continuous at 200 mA and goes discontinuous near termination; check charge-current accuracy on the bench. For the LTO variant (5.36 V, 1 A) it is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** done in the schematic (see Field connector protection). The antenna side is planned in [antenna-protection.md](antenna-protection.md). Its board parts (L3, H1) are in the schematic. Still to do: set L3's final value with the VNA.
 5. **RTC switchover margin:** on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
-7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.11 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
+7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.13 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
 8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 and J7 are Phoenix MC 1,5/4-G-3,81 and MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with MC 1,5/x-ST-3,81 screw plugs. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

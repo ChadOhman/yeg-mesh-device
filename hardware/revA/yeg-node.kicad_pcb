@@ -234,7 +234,7 @@
 				)
 			)
 		)
-		(property "Value" "1M 1%"
+		(property "Value" "100k 1%"
 			(at 0 1.17 90)
 			(layer "F.Fab")
 			(uuid "8221b059-fd4c-4bf7-b34c-76cae1fd4dfe")
@@ -1278,7 +1278,7 @@
 				)
 			)
 		)
-		(property "Value" "13.7M 1%"
+		(property "Value" "4.7M 1%"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "1f071074-0c57-421a-b285-a40dbdab7e9e")
@@ -2485,7 +2485,7 @@
 				)
 			)
 		)
-		(property "Value" "750k 1%"
+		(property "Value" "510k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "edaff302-b784-4c75-9be5-661ecb8fda11")
@@ -2679,7 +2679,7 @@
 				)
 			)
 		)
-		(property "Value" "USBLC6-2SC6"
+		(property "Value" "SRV05-4"
 			(at 0 2.4 90)
 			(layer "F.Fab")
 			(uuid "11c7fe0b-87b6-415a-bfae-5afbc95b3f55")
@@ -5714,7 +5714,7 @@
 				)
 			)
 		)
-		(property "Value" "2.2M 1%"
+		(property "Value" "470k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "20645832-e039-4329-b0e2-a088d02e52bc")
@@ -6298,7 +6298,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5M 1%"
+		(property "Value" "330k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "6319302e-758d-485a-86e6-bdc02bfdb556")
@@ -7771,7 +7771,7 @@
 				)
 			)
 		)
-		(property "Value" "100k 1%"
+		(property "Value" "68k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "54b001f5-ea03-41ec-908e-401c5a757455")
@@ -8221,7 +8221,7 @@
 				)
 			)
 		)
-		(property "Value" "1k"
+		(property "Value" "4.7k"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "6a17c129-fbf9-4728-a90e-fc511c0410dc")
@@ -8901,7 +8901,7 @@
 				)
 			)
 		)
-		(property "Value" "200k 1%"
+		(property "Value" "68k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "acadf9f9-1046-4db7-be04-293ab0842e7b")
@@ -12638,7 +12638,7 @@
 				)
 			)
 		)
-		(property "Value" "200k 1%"
+		(property "Value" "470k 1%"
 			(at 0 1.17 270)
 			(layer "F.Fab")
 			(uuid "fa8e1576-f75d-4f2c-ab15-9319c473052c")
@@ -15836,7 +15836,7 @@
 				)
 			)
 		)
-		(property "Value" "1.5M 1%"
+		(property "Value" "510k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "b122d070-0c53-4115-b817-3cffd91c2645")
@@ -16926,7 +16926,7 @@
 				)
 			)
 		)
-		(property "Value" "750k 1%"
+		(property "Value" "510k 1%"
 			(at 0 1.17 0)
 			(layer "F.Fab")
 			(uuid "a7afa727-f438-4ebe-96df-6853171fd7ab")
@@ -22704,7 +22704,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/52a18b41-cbc4-556c-b9d7-3059ae532ff0")
-		(attr through_hole)
+		(attr through_hole dnp)
 		(fp_line
 			(start -2.71 -1.31)
 			(end -2.71 8.11)
@@ -24275,7 +24275,7 @@
 				)
 			)
 		)
-		(property "Value" "2M 1%"
+		(property "Value" "200k 1%"
 			(at 0 1.17 90)
 			(layer "F.Fab")
 			(uuid "b364c98d-8367-48f7-9fc0-13418f582763")
@@ -26398,7 +26398,7 @@
 				)
 			)
 		)
-		(property "Value" "GREEN"
+		(property "Value" "RED"
 			(at 0 1.43 0)
 			(layer "F.Fab")
 			(uuid "a8a1c76a-3487-4f7a-9792-194a2082cba2")
@@ -26807,7 +26807,7 @@
 				)
 			)
 		)
-		(property "Value" "140k 1%"
+		(property "Value" "330k 1%"
 			(at 0 1.17 180)
 			(layer "F.Fab")
 			(uuid "c1faa300-de7d-4836-b092-4786cead1571")

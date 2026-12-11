@@ -79,7 +79,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
          manufacturer="Texas Instruments", mpn="TVS2700DRVR", lcsc="C523797",
          note="27 V standoff, VBR 29.3-33.9 V, clamp <= 34.1 V at 40 A 8/20 us, IEC 61000-4-2 level 4, -40 to +125 C (SLVSED6A)"),
 
-    # --- CN3722 charger: VREG 4.11 V (1S Li-ion, default), ICH 200 mA, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
+    # --- CN3722 charger: VREG 4.13 V (1S Li-ion, default), ICH 200 mA, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
     # 2S LTO build variant: R4 243k (VREG 5.36 V), R3 0.2R (1 A), R17 2.15M (cutout 4.20 / 4.82 V). See schematic-revA.md.
     Part("U1", "yeg:CN3722", "CN3722", {
         "15": "VCHG", "1": "CHG_VG", "7": "CHG_MPPT", "6": "CHG_TEMP", "8": "CHG_COM1", "9": "CHG_COM2",
@@ -106,14 +106,15 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack (cold charging). LTO variant: 0.2R, 1 A"),
     C("C7", "10uF 25V X5R", "VBAT", fp=C0805),
     C("C8", "10uF 25V X5R", "VBAT", fp=C0805),
-    R("R4", "140k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 140k/200k) + IB x 140k = 4.11 V. LTO variant: 243k, 5.36 V"),
-    R("R5", "200k 1%", "CHG_FB", "GND"),
+    R("R4", "330k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 330k/470k) + IB x 330k = 4.13 V. LTO variant: 562k, 5.33 V. "
+      "330k/470k are JLCPCB Promotional parts (no feeder fee)"),
+    R("R5", "470k 1%", "CHG_FB", "GND"),
     C("C9", "6.8pF C0G", "VBAT", "CHG_FB", note="C7 in CN3722 fig. 1; datasheet: 8 x (R6/R7) pF. Verify placement"),
-    R("R6", "750k 1%", "VCHG", "CHG_MPPT_A"),
-    R("R7", "750k 1%", "CHG_MPPT_A", "CHG_MPPT"),
+    R("R6", "510k 1%", "VCHG", "CHG_MPPT_A"),
+    R("R7", "510k 1%", "CHG_MPPT_A", "CHG_MPPT"),
     Part("JP1", "Jumper:SolderJumper_2_Open", "MPPT: open=solar, closed=DC", {"1": "CHG_MPPT_A", "2": "CHG_MPPT"},
          "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"),
-    R("R8", "100k 1%", "CHG_MPPT", "GND", note="VMPPT = 1.04 x (1 + Rtop/100k): 16.6 V open, 8.8 V closed"),
+    R("R8", "68k 1%", "CHG_MPPT", "GND", note="VMPPT = 1.04 x (1 + Rtop/68k): 16.6 V open (1.02M), 8.8 V closed (510k)"),
     R("R9", "10k", "CHG_TEMP", "GND", note="Fixed: no charger temperature cutoff (see schematic doc)"),
     R("R10", "0R", "CHG_TEMP", "BAT_NTC", dnp=True, note="Fit with R11 and remove R9 to use the pack NTC"),
     R("R11", "27k 1%", "BAT_NTC", "GND", dnp=True),
@@ -127,8 +128,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
     R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
     FLAG("#FLG02", "VBAT"),
-    R("R14", "2M 1%", "VBAT", "VBAT_SENSE", note="pinmap.md section 3: always connected"),
-    R("R15", "1M 1%", "VBAT_SENSE", "GND"),
+    R("R14", "200k 1%", "VBAT", "VBAT_SENSE", note="pinmap.md section 3: always connected. Same 3:1 ratio as 2M/1M; ~14 uA, Basic parts"),
+    R("R15", "100k 1%", "VBAT_SENSE", "GND"),
     C("C10", "100nF", "VBAT_SENSE"),
 
     # --- Power path: ideal-diode OR of battery and USB VBUS ---
@@ -151,12 +152,12 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R40", "10R", "VIN_SH", "INA_IN1N"),
     C("C30", "100nF 50V X7R", "INA_IN1P", "INA_IN1N", fp=C0603, note="Differential filter, TI recommends 0.1-1 uF"),
 
-    # --- Low-voltage cutout: off below 3.16 V, on above 3.49 V (VSYS). LTO variant (R17 2.15M): 4.20 / 4.82 V ---
+    # --- Low-voltage cutout: off below 3.19 V, on above 3.49 V (VSYS). LTO variant (R17 715k): 4.19 / 4.73 V ---
     Part("U5", "yeg:TPS3808DRV", "TPS3808G01DRV", {
         "1": "VSYS", "5": "GND", "7": "GND", "2": "LVCO_SENSE", "4": None, "3": None, "6": "EN_3V3"}),
-    R("R17", "1.5M 1%", "VSYS", "LVCO_SENSE", note="LTO variant: 2.15M"),
-    R("R18", "200k 1%", "LVCO_SENSE", "GND"),
-    R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: LCSC stocks 13.7M only in 0603"),
+    R("R17", "510k 1%", "VSYS", "LVCO_SENSE", note="LTO variant: 715k"),
+    R("R18", "68k 1%", "LVCO_SENSE", "GND"),
+    R("R19", "4.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: a JLCPCB Promotional part only in 0603"),
     R("R20", "1M", "VSYS", "EN_3V3", note="Pull-up for open-drain RESET"),
     C("C13", "100nF", "VSYS"),
 
@@ -211,8 +212,10 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet
     Part("F2", "Device:Polyfuse", "500mA hold", {"1": "VBUS_C", "2": "VBUS"}, "Fuse:Fuse_1206_3216Metric"),
     R("R22", "5.1k", "USB_CC1", "GND"),
     R("R23", "5.1k", "USB_CC2", "GND"),
-    Part("U8", "Power_Protection:USBLC6-2SC6", "USBLC6-2SC6",
-         {"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": "GND"}),
+    Part("U8", "Power_Protection:SRV05-4", "SRV05-4",
+         {"1": "USB_DP", "6": "USB_DP", "3": "USB_DM", "4": "USB_DM", "5": "VBUS", "2": "GND"},
+         note="Pin-compatible with the USBLC6-2SC6 (1/3/4/6 I/O, 2 GND, 5 VCC); D+ and D- are joined on the board. "
+              "1 pF, -55 to +125 C. The USBLC6-2SC6 (C7519) had 25 in stock"),
     FLAG("#FLG06", "VBUS"),
 
     # SWD (Tag-Connect, no legs)
@@ -222,8 +225,8 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet
     # UI: user button, reset, LED (default off)
     Part("SW1", "Switch:SW_Push", "USER", {"1": "BTN", "2": "GND"}, "Button_Switch_SMD:SW_SPST_PTS810"),
     Part("SW2", "Switch:SW_Push", "RESET", {"1": "NRESET", "2": "GND"}, "Button_Switch_SMD:SW_SPST_PTS810"),
-    R("R24", "1k", "LED", "LED_A"),
-    Part("D3", "Device:LED", "GREEN", {"1": "GND", "2": "LED_A"}, "LED_SMD:LED_0603_1608Metric"),
+    R("R24", "4.7k", "LED", "LED_A", note="~0.28 mA with the red LED (Vf ~2.0 V)"),
+    Part("D3", "Device:LED", "RED", {"1": "GND", "2": "LED_A"}, "LED_SMD:LED_0603_1608Metric"),
 
     # Board temperature (enclosure), read on P0.30
     R("R25", "10k 1%", "3V3_SW", "NTC_ADC"),
@@ -303,9 +306,9 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
          manufacturer="Micro Crystal", mpn="RV-3028-C7 32.768kHz 1ppm-TA-QC",
          note="EVI must not float (tied to GND). INT and CLKOUT unused; MeshCore turns CLKOUT off"),
     C("C28", "100nF", "3V3"),
-    R("R37", "2.2M 1%", "VBAT", "RTC_VBAK",
-      note="VBACKUP = 0.405 x VBAT: 2.17 V full (5.36 V), 1.70 V at the 4.20 V cutout, 1.22 V at 3.0 V"),
-    R("R38", "1.5M 1%", "RTC_VBAK", "GND", note="Divider draws ~1.5 uA from the pack"),
+    R("R37", "470k 1%", "VBAT", "RTC_VBAK",
+      note="VBACKUP = 0.4125 x VBAT: 1.70 V at 4.13 V, 1.32 V at the 3.19 V cutout; 2.20 V on LTO (5.33 V)"),
+    R("R38", "330k 1%", "RTC_VBAK", "GND", note="Divider draws ~5 uA from the pack"),
     C("C29", "100nF", "RTC_VBAK", note="Holds VBACKUP up during the switchover"),
     FLAG("#FLG08", "RTC_VBAK"),
 
@@ -321,8 +324,9 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
 
     # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
     CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"],
-         manufacturer="Phoenix Contact", mpn="MC 1,5/ 8-G-3,81 (1803332)", lcsc="C480545",
-         note="-40 to +100 C pluggable header; mates with MC 1,5/ 8-ST-3,81 screw plug"),
+         dnp=True, manufacturer="Phoenix Contact", mpn="MC 1,5/ 8-G-3,81 (1803332)", lcsc="C480545",
+         note="-40 to +100 C pluggable header; mates with MC 1,5/ 8-ST-3,81 screw plug. "
+              "Not assembled: hand-solder it with the weather kit. Its ESD parts and pull-ups stay fitted"),
     R("R33", "1M", "WIND", "3V3", note="Reed switch pull-up, always on so counts are never missed"),
     C("C26", "1nF", "WIND", note="1 ms debounce: fast enough for ~40 Hz anemometer pulses"),
     R("R34", "1M", "RAIN", "3V3"),
@@ -362,17 +366,17 @@ SHEETS = [power, mcu, radio, io]
 
 # ---------------------------------------------------------------- LCSC part numbers (JLCPCB assembly)
 # Looked up Dec 2026 (jlcsearch index, LCSC/JLCPCB listings). Every part is rated -40 C or lower.
+# Resistor values, the LED and U8 were moved to JLCPCB Basic or Promotional parts (no feeder fee) on 11 Dec 2026.
 # Check stock in the JLCPCB BOM upload before ordering: L1 (C2044311) had under 50.
 LCSC_BY_VALUE = {
     # resistors (value, footprint size)
     ("0.1R 1%", "1206"): "C25334", ("1R 1%", "1206"): "C17928", ("20k", "0603"): "C4184",
-    ("120R", "0402"): "C25079", ("140k 1%", "0402"): "C270645", ("200k 1%", "0402"): "C25764",
-    ("750k 1%", "0402"): "C122545", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
+    ("120R", "0402"): "C25079", ("330k 1%", "0402"): "C25778", ("200k 1%", "0402"): "C25764",
+    ("470k 1%", "0402"): "C25790", ("510k 1%", "0402"): "C11616", ("68k 1%", "0402"): "C36871", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
     ("10k", "0402"): "C25744", ("10k 1%", "0402"): "C25744", ("0R", "0402"): "C17168", ("27k 1%", "0402"): "C25771",
-    ("2M 1%", "0402"): "C11512", ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",
-    ("13.7M 1%", "0603"): "C422989", ("52.3k 1%", "0402"): "C26982",
+    ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",
+    ("4.7M 1%", "0603"): "C23163", ("52.3k 1%", "0402"): "C26982",
     ("5.1k", "0402"): "C25905", ("1k", "0402"): "C11702", ("4.7k", "0402"): "C25900", ("330R", "0402"): "C25104",
-    ("2.2M 1%", "0402"): "C11490", ("1.5M 1%", "0402"): "C22276",
     # capacitors. X5R (-55 to +85 C) where a JLCPCB Basic part exists (no loading fee); X7R/C0G otherwise
     ("10uF 50V X5R", "1206"): "C13585", ("100nF 50V", "0402"): "C307331", ("470pF", "0402"): "C1537",
     ("220nF", "0402"): "C16772", ("100nF", "0402"): "C1525", ("10uF 25V X5R", "0805"): "C15850",
@@ -383,8 +387,8 @@ LCSC_BY_VALUE = {
 LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
     "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C477447", "U6": "C2873354", "F1": "C20988",
-    "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7519", "J3": "C3020560", "F2": "C43379",
-    "SW1": "C221895", "SW2": "C221895", "D3": "C12624", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
+    "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7420376", "J3": "C3020560", "F2": "C43379",
+    "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
     "U14": "C110926", "U15": "C3019759",
 }

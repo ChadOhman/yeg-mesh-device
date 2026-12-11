@@ -75,7 +75,7 @@ Both read **P0.31 (AIN7)**, 12-bit, through a resistor divider. Their conversion
 The two defaults assume different divider/reference combinations, so **on the same hardware at least one will report the wrong voltage.** Both were written for a **1S Li-ion (≤ 4.2 V)**, which is now our default pack (Dec 2026); the **2S LTO** build variant reaches about 5.6 V.
 
 **Our rule:**
-- **Divider: 2 MΩ (top) / 1 MΩ (bottom), ratio 3, plus 100 nF on the ADC pin.** At 5.6 V the pin sees ~1.87 V, safely under Meshtastic's 3.0 V reference with margin for cold over-voltage. Leakage is ~1.9 µA. **Always connected, not MOSFET-switched:** stock firmware doesn't know to switch it on, and 1.9 µA is under 0.05% of the budget. This replaces the "switched divider" rule in PLAN.md §6.
+- **Divider: ratio 3, plus 100 nF on the ADC pin.** Rev A uses 200 kΩ (top) / 100 kΩ (bottom), JLCPCB Basic parts; it was 2 MΩ / 1 MΩ until Dec 11 2026. At 5.6 V the pin sees ~1.87 V, safely under Meshtastic's 3.0 V reference with margin for cold over-voltage. Leakage is ~14 µA on a 4.1 V Li-ion pack. **Always connected, not MOSFET-switched:** stock firmware doesn't know to switch it on, and 14 µA is about 0.2% of the budget. This replaces the "switched divider" rule in PLAN.md §6.
 - **Calibrate both firmwares at commissioning:** measure pack voltage with a meter and set each firmware's multiplier. Put the values in the build/flash docs.
 - Battery percentage curves in both firmwares assume Li-ion, which matches the default pack. On the LTO variant, **ignore % and use volts** (or a custom LTO curve later).
 
@@ -147,7 +147,7 @@ To use these from our own firmware, our build adds them to a variant (MeshCore: 
 
 ## 7. Open checks (Phase 0)
 - [ ] Flash both stock builds on the fakeTec board and confirm radio TX/RX, button, LED and I²C detection (AHT20, BME280)
-- [ ] Measure the battery reading error in both firmwares with the 2 MΩ/1 MΩ divider, and record the calibration multipliers
+- [ ] Measure the battery reading error in both firmwares with the 200 kΩ/100 kΩ divider, and record the calibration multipliers
 - [ ] Confirm the NFC-pins-as-GPIO setting on a blank module flashed with our bootloader
 - [ ] Pick the MCU module, then confirm every §5 pin is broken out and assign the QSPI pins
 - [ ] Check the nRF52840 datasheet for pins that are restricted to low-frequency I/O near the radio, and keep the pulse/1-wire lines off them if needed
