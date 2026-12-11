@@ -10,7 +10,7 @@
 
 Prices are **rough CAD estimates as of Dec 2026**. Check them before ordering. "Have?" items can be skipped if you already own them.
 
-> **This is one-time development spend, not the price of a node.** It covers test instruments, eval boards, four prototype kits, and Tier 3/4 sensors to evaluate. A **deployed solar node costs ≈ $111 in parts (device; the box and pod cable are installation hardware)** (target < $100; see [unit-cost.md §4](unit-cost.md#4-getting-back-under-100)). See [unit-cost.md](unit-cost.md).
+> **This is one-time development spend, not the price of a node.** It covers test instruments, eval boards, four prototype kits, and Tier 3/4 sensors to evaluate. A **deployed solar node costs ≈ $109 in parts (device; the box and pod cable are installation hardware)** (target < $100; see [unit-cost.md §4](unit-cost.md#4-getting-back-under-100)). See [unit-cost.md](unit-cost.md).
 
 ### Lean Phase 0 (≈ $350–500)
 If you want to spend less now, this is the minimum that still answers the Phase 0 questions:

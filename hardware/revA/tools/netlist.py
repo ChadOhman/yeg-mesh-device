@@ -306,12 +306,12 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
          note="-40 to +105 C right-angle pluggable header, assembled by JLCPCB. Pin-compatible with "
               "Phoenix MC 1,5/ 4-G-3,81. Mates with WJ15EDGK-3.81-04P-14-00A screw plug (LCSC C7244), "
               "bought loose with the order"),
-    # ESD on every line of the pod cable: 0.5 pF/line, so the I2C bus is barely loaded
-    Part("U16", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
-        "1": "POD_3V3", "2": "I2C_SDA", "4": "I2C_SCL", "5": None, "3": "GND", "8": "GND",
-        "6": None, "7": None, "9": None, "10": None},
-         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714",
-         note="5.5 V standoff, VBR 6.5 V min, 0.5 pF, +/-12 kV contact, -40 to +125 C (SLVSBO7O). Place at J6"),
+    # ESD on every line of the pod cable: 1 pF/line, so the I2C bus is barely loaded
+    Part("U16", "Power_Protection:SRV05-4", "SRV05-4",
+         {"1": "POD_3V3", "3": "I2C_SDA", "4": "I2C_SCL", "6": None, "5": None, "2": "GND"},
+         lcsc="C7420376", note="SOT-23-6, I/O on 1/3/4/6, GND 2. VDD (5) left open on purpose: tied to a rail, its steering diodes would "
+              "back-feed the switched pod/add-on rails from the always-on pull-ups. Open, it clamps through its 6 V zener. "
+              "80 W 8/20 us, 1 pF, -55 to +125 C. Replaced a TPD4E05U06 (USON, needs X-ray) in Dec 2026. Place at J6"),
 
     # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
     CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"],
@@ -334,14 +334,16 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     *[Part(h, "Mechanical:MountingHole", "M3 mount", {}, "MountingHole:MountingHole_3.2mm_M3",
            note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5", "H6", "H7")],
     # ESD on all six live lines of the add-on cable (two of the same part as U16)
-    Part("U17", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
-        "1": "AUX_3V3", "2": "WIND", "4": "RAIN", "5": "VANE_PWR", "3": "GND", "8": "GND",
-        "6": None, "7": None, "9": None, "10": None},
-         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
-    Part("U18", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
-        "1": "VANE_ADC", "2": "ONEWIRE", "4": None, "5": None, "3": "GND", "8": "GND",
-        "6": None, "7": None, "9": None, "10": None},
-         manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
+    Part("U17", "Power_Protection:SRV05-4", "SRV05-4",
+         {"1": "AUX_3V3", "3": "WIND", "4": "RAIN", "6": "VANE_PWR", "5": None, "2": "GND"},
+         lcsc="C7420376", note="SOT-23-6, I/O on 1/3/4/6, GND 2. VDD (5) left open on purpose: tied to a rail, its steering diodes would "
+              "back-feed the switched pod/add-on rails from the always-on pull-ups. Open, it clamps through its 6 V zener. "
+              "80 W 8/20 us, 1 pF, -55 to +125 C. Replaced a TPD4E05U06 (USON, needs X-ray) in Dec 2026. Place at J7"),
+    Part("U18", "Power_Protection:SRV05-4", "SRV05-4",
+         {"1": "VANE_ADC", "3": "ONEWIRE", "4": None, "6": None, "5": None, "2": "GND"},
+         lcsc="C7420376", note="SOT-23-6, I/O on 1/3/4/6, GND 2. VDD (5) left open on purpose: tied to a rail, its steering diodes would "
+              "back-feed the switched pod/add-on rails from the always-on pull-ups. Open, it clamps through its 6 V zener. "
+              "80 W 8/20 us, 1 pF, -55 to +125 C. Replaced a TPD4E05U06 (USON, needs X-ray) in Dec 2026. Place at J7"),
 
     # ESP32 companion (powered sites): bare pads, not assembled. (J9 serial/expansion dropped Dec 2026.)
     # Only some sites use them, so a connector on every board would be wasted area and cost.
@@ -381,7 +383,7 @@ LCSC_BY_REF = {
     "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
-# Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/JP1/H1 (pads and PCB features).
+# Not assembled or not on LCSC: J4 (Tag-Connect pads), J8/JP1/H1-H7 (pads and PCB features).
 NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
 
 

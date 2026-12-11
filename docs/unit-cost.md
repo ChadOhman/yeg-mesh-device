@@ -13,7 +13,7 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 | Item | Choice | ~CAD | Notes / cost lever |
 |---|---|---|---|
 | PCB | 4-layer, 112.8 × 86.2 mm L-shape (69 × 58.3 mm circuit area plus the battery column added 11 Dec 2026), JLC04161H-7628 with impedance control | 4.19 | **Estimate, not yet quoted:** about US$2.90 a board at 25, scaled by area from the US$1.20 estimate for the 69 × 58.3 mm board |
-| Assembly | JLCPCB **Economic PCBA**, 25 boards: about US$207 a run = US$8.28 a board | 11.91 | Per run: feeder fees for 25 Extended parts US$77 (Basic and "Promotional Extended" parts have no fee), X-ray of 7 leadless parts US$86 (175 pieces is in the dearer 51–200 tier, US$0.49 each), 388 SMT joints a board US$16, through-hole J1/J5/J6 and the two cell holders by hand about US$18, setup and stencil US$10. |
+| Assembly | JLCPCB **Economic PCBA**, 25 boards: about US$167 a run = US$6.69 a board | 9.62 | Per run: feeder fees for 24 Extended parts US$74 (Basic and "Promotional Extended" parts have no fee), X-ray of 4 leadless parts US$49 (100 pieces, in the 51–200 tier at US$0.49 each), 388 SMT joints a board US$16, through-hole J1/J5/J6 and the two cell holders by hand about US$18, setup and stencil US$10. |
 | MCU module | **Raytac MDBT50Q-P1MV2** (C5119772) | 11.15 | US$7.75 at 25. Changed from the chip-antenna MDBT50Q-1MV2 (US$18.55) in Dec 2026. Same footprint, pinout and FCC/IC grant (FCC ID SH6MDBT50Q); a PCB-trace antenna, which only affects Bluetooth range. **Pre-order at JLCPCB** (none in stock, about 9 days to source). |
 | LoRa module | **E22-900M22S** (C411293) | 8.60 | US$5.98. A chip-down SX1262 in rev B saves ~3–4 |
 | Charger + power monitor | **CN3722** + DMP4065S, SRN6045TA 33 µH, 3× SS34, shunts + **INA3221** | 4.90 | US$3.39. The INA3221 is half of it. |
@@ -22,18 +22,18 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 | Real-time clock | **Removed** 11 Dec 2026 (RV-3028-C7 and its backup divider) | 0.00 | Saved US$2.31. The mesh sets the time after a cutout. |
 | On-board sensors | AHT20 (the LIS2DH12 accelerometer was **removed** 11 Dec 2026) | 0.97 | US$0.68; the LIS2DH12 saved US$0.73. |
 | Connectors & buttons on the BOM | J1 terminal block, J3 USB-C, J5 SMA, J6 pod header, 2× PTS810 buttons | 3.54 | US$2.46. **J2 (Micro-Fit pack connector, US$0.40) is not fitted since 11 Dec 2026:** the cells go in on-board holders; J2 is hand-fitted only for an external LTO pack. **J6 is a Kangnex WJ15EDGRC-3.81-04P (C7245, US$0.08, −40 to +105 °C) since 11 Dec 2026**, assembled by JLCPCB; it replaced the hand-fitted Phoenix MC 1,5/4-G-3,81 and its plug (7.00), which it is pin-compatible with. **J7 (weather add-on, Phoenix MC 8-pin, US$1.46) is not assembled since 11 Dec 2026:** it is hand-soldered on weather-kit sites only and belongs to that kit's cost. |
-| ESD, fuses | SRV05-4 (USB), 3× TPD4E05U06, TVS2700, two PTC fuses | 1.50 | US$1.04. The SRV05-4 (C7420376, US$0.085) replaced the USBLC6-2SC6 (C7519, US$0.17, 25 in stock). |
+| ESD, fuses | 4× SRV05-4 (USB, pod and add-on cables), TVS2700, two PTC fuses | 1.45 | US$1.01. The SRV05-4 (C7420376, US$0.075, no setup fee) replaced the USBLC6-2SC6 on USB, then the three TPD4E05U06 on the field cables (11 Dec 2026), which also took three leadless parts out of the X-ray count. |
 | Other passives | 47 resistors and capacitors | 0.65 | US$0.45: under a cent each |
 | Battery holders | 2× HanElectricity BH-18650-3 (C49118397), −40 to +80 °C, through-hole, BT1 and BT2 | 0.81 | US$0.28 each at 50. Added 11 Dec 2026 in place of the welded pack. |
 | Pod screw plug (loose, not assembled) | Kangnex WJ15EDGK-3.81-04P (C7244), −40 to +105 °C, mates with J6 | 0.45 | US$0.31, bought with the JLCPCB order. The battery lead is in the battery row. |
 | Shipping and import (JLCPCB order) | Courier, GST and brokerage, spread over 25 boards | 2.50 | **Estimate** |
-| **Electronics subtotal** | | **≈ 55** (54.77) | The assembly BOM alone is US$24.82 = 35.68 CAD a board. |
+| **Electronics subtotal** | | **≈ 52** (52.43) | The assembly BOM alone is US$24.79 = 35.64 CAD a board. |
 | Outdoor T/RH/pressure pod | **BME280** breakout (GY-BME280) | 5.22 | AliExpress. Read by stock MeshCore and Meshtastic. The cable from J6 to the pod is installation hardware (below). |
 | Radiation shield | **3D-printed** stacked-plate shield (ASA or PETG) on threaded rod | 6.00 | **Estimate:** about 150–200 g of filament at about 30/kg plus rod and nuts. Printed in-house. |
 | Battery | **1S2P Li-ion 18650** (2 cells, decided 11 Dec 2026): 2× LG MJ1 3.5 Ah, loose in the board's holders (no welded pack since 11 Dec 2026) | 12.92 | Cells 6.47 each (IMR Batteries, US$4.50 at 24+; shipping, duties and the dangerous-goods surcharge extra), no nickel strip (0.86) or Micro-Fit lead (1.22) any more. MJ1 datasheet: discharge −20 to +60 °C, charge 0 to +45 °C; the plan relies on the low 0.03 C charge rate and enclosure warmth (see [schematic-revA.md](schematic-revA.md)). LTO variants below. |
 | Solar panel | **5 W** (decided), **12 V-class** (Vmp ~17–18 V, Voc ≤ 21.6 V), monocrystalline | 27.00 | AliExpress 18 V 5 W mono panels C$22–31 (specs often missing; check Voc); a framed ACOPower HY005-12M (Vmp 18 V, Voc 21.4 V) is about 33. The CN3722 needs 7.5 V or more, so 6 V panels won't work |
 | Antenna | 915 MHz antenna with an **SMA** plug, on the board's J5 | 5.00 | **Estimate, not yet chosen.** Replaces the DIY N-type ground plane and the N-to-SMA pigtail (9.00 together). |
-| **Total (device)** | | **≈ 111** (110.91) | **About $11 over the R9 limit.** Repriced 11 Dec 2026 from JLCPCB and retail listings; shipping, duties and GST on the imported items are not included. See [§4](#4-getting-back-under-100). |
+| **Total (device)** | | **≈ 109** (108.57) | **About $9 over the R9 limit.** Repriced 11 Dec 2026 from JLCPCB and retail listings; shipping, duties and GST on the imported items are not included. See [§4](#4-getting-back-under-100). |
 
 **Installation hardware, not counted in R9** (per site; prices from 11 Dec 2026, for planning):
 
@@ -47,9 +47,9 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 ### Solar variants: same board, different pack (decided; Li-ion default added Dec 2026)
 | Variant | Pack | Energy | Cold-derated autonomy* | Pack cost | Unit total | Use at |
 |---|---|---|---|---|---|---|
-| **Li-ion (default)** | 1S2P Li-ion 18650 (LG MJ1), about 7 Ah | ~25 Wh nominal; plan on roughly half usable at −30 °C | **~2 weeks** (estimate; cold capacity to be measured) | 12.92 | **≈ $111** | Most sites. Charged at 200 mA (about 0.03 C), the low rate YYC Mesh found safe through two winters near −40 °C ([schematic-revA.md](schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798)) |
-| **LTO variant, 2 cells** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~43 + balancer | **≈ $139** + balancer | Sites where the pack must charge well below 0 °C. LTO cells are about 20 each (BatterySpace, US$14.14 at 20+); no 2S LTO balancer with a confirmed price was found. That page lists charging at 0–40 °C for its cell: confirm the cold-charge rating before buying |
-| **LTO variant, 4 cells** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~84 + balancer | **≈ $180** + balancer | Hard-to-reach or critical backbone sites, and any site whose telemetry shows winter outages |
+| **Li-ion (default)** | 1S2P Li-ion 18650 (LG MJ1), about 7 Ah | ~25 Wh nominal; plan on roughly half usable at −30 °C | **~2 weeks** (estimate; cold capacity to be measured) | 12.92 | **≈ $109** | Most sites. Charged at 200 mA (about 0.03 C), the low rate YYC Mesh found safe through two winters near −40 °C ([schematic-revA.md](schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798)) |
+| **LTO variant, 2 cells** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~43 + balancer | **≈ $137** + balancer | Sites where the pack must charge well below 0 °C. LTO cells are about 20 each (BatterySpace, US$14.14 at 20+); no 2S LTO balancer with a confirmed price was found. That page lists charging at 0–40 °C for its cell: confirm the cold-charge rating before buying |
+| **LTO variant, 4 cells** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~84 + balancer | **≈ $178** + balancer | Hard-to-reach or critical backbone sites, and any site whose telemetry shows winter outages |
 
 Rules that keep the two interchangeable:
 - **One PCB, one enclosure, one firmware build.** The enclosure (~160×90×60 mm) holds the board with its cells (112.8 × 86.2 mm since Dec 2026: check the box's inside width) or the board and a 2×2 LTO block on J2, so a node can be **converted in the field**.
@@ -64,10 +64,10 @@ Rules that keep the two interchangeable:
 
 | Node | What's different | ~CAD |
 |---|---|---|
-| **Solar outdoor, Li-ion default** (above) | 1S2P Li-ion | **≈ 111** (device) |
-| **Solar outdoor, LTO variants** | 2S1P / 2S2P LTO | **≈ 139 / 180** + balancer |
-| **Powered outdoor** (mains/PoE site) | No panel. Li-ion backup pack. Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 84 (the device minus the panel; plus a 12 V adapter or PoE splitter if the site has none) |
-| **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 57 (the board is ≈ 55; leaving the charger and power monitor unfitted saves about 9, but a second BOM means a second assembly run and its fees) |
+| **Solar outdoor, Li-ion default** (above) | 1S2P Li-ion | **≈ 109** (device) |
+| **Solar outdoor, LTO variants** | 2S1P / 2S2P LTO | **≈ 137 / 178** + balancer |
+| **Powered outdoor** (mains/PoE site) | No panel. Li-ion backup pack. Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 82 (the device minus the panel; plus a 12 V adapter or PoE splitter if the site has none) |
+| **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 55 (the board is ≈ 52; leaving the charger and power monitor unfitted saves about 9, but a second BOM means a second assembly run and its fees) |
 | Observer Pi (per powered site, not per node) | Pi 4/5 4 GB + PoE HAT + SD | ≈ 120–150, shared site infrastructure |
 
 ## 3. Not included: Tier 3/4 site add-on kits
@@ -84,21 +84,21 @@ These are **optional per-site kits**, not part of the device. They plug into the
 
 ## 4. Getting back under $100
 
-R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$111**, so about **$11** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), the RTC and accelerometer removed (about 3.70 after the X-ray fee change), and the generic Kangnex pod header and plug in place of the Phoenix pair (about 6, after JLCPCB's fees for fitting it). On-board 18650 holders replaced the welded pack and its lead (about 0.70 more, almost all from the bigger PCB). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box and the pod cable are installation hardware.
+R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$109**, so about **$9** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), the RTC and accelerometer removed (about 3.70 after the X-ray fee change), and the generic Kangnex pod header and plug in place of the Phoenix pair (about 6, after JLCPCB's fees for fitting it). On-board 18650 holders replaced the welded pack and its lead (about 0.70 more, almost all from the bigger PCB), and the three field-cable TPD4E05U06 became SRV05-4s (2.34, mostly X-ray). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box and the pod cable are installation hardware.
 
 | Lever | Saves (CAD) | Trade-off |
 |---|---|---|
 | Buy the 5 W panels from a factory (framed, 3.2 mm tempered glass, TPT backsheet) | ~9 at 50, ~3 at 25 | **Estimate, not quoted** (11 Dec 2026): about US$6.50–8.20 ex-works plus air freight lands at about 16–19 a panel at 50 and 22–26 at 25, where most factories' 50-piece minimum and freight eat the saving. Needs a delivered-to-Edmonton quote. Avoid epoxy-laminate panels |
-| Build 50 instead of 25: the per-run fees spread twice as far, and parts and PCB hit better tiers | ~4 from fees, plus unmeasured price breaks | R9 is defined at 25: needs more money up front and enough sites |
-| Leave off the INA3221 power monitor | ~2.4 | No panel or load current over the mesh, only battery voltage |
+| Build 50 instead of 25: the per-run fees spread twice as far, and parts and PCB hit better tiers | ~3 from fees (feeder and setup fees spread over 50; X-ray is per piece, so it no longer drops), plus unmeasured price breaks | R9 is defined at 25: needs more money up front and enough sites |
+| Leave off the INA3221 power monitor | ~3.1 (2.4 for the part, 0.70 for its X-ray) | No panel or load current over the mesh, only battery voltage |
 | A flexible 5 W 18 V panel instead of a framed one | ~12 | About 15 on AliExpress, but flexible panels age faster outdoors and need a backing plate. Not checked |
-| More Extended parts to Basic: 25 are left, US$3.07 a run each (about 0.18 CAD a board). Remaining candidates need a footprint change: the three TPD4E05U06, the PTS810 buttons, the 0402 NTC. R21 (52.3k) is fixed by the buck's VSET table; Q1 needs 40 V for a cold panel's open-circuit voltage | ~0.5 | Re-layout |
+| More Extended parts to Basic: 24 are left, US$3.07 a run each (about 0.18 CAD a board). Remaining candidates need a footprint change: the PTS810 buttons, the 0402 NTC. R21 (52.3k) is fixed by the buck's VSET table; Q1 needs 40 V for a cold panel's open-circuit voltage | ~0.5 | Re-layout |
 | Rev B chip-down SX1262 instead of the E22 | 3–4 | RF layout work and certification. The cheaper Ra-01SH module (US$3.94) has no TCXO, which the −40 °C design needs |
 | Rev B chip-down nRF52840 | ~2–3 | Not worth it now: the bare chip is US$5–6 against US$7.75 for the certified module |
 
-**X-ray is charged per piece in tiers** (201–500 pieces at US$0.33 each, 51–200 at US$0.49). Removing the RTC and accelerometer dropped the leadless count from 9 to 7 parts a board (175 pieces), so the X-ray fee rose from about US$74 to US$86 a run. That is already in the assembly row. A build of 50 (350 pieces) returns to the cheaper tier.
+**X-ray is charged per piece in tiers** (201–500 pieces at US$0.33 each, 51–200 at US$0.49). Removing the RTC and accelerometer dropped the leadless count from 9 to 7 parts a board, and swapping the three TPD4E05U06 for leaded SRV05-4s dropped it to 4 (the two modules, the AHT20 and the INA3221: 100 pieces, US$49 a run). Each leadless part left costs about 0.70 CAD a board. A build of 50 (200 pieces) stays in the same tier.
 
-**Where that leaves it:** at a build of 25, factory panels (about 3) and leaving off the INA3221 (2.4) get to roughly **$106**. A build of 50 with factory panels (about 4 + 9) gets to roughly **$98** with every feature kept. A flexible panel (about 12, at the cost of panel life) also gets under $100 at 25. Shipping and import costs are still not included.
+**Where that leaves it:** at a build of 25, factory panels (about 3) and leaving off the INA3221 (3.1) get to roughly **$103**, and a smaller printed shield (about 2) to about **$101**. A build of 50 with factory panels (about 3 + 9) gets to roughly **$97** with every feature kept. A flexible panel (about 12, at the cost of panel life) also gets under $100 at 25. Shipping and import costs are still not included.
 
 ### Other notes
 - **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).
