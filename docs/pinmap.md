@@ -72,12 +72,12 @@ Both read **P0.31 (AIN7)**, 12-bit, through a resistor divider. Their conversion
 | MeshCore | `getBattMilliVolts() = 1.815 × raw` (`ADC_MULTIPLIER 1.815f`, 8-sample average) | `setAdcMultiplier()`: settable without reflashing |
 | Meshtastic | 3.0 V internal reference (`AR_INTERNAL_3_0`), `VBAT_MV_PER_LSB 0.7324` × `VBAT_DIVIDER_COMP 1.73` → **1.267 mV per raw count** | ADC multiplier override in the power config |
 
-The two defaults assume different divider/reference combinations, so **on the same hardware at least one will report the wrong voltage.** Both were also written for a **1S Li-ion (≤ 4.2 V)**, not our **2S LTO (up to ~5.6 V)**.
+The two defaults assume different divider/reference combinations, so **on the same hardware at least one will report the wrong voltage.** Both were written for a **1S Li-ion (≤ 4.2 V)**, which is now our default pack (Dec 2026); the **2S LTO** build variant reaches about 5.6 V.
 
 **Our rule:**
 - **Divider: 2 MΩ (top) / 1 MΩ (bottom), ratio 3, plus 100 nF on the ADC pin.** At 5.6 V the pin sees ~1.87 V, safely under Meshtastic's 3.0 V reference with margin for cold over-voltage. Leakage is ~1.9 µA. **Always connected, not MOSFET-switched:** stock firmware doesn't know to switch it on, and 1.9 µA is under 0.05% of the budget. This replaces the "switched divider" rule in PLAN.md §6.
 - **Calibrate both firmwares at commissioning:** measure pack voltage with a meter and set each firmware's multiplier. Put the values in the build/flash docs.
-- Battery percentage curves in both firmwares assume Li-ion, so **ignore % and use volts** (or our custom LTO curve later).
+- Battery percentage curves in both firmwares assume Li-ion, which matches the default pack. On the LTO variant, **ignore % and use volts** (or a custom LTO curve later).
 
 ---
 
@@ -125,7 +125,7 @@ These are nRF52840 GPIOs that **MeshCore's ProMicro `g_ADigitalPinMap` doesn't m
 | Vane divider power | **P1.10** | |
 | 1-wire (DS18B20) | **P0.14** | 4.7 kΩ pull-up to the pod rail |
 | Pack NTC direct (DNP; the charger's TS pin is primary) | **P0.30** (AIN6) | |
-| Spare analog to header | **P0.04** (AIN2), **P0.28** (AIN4) | |
+| Spare analog | **P0.04** (AIN2), **P0.28** (AIN4) | Unused: the J9 header was dropped in Dec 2026 |
 | ESP32-C3 enable (DNP) | **P1.09** | |
 | ESP32-C3 UART TX / RX (DNP) | **P0.26** / **P0.27** | Custom firmware only |
 | QSPI NOR flash (DNP) | **TBD after module choice.** Candidates P0.19, P0.21, P0.23, P0.25, P0.05, P1.01/P1.02. | Check the nRF52840 datasheet's QSPI pin guidance. Keep clear of P0.20/P0.22 (GPS). |
@@ -139,7 +139,7 @@ To use these from our own firmware, our build adds them to a variant (MeshCore: 
 | P0.00, P0.01 | 32 kHz crystal pads. Unused (both firmwares use the RC oscillator) but keep them free for a crystal option. |
 | P0.18 | nRESET |
 | P0.20, P0.22, P0.24 | GPS UART/enable in both stock builds (§2) |
-| P0.06, P0.08 | UART with opposite directions in the two firmwares (§2). Header only, with a swap jumper. |
+| P0.06, P0.08 | UART with opposite directions in the two firmwares (§2). Unused since J9 was dropped (Dec 2026); USB serial carries the observer link. |
 | P1.06 | Optional TXEN in Meshtastic |
 | SWDIO, SWCLK | Dedicated debug pins to the Tag-Connect pads |
 

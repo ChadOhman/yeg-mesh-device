@@ -5,3 +5,9 @@
 (rule "USB-C VBUS past the locating hole"
   (constraint hole_clearance (min 0.2mm))
   (condition "(A.NetName == 'VBUS_C' && B.memberOfFootprint('J3')) || (B.NetName == 'VBUS_C' && A.memberOfFootprint('J3'))"))
+
+# Outer-layer GND pours (GND_TOP, GND_BOT): every GND pad also reaches the In1 plane through
+# its own track or via, so one thermal spoke into a pour is enough.
+(rule "GND pads: one pour spoke is enough"
+  (constraint min_resolved_spokes 1)
+  (condition "A.Type == 'Pad' && A.NetName == 'GND'"))

@@ -66,8 +66,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
          "TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal"),
     R("R1", "0.1R 1%", "VIN_RAW", "VIN_SH", R1206, note="INA3221 ch1 shunt: input current"),
     Part("D1", "Diode:SS34", "SS34", {"1": "VCHG", "2": "VIN_SH"}, "Diode_SMD:D_SMA"),
-    C("C1", "10uF 50V X7R", "VCHG", fp=C1206),
-    C("C2", "10uF 50V X7R", "VCHG", fp=C1206),
+    C("C1", "10uF 50V X5R", "VCHG", fp=C1206),
+    C("C2", "10uF 50V X5R", "VCHG", fp=C1206),
     R("R41", "20k", "VCHG", "GND", R0603,
       note="CN3722 datasheet: bleeds D1/D5 leakage off VCC at night (~0.85 mA at 17 V in daylight, negligible)"),
     FLAG("#FLG01", "VCHG"),
@@ -79,7 +79,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
          manufacturer="Texas Instruments", mpn="TVS2700DRVR", lcsc="C523797",
          note="27 V standoff, VBR 29.3-33.9 V, clamp <= 34.1 V at 40 A 8/20 us, IEC 61000-4-2 level 4, -40 to +125 C (SLVSED6A)"),
 
-    # --- CN3722 charger: VREG 5.36 V (2S LTO), ICH 1 A, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
+    # --- CN3722 charger: VREG 4.11 V (1S Li-ion, default), ICH 200 mA, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
+    # 2S LTO build variant: R4 243k (VREG 5.36 V), R3 0.2R (1 A), R17 2.15M (cutout 4.20 / 4.82 V). See schematic-revA.md.
     Part("U1", "yeg:CN3722", "CN3722", {
         "15": "VCHG", "1": "CHG_VG", "7": "CHG_MPPT", "6": "CHG_TEMP", "8": "CHG_COM1", "9": "CHG_COM2",
         "11": "CHG_COM3", "12": None, "16": "CHG_DRV", "13": "CHG_CSP", "14": "VBAT", "10": "CHG_FB",
@@ -102,10 +103,10 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
       manufacturer="Bourns", mpn="SRN6045TA-330M",
       note="Ripple 0.37 A at the 16.6 V MPPT point, 0.42 A at 24 V (CN3722 guide: 0.4 x ICH). "
            "Irms 1.8 A, Isat 2.5 A, DCR 145 mOhm; peak ~1.2 A. AEC-Q200, -55 to +125 C"),
-    R("R3", "0.2R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 1 A"),
-    C("C7", "10uF 16V X7R", "VBAT", fp=C0805),
-    C("C8", "10uF 16V X7R", "VBAT", fp=C0805),
-    R("R4", "243k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 243k/200k) + IB x 243k = 5.36 V"),
+    R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack (cold charging). LTO variant: 0.2R, 1 A"),
+    C("C7", "10uF 25V X5R", "VBAT", fp=C0805),
+    C("C8", "10uF 25V X5R", "VBAT", fp=C0805),
+    R("R4", "140k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 140k/200k) + IB x 140k = 4.11 V. LTO variant: 243k, 5.36 V"),
     R("R5", "200k 1%", "CHG_FB", "GND"),
     C("C9", "6.8pF C0G", "VBAT", "CHG_FB", note="C7 in CN3722 fig. 1; datasheet: 8 x (R6/R7) pF. Verify placement"),
     R("R6", "750k 1%", "VCHG", "CHG_MPPT_A"),
@@ -118,8 +119,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R11", "27k 1%", "BAT_NTC", "GND", dnp=True),
     R("R12", "100k", "CHG_STAT_N", "3V3"),
 
-    # --- Battery: 2S LTO pack with its own balancer ---
-    Part("J2", "Connector_Generic:Conn_01x03", "BATT 2S LTO", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
+    # --- Battery: 1S Li-ion pack (default; 18650 cells, 1S2P) or 2S LTO with its own balancer (variant) ---
+    Part("J2", "Connector_Generic:Conn_01x03", "BATT 1S Li-ion", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
          "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal",
          manufacturer="Molex", mpn="43650-0300",
          note="Micro-Fit 3.0, -40 to +105 C, keyed and latching, 5 A per contact. Pack harness: 43645-0300 + crimps"),
@@ -136,7 +137,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     Part("U3", "Power_Management:LM66100DCK", "LM66100",
          {"VIN": "VBUS", "VOUT": "VSYS_OR", "~{CE}": "GND", "ST": None, "NC": None, "GND": "GND"}),
     R("R16", "0.1R 1%", "VSYS_OR", "VSYS", R1206, note="INA3221 ch3 shunt: system load"),
-    C("C11", "10uF 10V X7R", "VSYS", fp=C0805),
+    C("C11", "10uF 25V X5R", "VSYS", fp=C0805),
     FLAG("#FLG03", "VSYS"),
 
     # --- Power monitor (stock MeshCore reads INA3221 at 0x42) ---
@@ -150,10 +151,10 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R40", "10R", "VIN_SH", "INA_IN1N"),
     C("C30", "100nF 50V X7R", "INA_IN1P", "INA_IN1N", fp=C0603, note="Differential filter, TI recommends 0.1-1 uF"),
 
-    # --- Low-voltage cutout: off below 4.20 V, on above 4.82 V (VSYS) ---
+    # --- Low-voltage cutout: off below 3.16 V, on above 3.49 V (VSYS). LTO variant (R17 2.15M): 4.20 / 4.82 V ---
     Part("U5", "Power_Supervisor:TPS3808DBV", "TPS3808G01DBV", {
         "VDD": "VSYS", "GND": "GND", "SENSE": "LVCO_SENSE", "~{MR}": None, "CT": None, "~{RESET}": "EN_3V3"}),
-    R("R17", "2.15M 1%", "VSYS", "LVCO_SENSE"),
+    R("R17", "1.5M 1%", "VSYS", "LVCO_SENSE", note="LTO variant: 2.15M"),
     R("R18", "200k 1%", "LVCO_SENSE", "GND"),
     R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: LCSC stocks 13.7M only in 0603"),
     R("R20", "1M", "VSYS", "EN_3V3", note="Pull-up for open-drain RESET"),
@@ -162,7 +163,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     # --- 3V3 buck, 60 nA Iq ---
     Part("U6", "yeg:TPS62840DLC", "TPS62840DLC", {
         "2": "VSYS", "4": "EN_3V3", "3": "GND", "6": "GND", "5": "BUCK_VSET", "7": "BUCK_SW", "8": "3V3", "1": "GND"}),
-    C("C14", "4.7uF 10V X7R", "VSYS", fp=C0805),
+    C("C14", "4.7uF 25V X5R", "VSYS", fp=C0805),
     R("R21", "267k 1%", "BUCK_VSET", "GND", note="TPS62840 Table 1: 3.3 V"),
     L("L2", "2.2uH", "BUCK_SW", "3V3", "Inductor_SMD:L_Cenker_CKCS201610"),
     C("C15", "22uF 6.3V X5R", "3V3", fp=C0805),
@@ -186,11 +187,11 @@ GPIO = {
     # extras (pinmap.md section 5)
     "P1.03": "EN_POD", "P1.08": "EN_AUX", "P0.16": "ACC_INT", "P1.12": "CHG_STAT_N",
     "P1.14": "WIND", "P0.12": "RAIN", "P0.03": "VANE_ADC", "P1.10": "VANE_PWR", "P0.14": "ONEWIRE",
-    "P0.30": "NTC_ADC", "P0.04": "SPARE_P004", "P0.28": "SPARE_P028",
+    "P0.30": "NTC_ADC",
     "P1.09": "ESP_EN", "P0.26": "ESP_UART_A", "P0.27": "ESP_UART_B",
-    "P0.06": "UART_P006", "P0.08": "UART_P008",
 }
-UNUSED = ["P0.00", "P0.01", "P0.05", "P0.07", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
+# P0.04, P0.06, P0.08, P0.28 went to the serial/expansion pads J9, dropped Dec 2026 to free routing space.
+UNUSED = ["P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
           "P1.01", "P1.02", "P1.05", "P1.06", "P1.07", "DCCH"]
 
 mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet 3 of 5", [
@@ -200,7 +201,7 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet
         "SWDIO": "SWDIO", "SWDCLK": "SWCLK"}),
     C("C16", "10uF 6.3V X5R", "3V3", fp=C0805),
     C("C17", "100nF", "3V3"),
-    C("C18", "4.7uF 10V X7R", "VBUS", fp=C0805),
+    C("C18", "4.7uF 25V X5R", "VBUS", fp=C0805),
 
     # USB-C (device, USB 2.0)
     Part("J3", "Connector:USB_C_Receptacle_USB2.0_16P", "USB-C", {
@@ -347,12 +348,10 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
         "6": None, "7": None, "9": None, "10": None},
          manufacturer="Texas Instruments", mpn="TPD4E05U06DQAR", lcsc="C138714", note="Place at J7"),
 
-    # ESP32 companion (powered sites) and serial / expansion: bare pads, not assembled.
+    # ESP32 companion (powered sites): bare pads, not assembled. (J9 serial/expansion dropped Dec 2026.)
     # Only some sites use them, so a connector on every board would be wasted area and cost.
     CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5), dnp=True,
          note="Bare 2.54 mm pads, not assembled. Fit a header or solder wires at sites that use an ESP32"),
-    CONN("J9", "SERIAL/EXP", ["3V3", "UART_P006", "UART_P008", "SPARE_P004", "SPARE_P028", "GND"], fp=PADS.format(n=6), dnp=True,
-         note="Bare 2.54 mm pads, not assembled. Fits a standard USB-serial adapter lead"),
 ], notes=[
     "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, RV-3028 0x52, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
     "RTC backup: stock MeshCore sets the RV-3028 to Direct Switching Mode at boot; RTC_VBAK stays ~0.25 V below 3V3 (see docs/schematic-revA.md).",
@@ -366,20 +365,20 @@ SHEETS = [power, mcu, radio, io]
 # Check stock in the JLCPCB BOM upload before ordering: L1 (C2044311) and U6 (C2071859) had under 50.
 LCSC_BY_VALUE = {
     # resistors (value, footprint size)
-    ("0.1R 1%", "1206"): "C25334", ("0.2R 1%", "1206"): "C160920", ("20k", "0603"): "C4184",
-    ("120R", "0402"): "C25079", ("243k 1%", "0402"): "C43249", ("200k 1%", "0402"): "C25764",
+    ("0.1R 1%", "1206"): "C25334", ("1R 1%", "1206"): "C17928", ("20k", "0603"): "C4184",
+    ("120R", "0402"): "C25079", ("140k 1%", "0402"): "C270645", ("200k 1%", "0402"): "C25764",
     ("750k 1%", "0402"): "C122545", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
     ("10k", "0402"): "C25744", ("10k 1%", "0402"): "C25744", ("0R", "0402"): "C17168", ("27k 1%", "0402"): "C25771",
     ("2M 1%", "0402"): "C11512", ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",
-    ("2.15M 1%", "0402"): "C407705", ("13.7M 1%", "0603"): "C422989", ("267k 1%", "0402"): "C2998050",
+    ("13.7M 1%", "0603"): "C422989", ("267k 1%", "0402"): "C2998050",
     ("5.1k", "0402"): "C25905", ("1k", "0402"): "C11702", ("4.7k", "0402"): "C25900", ("330R", "0402"): "C25104",
     ("2.2M 1%", "0402"): "C11490", ("1.5M 1%", "0402"): "C22276",
-    # capacitors (X7R/C0G, X5R only where the schematic allows it)
-    ("10uF 50V X7R", "1206"): "C89632", ("100nF 50V", "0402"): "C307331", ("470pF", "0402"): "C1537",
-    ("220nF", "0402"): "C16772", ("100nF", "0402"): "C1525", ("10uF 16V X7R", "0805"): "C95841",
-    ("6.8pF C0G", "0402"): "C1576", ("10uF 10V X7R", "0805"): "C32635", ("100nF 50V X7R", "0603"): "C14663",
-    ("4.7uF 10V X7R", "0805"): "C3833702", ("22uF 6.3V X5R", "0805"): "C45783", ("10uF 6.3V X5R", "0805"): "C15850",
-    ("1uF", "0402"): "C528974", ("1nF", "0402"): "C1523", ("10nF", "0402"): "C15195",
+    # capacitors. X5R (-55 to +85 C) where a JLCPCB Basic part exists (no loading fee); X7R/C0G otherwise
+    ("10uF 50V X5R", "1206"): "C13585", ("100nF 50V", "0402"): "C307331", ("470pF", "0402"): "C1537",
+    ("220nF", "0402"): "C16772", ("100nF", "0402"): "C1525", ("10uF 25V X5R", "0805"): "C15850",
+    ("6.8pF C0G", "0402"): "C1576", ("100nF 50V X7R", "0603"): "C14663",
+    ("4.7uF 25V X5R", "0805"): "C1779", ("22uF 6.3V X5R", "0805"): "C45783", ("10uF 6.3V X5R", "0805"): "C15850",
+    ("1uF", "0402"): "C52923", ("1nF", "0402"): "C1523", ("10nF", "0402"): "C15195",
 }
 LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
@@ -389,8 +388,8 @@ LCSC_BY_REF = {
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
     "U14": "C110926", "U15": "C3019759",
 }
-# Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/J9/JP1/H1 (pads and PCB features).
-NO_LCSC = {"J4", "J6", "J8", "J9", "JP1", "H1", "H2", "H3", "H4", "H5"}
+# Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/JP1/H1 (pads and PCB features).
+NO_LCSC = {"J4", "J6", "J8", "JP1", "H1", "H2", "H3", "H4", "H5"}
 
 
 def _apply_lcsc():
