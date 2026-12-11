@@ -16,7 +16,7 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 | MCU / radio | Raytac MDBT50Q-1MV2 (nRF52840) + Ebyte E22-900M22S (SX1262 with TCXO), 902–928 MHz |
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
 | Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
-| Variants | **Standard:** 2 cells, ~5–6 days without sun, ≈ $116 (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **Extended:** 4 cells, ~11–12 days, ≈ $130. |
+| Variants | **Standard:** 2 cells, ~5–6 days without sun, ≈ $156 (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **Extended:** 4 cells, ~11–12 days, ≈ $170. |
 | Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
 | Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |
