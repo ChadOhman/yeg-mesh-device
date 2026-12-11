@@ -24,7 +24,7 @@
 | R6 | Reflashable to future firmware (Meshtastic, Reticulum/RNode, ZephCore, whatever comes next) | See §3: the main board-design driver |
 | R7 | **Survives Edmonton winters unattended: −40 °C, weeks of low sun, snow and ice, no site visits from Nov to Mar** | See §7: the main power and mechanical driver |
 | R8 | 902–928 MHz (Canada/US) | Use the local MeshCore preset |
-| R9 | **< $100 CAD in parts per complete Standard solar outdoor node** (qty 25: board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna, mounting) | See [docs/unit-cost.md](docs/unit-cost.md). Standard (2S1P) **≈ $129**, about $29 over, with the board priced from the JLCPCB BOM in Dec 2026 (after the switch to the cheaper MDBT50Q-P1MV2 module, TPS62842 buck and WSON TPS3808). See its §4 for the way back. Extended (2S2P) **≈ $143** is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
+| R9 | **< $100 CAD in parts per solar outdoor device** (qty 25: board, Tier 1 + 2 sensors, battery, panel, antenna). The sealed box, vent, glands and mounting are installation hardware, chosen per site and not counted (decided Dec 2026) | See [docs/unit-cost.md](docs/unit-cost.md). The default Li-ion device is **≈ $128** with every part priced in Dec 2026 (board from the JLCPCB BOM, the rest from retail listings), about $28 over; see unit-cost.md §4 for the way back. A 4-cell LTO pack (≈ $197 plus a balancer) is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
 
 ---
 
@@ -119,7 +119,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **No always-on LEDs.** Status LED on a GPIO, default off.
 - **3V3 buck with Iq < 1 µA** (e.g. TPS62840, input 1.8–6.5 V, which covers a 2S LTO pack).
 - **Battery voltage divider: ratio 3 (200 kΩ / 100 kΩ on rev A), always connected** (~14 µA). It is not MOSFET-switched, because stock firmware wouldn't switch it on. See [docs/pinmap.md §3](docs/pinmap.md).
-- **No GPS.** Set the location once in config. Time is kept by an **RV-3028 RTC** backed by the pack (no coin cell), which stock MeshCore reads.
+- **No GPS.** Set the location once in config. Rev A leaves the RV-3028 RTC footprint unfitted (Dec 2026, cost): the mesh sets the time after a cutout.
 - **Load switches on every optional rail.**
 - Use **SX1262 RX boosted gain** only where power allows (powered sites).
 - Stretch goal (firmware): SX1262 **RX duty-cycle with preamble detection**.
@@ -153,8 +153,8 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **Why 2 in series:** 2 × 2.3–2.4 V nominal (charged to about 5.4–5.6 V) feeds the 3V3 buck well. A single cell (1.5–2.8 V) would need a boost converter.
 - **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. 14 days of autonomy ≈ 10.5 Wh. Derate about 30% for capacity loss at −40 °C and ageing → **≈ 15 Wh usable**. A 2S LTO pack of about 3–4 Ah (e.g. 2S2P of 18650/26650 LTO cells, or 2S of larger cylindrical cells) gives that.
 - **Two variants (decided), same board, enclosure and firmware:**
-  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $129 (board priced at JLCPCB, Dec 2026). Most sites.
-  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $143. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
+  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $155 plus a balancer (priced Dec 2026). Since Dec 2026 the default is a 1S2P Li-ion pack, ≈ $128.
+  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $197 plus a balancer. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
   - The enclosure fits the 2×2 block, so a Standard node **upgrades in the field by swapping the pack**. Pack capacity is a config setting, so state-of-charge estimates stay correct. The low-voltage cutout with hysteresis is what makes a short-autonomy pack safe: the node switches off cleanly and recovers by itself.
 - **Charger temperature window, configured for LTO:** charge from about −30 °C to +55 °C (from the cell datasheet). The NTC must be **taped to a cell**, not just placed on the PCB.
 - **Balancing:** 2S LTO needs at least passive balancing or matched cells. Add a balancer footprint and check the cell voltages during testing.
@@ -209,7 +209,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 | **Enclosure humidity + temperature** (condensation/leak alarm) | AHT20 on board | ~0.25 µA | Yes (AHTX0) |
 | Noise floor, RSSI/SNR, packets RX/TX/forwarded/dupes, airtime, uptime | SX1262 + firmware stats | 0 | Yes (repeater stats) |
 | Reset reason, brown-out count, watchdog count, firmware version | nRF RESETREAS + retained RAM | 0 | Custom |
-| Tilt, vibration, tamper (mast lean, ice loading, box opened) | LIS2DH12 accelerometer, wake-on-motion | ~2 µA | Custom |
+| Tilt, vibration, tamper (mast lean, ice loading, box opened) | LIS2DH12 accelerometer, wake-on-motion (footprint only on rev A: not fitted, Dec 2026) | ~2 µA | Custom |
 
 **Tier 2: basic weather. Every outdoor node, stock firmware.**
 | Metric | Sensor | Where | Idle cost | Stock? |
@@ -340,7 +340,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 7. **Which sites get Tier 3 weather** (wind, snow depth)? Those need a boom or mast space and custom firmware.
 8. ~~Where does the data go~~ **Decided:** Home Assistant (`meshcore-ha`) + back onto the mesh (on-demand bot, weather room server, and agreed `#yeg-wx` broadcasts).
 9. **Mesh etiquette:** who in the YEG MeshCore community signs off on a broadcast channel name and schedule?
-10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $129 and ≈ $143 with the board priced at JLCPCB in Dec 2026), interchangeable on one board.
+10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $155 and ≈ $197 plus a balancer, with every part priced in Dec 2026; the 1S2P Li-ion default is ≈ $128; the box is not counted), interchangeable on one board.
 11. **Which planned sites are Extended?** List the sites that are hard to reach in winter, or are critical backbone links.
 
 ## References

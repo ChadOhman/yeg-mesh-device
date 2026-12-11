@@ -291,8 +291,9 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     Part("U13", "yeg:AHT20", "AHT20", {"2": "AHT_VDD", "4": "I2C_SDA", "3": "I2C_SCL", "5": "GND", "1": None, "6": None}),
     Part("U14", "yeg:LIS2DH12", "LIS2DH12", {
         "9": "3V3_SW", "10": "3V3_SW", "4": "I2C_SDA", "1": "I2C_SCL", "2": "3V3_SW", "3": "GND",
-        "12": "ACC_INT", "11": None, "5": "GND", "6": "GND", "7": "GND", "8": "GND"}),
-    C("C25", "100nF", "3V3_SW"),
+        "12": "ACC_INT", "11": None, "5": "GND", "6": "GND", "7": "GND", "8": "GND"}, dnp=True,
+         note="Not fitted since 11 Dec 2026 (cost): footprint kept for a later build"),
+    C("C25", "100nF", "3V3_SW", dnp=True),
 
     # Real-time clock: keeps time through brownouts and reboots. Stock MeshCore finds it at 0x52.
     # VDD on 3V3 (on whenever the MCU runs; the I2C pull-ups on 3V3_SW never exceed it).
@@ -304,12 +305,14 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
         "VDD": "3V3", "VBACKUP": "RTC_VBAK", "VSS": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA",
         "EVI": "GND", "~{INT}": None, "CLKOUT": None},
          manufacturer="Micro Crystal", mpn="RV-3028-C7 32.768kHz 1ppm-TA-QC",
-         note="EVI must not float (tied to GND). INT and CLKOUT unused; MeshCore turns CLKOUT off"),
-    C("C28", "100nF", "3V3"),
-    R("R37", "470k 1%", "VBAT", "RTC_VBAK",
+         dnp=True,
+         note="Not fitted since 11 Dec 2026 (cost): the mesh sets the time. EVI must not float (tied to GND). "
+              "INT and CLKOUT unused; MeshCore turns CLKOUT off"),
+    C("C28", "100nF", "3V3", dnp=True),
+    R("R37", "470k 1%", "VBAT", "RTC_VBAK", dnp=True,
       note="VBACKUP = 0.4125 x VBAT: 1.70 V at 4.13 V, 1.32 V at the 3.19 V cutout; 2.20 V on LTO (5.33 V)"),
-    R("R38", "330k 1%", "RTC_VBAK", "GND", note="Divider draws ~5 uA from the pack"),
-    C("C29", "100nF", "RTC_VBAK", note="Holds VBACKUP up during the switchover"),
+    R("R38", "330k 1%", "RTC_VBAK", "GND", dnp=True, note="Divider draws ~5 uA from the pack"),
+    C("C29", "100nF", "RTC_VBAK", dnp=True, note="Holds VBACKUP up during the switchover"),
     FLAG("#FLG08", "RTC_VBAK"),
 
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail

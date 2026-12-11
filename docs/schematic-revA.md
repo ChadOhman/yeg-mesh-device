@@ -24,7 +24,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 | Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
 | MCU | Raytac MDBT50Q-P1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
 | Radio | E22-900M22S, SMA jack |
-| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, RV-3028 RTC, pod and add-on connectors, ESP32 and serial pads (not assembled) |
+| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12 and RV-3028 RTC (both DNP since 11 Dec 2026), pod and add-on connectors, ESP32 and serial pads (not assembled) |
 
 ## Decisions made for rev A
 
@@ -124,7 +124,9 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - **J9 (serial/expansion) was dropped in Dec 2026** to free routing space around the nRF52840 once the inner layers became planes only. Its pins (P0.04, P0.06, P0.08, P0.28) are now unused. USB serial covers the observer link, and SWD (J4) covers debugging.
 - They sit inside the enclosure, so they need no ESD protection beyond what the MCU already has.
 
-### Real-time clock: RV-3028-C7
+### Real-time clock: RV-3028-C7 (not fitted since 11 Dec 2026)
+**U15, C28, C29, R37 and R38 are DNP** to save cost: the mesh sets the time after a cutout. The footprints and this design stay, so a later build can fit them.
+
 - Keeps the time through brownouts, low-voltage cutouts and reboots, so a repeater doesn't need a clock sync after it comes back. Stock MeshCore finds it at **0x52** (`AutoDiscoverRTCClock`), with no build flag.
 - VDD is on 3V3. The I²C pull-ups are on 3V3_SW, which never exceeds 3V3.
 - **Backup comes from the battery pack**, not a coin cell: coin cells are typically rated to about −20 to −30 °C and need replacing, while the pack has years of charge left below the low-voltage cutout at this draw (45 nA typical, 330 nA max over −40 to +85 °C).
@@ -266,7 +268,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
    **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz). With the 1S Li-ion default (4.13 V, 200 mA) it is 0.27 A at 12 V in, 0.31 A at 16.6 V and 0.34 A at 24 V, so the inductor current stays just continuous at 200 mA and goes discontinuous near termination; check charge-current accuracy on the bench. For the LTO variant (5.36 V, 1 A) it is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** done in the schematic (see Field connector protection). The antenna side is planned in [antenna-protection.md](antenna-protection.md). Its board parts (L3, H1) are in the schematic. Still to do: set L3's final value with the VNA.
-5. **RTC switchover margin:** on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
+5. **RTC switchover margin** (only if a later build fits the RTC): on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.13 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
 8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 and J7 are Phoenix MC 1,5/4-G-3,81 and MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with MC 1,5/x-ST-3,81 screw plugs. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

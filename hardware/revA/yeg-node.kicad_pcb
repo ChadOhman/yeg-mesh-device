@@ -464,7 +464,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/a78567c4-8995-51a8-9a50-aab3ea7fc2f7")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.107836 -0.36)
 			(end 0.107836 -0.36)
@@ -5750,7 +5750,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/46f33e9b-c29a-5c81-b2d7-5aa0a4379333")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.153641 -0.38)
 			(end 0.153641 -0.38)
@@ -6334,7 +6334,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/a6b39a08-0585-52ca-b094-c853e1418bcd")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.153641 -0.38)
 			(end 0.153641 -0.38)
@@ -10595,7 +10595,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/71837aa2-5b24-5d17-ad34-c21c090eecb2")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -1.1 -1.1)
 			(end -1.1 -1.1)
@@ -15386,7 +15386,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/6284b22f-066a-50e5-a4ac-19d9e4367cf4")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.107836 -0.36)
 			(end 0.107836 -0.36)
@@ -16573,7 +16573,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/fe27c4a9-12cf-5179-98ac-eab5b51dbf8c")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.107836 -0.36)
 			(end 0.107836 -0.36)
@@ -23407,7 +23407,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/09b2c9ce-fe6f-58c2-b1c5-08eedbd28a9a")
-		(attr smd)
+		(attr smd dnp)
 		(fp_line
 			(start -0.75 -1.935)
 			(end 0.75 -1.935)

@@ -97,7 +97,7 @@ MeshCore's `ProMicro` env enables: `ENV_INCLUDE_AHTX0`, `BME280`, `BMP280`, `INA
 | LPS22HB | (supported) | ❌ | Not used with stock builds |
 | — | — | — | (The BQ25798 at 0x6B was dropped in rev A: the CN3722 charger has no I²C.) |
 | LIS2DH12 | 0x18 / 0x19 | not supported | Our firmware code |
-| RV-3028-C7 (RTC) | 0x52 | ✅ (`AutoDiscoverRTCClock`, no flag) | On board in rev A: keeps time through brownouts. Backup from the pack via a divider. |
+| RV-3028-C7 (RTC) | 0x52 | ✅ (`AutoDiscoverRTCClock`, no flag) | Footprint on rev A, **not fitted** since 11 Dec 2026 (the mesh sets the time). If fitted: keeps time through brownouts. Backup from the pack via a divider. |
 
 **Consequence for PLAN.md §8 (Tier 2 weather on stock firmware):**
 - The plan's **SHT45 outdoor pod is *not* read by stock MeshCore ProMicro builds.** The flag is missing, and an SHT4x at 0x44 sits where the stock build probes for an INA226.
