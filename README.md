@@ -16,7 +16,7 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 | MCU / radio | Raytac MDBT50Q-P1MV2 (nRF52840) + Ebyte E22-900M22S (SX1262 with TCXO), 902–928 MHz |
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
 | Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
-| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $128 for the device with every part priced, box not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $155, 4 cells ≈ $197, plus a balancer not yet priced. |
+| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $116 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $144, 4 cells ≈ $185, plus a balancer not yet priced. |
 | Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
 | Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |

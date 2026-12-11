@@ -1,6 +1,6 @@
 # Per-Unit Cost: Target < $100 CAD per Deployed Node
 
-**Requirement R9:** the **device** for a solar outdoor node costs **under $100 CAD** in parts at a build of 25: the board, Tier 1 + 2 sensors (the on-board sensor and the outdoor pod with its radiation shield), the battery pack, the solar panel and the antenna. **Installation hardware is not counted** (decided 11 Dec 2026): the sealed box, vent, glands and mounting are chosen per site, and are listed separately below.
+**Requirement R9:** the **device** for a solar outdoor node costs **under $100 CAD** in parts at a build of 25: the board, Tier 1 + 2 sensors (the on-board sensor and the outdoor pod with its radiation shield), the battery pack, the solar panel and the antenna. **Installation hardware is not counted** (decided 11 Dec 2026): the sealed box, vent, glands, mounting and the pod cable are chosen per site, and are listed separately below.
 
 This is separate from **development spend** (tools, eval boards, prototypes, test sensors) in [phase0-parts.md](phase0-parts.md). That is paid once, not per node.
 
@@ -27,12 +27,12 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 | Hand-fitted connector (not on the JLCPCB BOM) | J6 Phoenix MC 1,5/4-G-3,81 (1803293, not on LCSC) and its screw plug MC 1,5/4-ST-3,81 (1803594) | 7.00 | Digi-Key.ca at 10+: 1.85 + 5.13. The battery lead is now in the battery row. |
 | Shipping and import (JLCPCB order) | Courier, GST and brokerage, spread over 25 boards | 2.50 | **Estimate** |
 | **Electronics subtotal** | | **≈ 58** (58.01) | The assembly BOM alone is US$24.57 = 35.33 CAD a board. |
-| Outdoor T/RH/pressure pod | **BME280** breakout (GY-BME280) + 2 m of 4-core shielded cable through a cable gland | 16.50 | Breakout 5.22 (AliExpress); cable 11.29 (Encore C0762A, Digi-Key.ca cut price, 1.72/ft). The cable runs from J6 out of the box to the sensor in its shield, and is most of this row: see §4. Read by stock MeshCore and Meshtastic. |
+| Outdoor T/RH/pressure pod | **BME280** breakout (GY-BME280) | 5.22 | AliExpress. Read by stock MeshCore and Meshtastic. The cable from J6 to the pod is installation hardware (below). |
 | Radiation shield | **3D-printed** stacked-plate shield (ASA or PETG) on threaded rod | 6.00 | **Estimate:** about 150–200 g of filament at about 30/kg plus rod and nuts. Printed in-house. |
 | Battery | **1S2P Li-ion 18650** (2 cells, decided 11 Dec 2026): 2× LG MJ1 3.5 Ah + nickel strip + Micro-Fit lead (43645-0300 + 3 crimps) | 15.00 | Cells 6.47 each (IMR Batteries, US$4.50 at 24+; shipping, duties and the dangerous-goods surcharge extra), strip 0.86, lead 1.22 (Digi-Key.ca). MJ1 datasheet: discharge −20 to +60 °C, charge 0 to +45 °C; the plan relies on the low 0.03 C charge rate and enclosure warmth (see [schematic-revA.md](schematic-revA.md)). LTO variants below. |
 | Solar panel | **5 W** (decided), **12 V-class** (Vmp ~17–18 V, Voc ≤ 21.6 V), monocrystalline | 27.00 | AliExpress 18 V 5 W mono panels C$22–31 (specs often missing; check Voc); a framed ACOPower HY005-12M (Vmp 18 V, Voc 21.4 V) is about 33. The CN3722 needs 7.5 V or more, so 6 V panels won't work |
 | Antenna | 915 MHz antenna with an **SMA** plug, on the board's J5 | 5.00 | **Estimate, not yet chosen.** Replaces the DIY N-type ground plane and the N-to-SMA pigtail (9.00 together). |
-| **Total (device)** | | **≈ 128** (127.51) | **About $28 over the R9 limit.** Repriced 11 Dec 2026 from JLCPCB and retail listings; shipping, duties and GST on the imported items are not included. See [§4](#4-getting-back-under-100). |
+| **Total (device)** | | **≈ 116** (116.23) | **About $16 over the R9 limit.** Repriced 11 Dec 2026 from JLCPCB and retail listings; shipping, duties and GST on the imported items are not included. See [§4](#4-getting-back-under-100). |
 
 **Installation hardware, not counted in R9** (per site; prices from 11 Dec 2026, for planning):
 
@@ -41,13 +41,14 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 | Enclosure | Any sealed IP65/67 box ~158–160×90×60 | 13.50 | Flame-retardant ABS IP65 box on AliExpress. Plain ABS boxes are 3–6 but get brittle at −40 °C. A Hammond 1555J2GY polycarbonate box (IP68) is 32.45 at Digi-Key.ca. A printed box is also possible. |
 | Vent, glands, desiccant | ePTFE vent + 2 cold-rated glands + silica gel | 6.50 | Amphenol LTW VENT-PS1NGY-O8002 4.49, 2× Jacob PG7 glands (−40 °C) 1.79, both Digi-Key.ca; desiccant about 0.20 (not confirmed) |
 | Mounting & misc | 2 stainless hose clamps, silicone wire, conformal coating share | 5.50 | Clamps about 2.40 each in 10-packs (Zoro US); Grainger.ca about 5 each |
+| Pod cable | About 2 m of 4-core cable from J6, out through a gland, to the pod | ~3–11 | 11.29 for shielded Encore C0762A at Digi-Key.ca's cut price. Outdoor or direct-burial Cat5e with a −40 °C jacket, using one twisted pair per data line with a ground, is likely cheaper (not priced). Avoid indoor PVC alarm cable: its jacket stiffens and cracks in the cold. |
 
 ### Solar variants: same board, different pack (decided; Li-ion default added Dec 2026)
 | Variant | Pack | Energy | Cold-derated autonomy* | Pack cost | Unit total | Use at |
 |---|---|---|---|---|---|---|
-| **Li-ion (default)** | 1S2P Li-ion 18650 (LG MJ1), about 7 Ah | ~25 Wh nominal; plan on roughly half usable at −30 °C | **~2 weeks** (estimate; cold capacity to be measured) | 15 | **≈ $128** | Most sites. Charged at 200 mA (about 0.03 C), the low rate YYC Mesh found safe through two winters near −40 °C ([schematic-revA.md](schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798)) |
-| **LTO variant, 2 cells** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~43 + balancer | **≈ $155** + balancer | Sites where the pack must charge well below 0 °C. LTO cells are about 20 each (BatterySpace, US$14.14 at 20+); no 2S LTO balancer with a confirmed price was found. That page lists charging at 0–40 °C for its cell: confirm the cold-charge rating before buying |
-| **LTO variant, 4 cells** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~84 + balancer | **≈ $197** + balancer | Hard-to-reach or critical backbone sites, and any site whose telemetry shows winter outages |
+| **Li-ion (default)** | 1S2P Li-ion 18650 (LG MJ1), about 7 Ah | ~25 Wh nominal; plan on roughly half usable at −30 °C | **~2 weeks** (estimate; cold capacity to be measured) | 15 | **≈ $116** | Most sites. Charged at 200 mA (about 0.03 C), the low rate YYC Mesh found safe through two winters near −40 °C ([schematic-revA.md](schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798)) |
+| **LTO variant, 2 cells** | 2S1P LTO 18650 | ~6 Wh | **~5–6 days** without sun | ~43 + balancer | **≈ $144** + balancer | Sites where the pack must charge well below 0 °C. LTO cells are about 20 each (BatterySpace, US$14.14 at 20+); no 2S LTO balancer with a confirmed price was found. That page lists charging at 0–40 °C for its cell: confirm the cold-charge rating before buying |
+| **LTO variant, 4 cells** | 2S2P LTO 18650 | ~12 Wh | **~11–12 days** | ~84 + balancer | **≈ $185** + balancer | Hard-to-reach or critical backbone sites, and any site whose telemetry shows winter outages |
 
 Rules that keep the two interchangeable:
 - **One PCB, one enclosure, one firmware build.** The enclosure (~160×90×60 mm) fits a 2×2 cell block and the board, so a 2-cell LTO node can be **upgraded in the field** by swapping the pack.
@@ -62,9 +63,9 @@ Rules that keep the two interchangeable:
 
 | Node | What's different | ~CAD |
 |---|---|---|
-| **Solar outdoor, Li-ion default** (above) | 1S2P Li-ion | **≈ 128** (device) |
-| **Solar outdoor, LTO variants** | 2S1P / 2S2P LTO | **≈ 155 / 197** + balancer |
-| **Powered outdoor** (mains/PoE site) | No panel. Li-ion backup pack. Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 101 (the device minus the panel; plus a 12 V adapter or PoE splitter if the site has none) |
+| **Solar outdoor, Li-ion default** (above) | 1S2P Li-ion | **≈ 116** (device) |
+| **Solar outdoor, LTO variants** | 2S1P / 2S2P LTO | **≈ 144 / 185** + balancer |
+| **Powered outdoor** (mains/PoE site) | No panel. Li-ion backup pack. Charged from **12 V DC** (PoE splitter or adapter, JP1 closed). USB from the Pi powers it but doesn't charge. | ≈ 89 (the device minus the panel; plus a 12 V adapter or PoE splitter if the site has none) |
 | **Indoor companion / HA gateway** | No enclosure, battery, panel, external sensors or outdoor antenna. A whip antenna and a 3D-printed case. | ≈ 60 (the board is ≈ 58; leaving the charger and power monitor unfitted saves about 9, but a second BOM means a second assembly run and its fees) |
 | Observer Pi (per powered site, not per node) | Pi 4/5 4 GB + PoE HAT + SD | ≈ 120–150, shared site infrastructure |
 
@@ -82,11 +83,10 @@ These are **optional per-site kits**, not part of the device. They plug into the
 
 ## 4. Getting back under $100
 
-R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$128**, so about **$28** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), and the RTC and accelerometer removed (about 3.70 after the X-ray fee change). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box is installation hardware.
+R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$116**, so about **$16** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), and the RTC and accelerometer removed (about 3.70 after the X-ray fee change). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box and the pod cable are installation hardware.
 
 | Lever | Saves (CAD) | Trade-off |
 |---|---|---|
-| Cheaper pod cable: plain 4-core 22 AWG alarm or security cable, or the Encore cable by the spool | ~5–9 | Alarm cable is unshielded; at 2 m and 100 kHz I²C that should be fine, but test it. The Encore spool is 0.87/ft but about 870 for 305 m. Alarm cable not yet priced |
 | Solder the pod cable to pads instead of the J6 header and screw plug | ~7 | Swapping a pod in the field needs a soldering iron. Keeps the ESD array |
 | Build 50 instead of 25: the per-run fees spread twice as far, and parts and PCB hit better tiers | ~4 from fees, plus unmeasured price breaks | R9 is defined at 25: needs more money up front and enough sites |
 | Leave off the INA3221 power monitor | ~2.4 | No panel or load current over the mesh, only battery voltage |
@@ -97,7 +97,7 @@ R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box lef
 
 **X-ray is charged per piece in tiers** (201–500 pieces at US$0.33 each, 51–200 at US$0.49). Removing the RTC and accelerometer dropped the leadless count from 9 to 7 parts a board (175 pieces), so the X-ray fee rose from about US$74 to US$86 a run. That is already in the assembly row. A build of 50 (350 pieces) returns to the cheaper tier.
 
-**Where that leaves it:** the cheaper pod cable, soldering the pod cable, a build of 50 and leaving off the INA3221 together save about 18–22, to roughly **$106–110**. A flexible panel would take it under $100, at the cost of panel life. Without that, the realistic rev A figure is about $105–110 at a build of 25.
+**Where that leaves it:** soldering the pod cable to pads, a build of 50 and leaving off the INA3221 together save about 13, to roughly **$103**. Any one more lever gets under $100: a flexible panel (about 12, at the cost of panel life) or the rev B chip-down radio (3–4). Shipping and import costs are still not included.
 
 ### Other notes
 - **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).
