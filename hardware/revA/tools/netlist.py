@@ -186,13 +186,14 @@ GPIO = {
     "P0.13": "EN_3V3_SW", "P0.31": "VBAT_SENSE", "P1.04": "I2C_SDA", "P0.11": "I2C_SCL",
     "P1.00": "BTN", "P0.15": "LED", "P0.18": "NRESET",
     # extras (pinmap.md section 5)
-    "P1.03": "EN_POD", "P1.08": "EN_AUX", "P0.16": "ACC_INT", "P1.12": "CHG_STAT_N",
+    "P1.03": "EN_POD", "P1.08": "EN_AUX", "P1.12": "CHG_STAT_N",
     "P1.14": "WIND", "P0.12": "RAIN", "P0.03": "VANE_ADC", "P1.10": "VANE_PWR", "P0.14": "ONEWIRE",
     "P0.30": "NTC_ADC",
     "P1.09": "ESP_EN", "P0.26": "ESP_UART_A", "P0.27": "ESP_UART_B",
 }
 # P0.04, P0.06, P0.08, P0.28 went to the serial/expansion pads J9, dropped Dec 2026 to free routing space.
-UNUSED = ["P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
+# P0.16 (accelerometer interrupt) freed when the LIS2DH12 was removed, 11 Dec 2026.
+UNUSED = ["P0.16", "P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
           "P1.01", "P1.02", "P1.05", "P1.06", "P1.07", "DCCH"]
 
 mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet 3 of 5", [
@@ -289,31 +290,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     C("C24", "10uF 6.3V X5R", "AHT_VDD", fp=C0805, note="AHT20 datasheet: 10 uF required"),
     FLAG("#FLG07", "AHT_VDD"),
     Part("U13", "yeg:AHT20", "AHT20", {"2": "AHT_VDD", "4": "I2C_SDA", "3": "I2C_SCL", "5": "GND", "1": None, "6": None}),
-    Part("U14", "yeg:LIS2DH12", "LIS2DH12", {
-        "9": "3V3_SW", "10": "3V3_SW", "4": "I2C_SDA", "1": "I2C_SCL", "2": "3V3_SW", "3": "GND",
-        "12": "ACC_INT", "11": None, "5": "GND", "6": "GND", "7": "GND", "8": "GND"}, dnp=True,
-         note="Not fitted since 11 Dec 2026 (cost): footprint kept for a later build"),
-    C("C25", "100nF", "3V3_SW", dnp=True),
-
-    # Real-time clock: keeps time through brownouts and reboots. Stock MeshCore finds it at 0x52.
-    # VDD on 3V3 (on whenever the MCU runs; the I2C pull-ups on 3V3_SW never exceed it).
-    # Backup from the pack through a divider, kept well below VDD because MeshCore writes
-    # EEPROM Backup = 0xB4 at boot: Direct Switching Mode (VBACKUP used when VDD < VBACKUP)
-    # with the trickle charger on (3k + Schottky from VDD), which holds RTC_VBAK near 3.05 V
-    # while 3V3 is up.
-    Part("U15", "Timer_RTC:RV-3028-C7", "RV-3028-C7", {
-        "VDD": "3V3", "VBACKUP": "RTC_VBAK", "VSS": "GND", "SCL": "I2C_SCL", "SDA": "I2C_SDA",
-        "EVI": "GND", "~{INT}": None, "CLKOUT": None},
-         manufacturer="Micro Crystal", mpn="RV-3028-C7 32.768kHz 1ppm-TA-QC",
-         dnp=True,
-         note="Not fitted since 11 Dec 2026 (cost): the mesh sets the time. EVI must not float (tied to GND). "
-              "INT and CLKOUT unused; MeshCore turns CLKOUT off"),
-    C("C28", "100nF", "3V3", dnp=True),
-    R("R37", "470k 1%", "VBAT", "RTC_VBAK", dnp=True,
-      note="VBACKUP = 0.4125 x VBAT: 1.70 V at 4.13 V, 1.32 V at the 3.19 V cutout; 2.20 V on LTO (5.33 V)"),
-    R("R38", "330k 1%", "RTC_VBAK", "GND", dnp=True, note="Divider draws ~5 uA from the pack"),
-    C("C29", "100nF", "RTC_VBAK", dnp=True, note="Holds VBACKUP up during the switchover"),
-    FLAG("#FLG08", "RTC_VBAK"),
+    # No accelerometer or RTC: both removed 11 Dec 2026 to cut cost (the mesh sets the time).
 
     # Outdoor sensor pod (BME280 now, SHT45 later): I2C on a switched rail
     CONN("J6", "POD", ["POD_3V3", "I2C_SDA", "I2C_SCL", "GND"], manufacturer="Phoenix Contact",
@@ -360,8 +337,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5), dnp=True,
          note="Bare 2.54 mm pads, not assembled. Fit a header or solder wires at sites that use an ESP32"),
 ], notes=[
-    "I2C addresses: AHT20 0x38, LIS2DH12 0x18, INA3221 0x42, RV-3028 0x52, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
-    "RTC backup: stock MeshCore sets the RV-3028 to Direct Switching Mode at boot; RTC_VBAK stays ~0.25 V below 3V3 (see docs/schematic-revA.md).",
+    "I2C addresses: AHT20 0x38, INA3221 0x42, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
     "Field connectors: U16 (pod) and U17/U18 (add-ons) clamp ESD at J6/J7; place them at the connectors, GND straight to the plane.",
 ])
 
@@ -393,7 +369,6 @@ LCSC_BY_REF = {
     "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7420376", "J3": "C3020560", "F2": "C43379",
     "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
-    "U14": "C110926", "U15": "C3019759",
 }
 # Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/JP1/H1 (pads and PCB features).
 NO_LCSC = {"J4", "J6", "J8", "JP1", "H1", "H2", "H3", "H4", "H5"}

@@ -198,12 +198,6 @@ def custom_library_text():
                    [("2", "VDD", PW), ("4", "SDA", B), ("3", "SCL", I)],
                    [("5", "GND", PW), ("1", "NC", NC), ("6", "NC", NC)],
                    "Aosong AHT20 humidity/temperature sensor, I2C 0x38"),
-        box_symbol("LIS2DH12", "U", "LIS2DH12", "Package_LGA:LGA-12_2x2mm_P0.5mm",
-                   [("9", "VDD", PW), ("10", "VDD_IO", PW), ("4", "SDA/SDI/SDO", B), ("1", "SCL/SPC", I),
-                    ("2", "CS", I), ("3", "SDO/SA0", I)],
-                   [("12", "INT1", "output"), ("11", "INT2", "output"), ("5", "RES", P), ("6", "GND", PW),
-                    ("7", "GND", P), ("8", "GND", P)],
-                   "ST LIS2DH12 3-axis accelerometer, I2C 0x18/0x19"),
     ]
     return "(kicad_symbol_lib (version 20241209) (generator \"yeg_gen\") (generator_version \"9.0\")\n" + "\n".join(syms) + "\n)\n"
 

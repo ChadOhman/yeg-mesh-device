@@ -119,7 +119,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **No always-on LEDs.** Status LED on a GPIO, default off.
 - **3V3 buck with Iq < 1 µA** (e.g. TPS62840, input 1.8–6.5 V, which covers a 2S LTO pack).
 - **Battery voltage divider: ratio 3 (200 kΩ / 100 kΩ on rev A), always connected** (~14 µA). It is not MOSFET-switched, because stock firmware wouldn't switch it on. See [docs/pinmap.md §3](docs/pinmap.md).
-- **No GPS.** Set the location once in config. Rev A leaves the RV-3028 RTC footprint unfitted (Dec 2026, cost): the mesh sets the time after a cutout.
+- **No GPS.** Set the location once in config. Rev A has no RTC (removed Dec 2026 for cost): the mesh sets the time after a cutout.
 - **Load switches on every optional rail.**
 - Use **SX1262 RX boosted gain** only where power allows (powered sites).
 - Stretch goal (firmware): SX1262 **RX duty-cycle with preamble detection**.
@@ -209,7 +209,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 | **Enclosure humidity + temperature** (condensation/leak alarm) | AHT20 on board | ~0.25 µA | Yes (AHTX0) |
 | Noise floor, RSSI/SNR, packets RX/TX/forwarded/dupes, airtime, uptime | SX1262 + firmware stats | 0 | Yes (repeater stats) |
 | Reset reason, brown-out count, watchdog count, firmware version | nRF RESETREAS + retained RAM | 0 | Custom |
-| Tilt, vibration, tamper (mast lean, ice loading, box opened) | LIS2DH12 accelerometer, wake-on-motion (footprint only on rev A: not fitted, Dec 2026) | ~2 µA | Custom |
+| Tilt, vibration, tamper (mast lean, ice loading, box opened) | LIS2DH12 accelerometer, wake-on-motion (dropped from rev A, Dec 2026) | ~2 µA | Custom |
 
 **Tier 2: basic weather. Every outdoor node, stock firmware.**
 | Metric | Sensor | Where | Idle cost | Stock? |
@@ -273,7 +273,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 **Custom metrics** (Tier 1 custom items, Tier 3) go into our firmware as extra CayenneLPP channels, so the app, `meshcore-ha` and the bot all see them. Offer them upstream to MeshCore's sensor manager rather than keeping a private fork.
 
 ### 8.4 Hardware additions (rev A)
-- **On board, on the target's I²C pins:** AHT20, BMP280 **DNP** (fit it only with an SHT45 pod: it shares 0x76 with the BME280 pod), LIS2DH12 (interrupt pin to a spare GPIO).
+- **On board, on the target's I²C pins:** AHT20, BMP280 **DNP** (fit it only with an SHT45 pod: it shares 0x76 with the BME280 pod). The LIS2DH12 accelerometer was dropped from rev A in Dec 2026.
 - **Power metrics come from an INA3221 at 0x42**, which stock MeshCore reads. It sits on a switched rail; its idle draw is a known cost until firmware sleeps it.
 - **Sensor pod:** 4-core cable (3V3, GND, SDA, SCL) **through a cable gland to a −40 °C pluggable screw terminal** (Phoenix MC 1,5; JST-PH is only rated −25 °C), not M8 connectors. That saves ~$8 per node. Add I²C TVS diodes and series resistors. Add a **solder jumper** for pod power, either always-on or load-switched:
   - *Always-on:* stock firmware sees the sensor.
@@ -312,7 +312,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 - RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the SMA jack, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
 - Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62842 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
 - USB-C (native), reset button, SWD Tag-Connect, Qwiic, UART header, DNP QSPI flash, DNP ESP32-C3 + load switch.
-- Sensors per §8.4: on-board AHT20, LPS22HB, INA3221, LIS2DH12. M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.
+- Sensors per §8.4: on-board AHT20, LPS22HB, INA3221 (LIS2DH12 dropped from rev A, Dec 2026). M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.
 - **BOM gate:** every part rated ≥ −40 °C. X7R/C0G only. No electrolytics. **Complete solar node ≤ $100 CAD at qty 25** ([unit-cost.md](docs/unit-cost.md)): get a real JLCPCB quote before ordering.
 - Antenna: build and VNA-tune a DIY ¼-wave ground plane (N chassis jack + brass rod) as the standard antenna. Compare its range with a bought fiberglass collinear.
 - SWD pogo-pin jig plus a script that flashes the bootloader.

@@ -19,8 +19,8 @@ The **board electronics are priced from JLCPCB** (11 Dec 2026): the rev A assemb
 | Charger + power monitor | **CN3722** + DMP4065S, SRN6045TA 33 µH, 3× SS34, shunts + **INA3221** | 4.90 | US$3.39. The INA3221 is half of it. |
 | 3V3 buck | **TPS62842DGR** (C2873354) + 2.2 µH | 0.80 | US$0.55. Changed from the TPS62840DLC (US$3.79, 27 in stock) in Dec 2026: same 60 nA family, leaded HVSSOP-8, 3,608 in stock. |
 | Low-voltage cutout + power path + load switches | TPS3808G01 (WSON-6) + 2× LM66100 + 3× TPS22917 | 2.80 | US$1.95. The TPS3808 moved to its WSON package (C477447) in Dec 2026: the SOT-23 one had none in stock. |
-| Real-time clock | RV-3028-C7: **not fitted** since 11 Dec 2026 | 0.00 | Saved US$2.31. The mesh sets the time after a cutout. U15, C28, C29, R37 and R38 are DNP; the footprints stay. |
-| On-board sensors | AHT20 (the LIS2DH12 accelerometer is **not fitted** since 11 Dec 2026) | 0.97 | US$0.68; the LIS2DH12 saved US$0.73. U14 and C25 are DNP. |
+| Real-time clock | **Removed** 11 Dec 2026 (RV-3028-C7 and its backup divider) | 0.00 | Saved US$2.31. The mesh sets the time after a cutout. |
+| On-board sensors | AHT20 (the LIS2DH12 accelerometer was **removed** 11 Dec 2026) | 0.97 | US$0.68; the LIS2DH12 saved US$0.73. |
 | Connectors & buttons on the BOM | J1 terminal block, J2 Micro-Fit, J3 USB-C, J5 SMA, 2× PTS810 buttons | 4.00 | US$2.78. **J7 (weather add-on, Phoenix MC 8-pin, US$1.46) is not assembled since 11 Dec 2026:** it is hand-soldered on weather-kit sites only and belongs to that kit's cost. |
 | ESD, fuses | SRV05-4 (USB), 3× TPD4E05U06, TVS2700, two PTC fuses | 1.50 | US$1.04. The SRV05-4 (C7420376, US$0.085) replaced the USBLC6-2SC6 (C7519, US$0.17, 25 in stock). |
 | Other passives | 47 resistors and capacitors | 0.65 | US$0.45: under a cent each |
@@ -82,7 +82,7 @@ These are **optional per-site kits**, not part of the device. They plug into the
 
 ## 4. Getting back under $100
 
-R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$128**, so about **$28** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), and the RTC and accelerometer left off (about 3.70 after the X-ray fee change). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box is installation hardware.
+R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box left out, the device is about **$128**, so about **$28** has to go. Done in Dec 2026: the MDBT50Q-P1MV2 module (saved 15.55), the TPS62842 buck (4.70), the WSON TPS3808 (1.00), nine parts moved to no-fee JLCPCB parts with J7 made a weather-kit part (5.50), and the RTC and accelerometer removed (about 3.70 after the X-ray fee change). **Decided 11 Dec 2026, so no longer levers:** keep the 5 W panel and the 2-cell Li-ion pack; print the radiation shield; the box is installation hardware.
 
 | Lever | Saves (CAD) | Trade-off |
 |---|---|---|
@@ -95,7 +95,7 @@ R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box lef
 | Rev B chip-down SX1262 instead of the E22 | 3–4 | RF layout work and certification. The cheaper Ra-01SH module (US$3.94) has no TCXO, which the −40 °C design needs |
 | Rev B chip-down nRF52840 | ~2–3 | Not worth it now: the bare chip is US$5–6 against US$7.75 for the certified module |
 
-**X-ray is charged per piece in tiers** (201–500 pieces at US$0.33 each, 51–200 at US$0.49). Leaving off the RTC and accelerometer dropped the leadless count from 9 to 7 parts a board (175 pieces), so the X-ray fee rose from about US$74 to US$86 a run. That is already in the assembly row. A build of 50 (350 pieces) returns to the cheaper tier.
+**X-ray is charged per piece in tiers** (201–500 pieces at US$0.33 each, 51–200 at US$0.49). Removing the RTC and accelerometer dropped the leadless count from 9 to 7 parts a board (175 pieces), so the X-ray fee rose from about US$74 to US$86 a run. That is already in the assembly row. A build of 50 (350 pieces) returns to the cheaper tier.
 
 **Where that leaves it:** the cheaper pod cable, soldering the pod cable, a build of 50 and leaving off the INA3221 together save about 18–22, to roughly **$106–110**. A flexible panel would take it under $100, at the cost of panel life. Without that, the realistic rev A figure is about $105–110 at a build of 25.
 

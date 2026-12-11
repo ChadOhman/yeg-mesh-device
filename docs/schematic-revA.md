@@ -24,7 +24,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 | Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
 | MCU | Raytac MDBT50Q-P1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
 | Radio | E22-900M22S, SMA jack |
-| Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12 and RV-3028 RTC (both DNP since 11 Dec 2026), pod and add-on connectors, ESP32 and serial pads (not assembled) |
+| Sensors and IO | Load switches, I²C pull-ups, AHT20, pod and add-on connectors, ESP32 and serial pads (not assembled) |
 
 ## Decisions made for rev A
 
@@ -112,7 +112,7 @@ The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. 
 
 | Rail | Enable | Default | Feeds |
 |---|---|---|---|
-| `3V3_SW` | P0.13 | Off until firmware drives it high. Both stock firmwares do. | INA3221, AHT20, LIS2DH12, I²C pull-ups, enclosure NTC |
+| `3V3_SW` | P0.13 | Off until firmware drives it high. Both stock firmwares do. | INA3221, AHT20, I²C pull-ups, enclosure NTC |
 | `POD_3V3` | P1.03 | **On** (1 MΩ pull-up), so stock firmware sees the BME280 pod | Outdoor sensor pod |
 | `AUX_3V3` | P1.08 | Off | Tier 3 add-on kits, which need custom firmware anyway |
 
@@ -124,17 +124,8 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 - **J9 (serial/expansion) was dropped in Dec 2026** to free routing space around the nRF52840 once the inner layers became planes only. Its pins (P0.04, P0.06, P0.08, P0.28) are now unused. USB serial covers the observer link, and SWD (J4) covers debugging.
 - They sit inside the enclosure, so they need no ESD protection beyond what the MCU already has.
 
-### Real-time clock: RV-3028-C7 (not fitted since 11 Dec 2026)
-**U15, C28, C29, R37 and R38 are DNP** to save cost: the mesh sets the time after a cutout. The footprints and this design stay, so a later build can fit them.
-
-- Keeps the time through brownouts, low-voltage cutouts and reboots, so a repeater doesn't need a clock sync after it comes back. Stock MeshCore finds it at **0x52** (`AutoDiscoverRTCClock`), with no build flag.
-- VDD is on 3V3. The I²C pull-ups are on 3V3_SW, which never exceeds 3V3.
-- **Backup comes from the battery pack**, not a coin cell: coin cells are typically rated to about −20 to −30 °C and need replacing, while the pack has years of charge left below the low-voltage cutout at this draw (45 nA typical, 330 nA max over −40 to +85 °C).
-- **Why a divider, not the pack directly:** stock MeshCore writes EEPROM Backup (0x37) = **0xB4** at every boot: Direct Switching Mode (backup is used whenever VDD < VBACKUP) with the trickle charger on (3 kΩ + Schottky from VDD). Raw pack voltage (4.13 V Li-ion, up to 5.33 V LTO) would sit above VDD, keeping the RTC on backup with its I²C off. So **R37 470 kΩ / R38 330 kΩ** give VBACKUP = 0.4125 × VBAT. Li-ion: 1.70 V full, 1.32 V at the 3.19 V cutout, reaching the 1.1 V backup minimum only at 2.67 V. LTO variant: 2.20 V full, 1.73 V at its cutout. (Until Dec 11 2026 this was 2.2 MΩ / 1.5 MΩ, ratio 0.405; changed to no-fee JLCPCB values.) While 3V3 is up, the trickle charger holds RTC_VBAK near 3.05 V, about 0.25 V below VDD, and pushes about 1 µA into the divider. The datasheet calls DSM "not recommended" when VDD and VBACKUP are similar; 0.25 V is tight but the TPS62842 output is quiet. The divider draws about 5 µA from the pack.
-- **Factory default has switchover off** (BSM = 00). Stock MeshCore turns it on in RAM at each boot, so it works from the first boot. To keep time through a power-up that hasn't run MeshCore yet, program the EEPROM once at bring-up.
-- MeshCore's 0xB4 also forces bit 7 of 0x37 (EEOffset LSB, part of the factory calibration) to 1; the error is at most one LSB, well under 1 ppm.
-- INT and CLKOUT are unused (MeshCore turns CLKOUT off). EVI must not float, so it is tied to GND.
-- Range: −40 to +85 °C, matching the rest of the board's coldest parts.
+### No real-time clock or accelerometer (removed 11 Dec 2026)
+The RV-3028-C7 RTC (with its pack-fed backup divider) and the LIS2DH12 accelerometer were removed from the schematic and board to cut cost. The mesh sets the time after a cutout, and tilt/tamper detection is dropped. P0.16, the accelerometer interrupt, is now unused. The old design is in the git history (before 11 Dec 2026) if a later revision wants them back.
 
 ### Field connector protection
 - **Panel input (J1): U19, TI TVS2700** flat-clamp TVS (WSON-6 2×2 mm, LCSC C523797), right at the terminal. It has a 27 V standoff, breaks down at 29.3–33.9 V, and clamps at 34.1 V max with 40 A 8/20 µs. It is rated IEC 61000-4-2 level 4 and −40 to +125 °C (TI SLVSED6A).
@@ -160,7 +151,6 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 | Part | Source | Status |
 |---|---|---|
 | E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic); checked against Ebyte's pin table on the [product page](https://www.cdebyte.com/products/E22-900M22S/2) | All signal pins match, and they match the pin table in Ebyte's E22-M series user manual (section 3.2, checked Dec 2026). Pin 12 was the only conflict: the product page lists it as NRST ("module reset pin, low reset"), but the manual and the symbols say GND. It stays unconnected, which is safe either way: pin 15 drives reset, and nine other pads are ground. |
-| LIS2DH12 | Four public symbols agree | Check against ST datasheet |
 | TPS62842 DGR, CN3722, AHT20 | Manufacturer datasheets (AHT20: table 5) | — |
 
 ## Footprints
@@ -219,7 +209,7 @@ The three SMA diodes (7 × 3.5 mm) set the charger loop's size. Rev B could use 
 | E22 radio (U9) | C20 100 nF, C19 22 µF at VCC | 2.0 / 3.1 mm |
 | CN3722 (U1) | C3 (VG), C4 (COM1), C6 (COM3), R2 + C5 (COM2), C9 (FB) | 1.2–2.6 mm |
 | INA3221 (U4) | C12 at VS, C30 across the channel-1 inputs | 1.5 / 1.9 mm |
-| TPS3808 (U5), LIS2DH12 (U14), RV-3028 (U15) | C13; C25; C28 at VDD, C29 at VBACKUP | 1.3–3.0 mm |
+| TPS3808 (U5) | C13 | 1.3 mm |
 | AHT20 (U13) | C24 10 µF | 3.0 mm |
 | Load switches (U10–U12) | C21, C22, C23 at each output | 1.7–2.2 mm |
 | Add-on cable filters | C26 (wind), C27 (rain) at the J7 protection array | 2.0 / 1.8 mm |
@@ -228,7 +218,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 
 **Antenna feed (routed Dec 2026):** RF_ANT runs 8.9 mm on F.Cu from the E22's ANT pad to the SMA centre pin as grounded coplanar waveguide: 0.29 mm track, 0.25 mm gaps to a top-layer ground pour, In1 ground 0.21 mm below (JLC04161H-7628, εr ≈ 4.4–4.6). That computes to 49–50 Ω. A 45° corner, GND vias stitching the pour along the line, and L3 (the 100 nH DC-to-ground shunt) sitting on the line. Net class RF_50R holds the width and gap. Order the boards with JLCPCB's impedance control on, and the JLC04161H-7628 stack-up, so the 0.21 mm dielectric is guaranteed.
 
-**Routing (redone Dec 2026 with planes only on the inner layers):** every connection is routed on the top and bottom layers: about 2.8 m of track and 351 vias, about 176 of them ground. In1 is the unbroken ground plane under every signal, and In2 is a solid 3V3 plane, so each signal has a reference plane next to it and the supply gets plane capacitance to ground. Both outer layers are poured with ground (GND_TOP, GND_BOT) in the space between tracks, tied to In1 by about 115 stitching vias on a 2.5 mm grid; the antenna feed keeps its own higher-priority pour. Every supply capacitor and regulator ground pad has a GND via within about 1 mm (the review in Dec 2026 added 17 where the nearest was 2–4.5 mm away). A keep-out stops top-layer tracks and vias under the E22, following Ebyte's advice to keep ground under the module; its signals cross under it on the bottom layer, with In1 ground between. DRC finds no unconnected nets, no copper errors and no differences from the schematic.
+**Routing (redone Dec 2026 with planes only on the inner layers):** every connection is routed on the top and bottom layers: about 2.7 m of track and 341 vias, about 176 of them ground. In1 is the unbroken ground plane under every signal, and In2 is a solid 3V3 plane, so each signal has a reference plane next to it and the supply gets plane capacitance to ground. Both outer layers are poured with ground (GND_TOP, GND_BOT) in the space between tracks, tied to In1 by about 115 stitching vias on a 2.5 mm grid; the antenna feed keeps its own higher-priority pour. Every supply capacitor and regulator ground pad has a GND via within about 1 mm (the review in Dec 2026 added 17 where the nearest was 2–4.5 mm away). A keep-out stops top-layer tracks and vias under the E22, following Ebyte's advice to keep ground under the module; its signals cross under it on the bottom layer, with In1 ground between. DRC finds no unconnected nets, no copper errors and no differences from the schematic.
 - **Track widths by net class:** 0.4 mm for the charger path (panel input through the switch, diodes, inductor, shunt and fuse to the battery; about 1 A); 0.3 mm for VSYS, 3V3, the buck switch node, VBUS and the switched rails; 0.2 mm for signals; 0.29 mm with 0.25 mm gaps for the antenna feed. Clearance is 0.15 mm, and tracks may neck to 0.1 mm at fine-pitch pads (JLCPCB's 4-layer process builds 0.09 mm).
 - **USB-C:** the fuse, ESD array and CC resistors sit beside the connector. Its pins face into the board, so every pin escapes inward on the top layer; D+ and D− each join their two pins and pass through the ESD array (flow-through, no stubs) before running to the module, 52 and 38 mm long with 2–3 small 0.45/0.2 mm vias. They are not routed as a matched pair; at USB full speed (12 Mbit/s) that doesn't matter. The connector's GND pins are tied to its shell pads on the top layer.
 - **Pour rule:** `yeg-node.kicad_dru` lets a GND pad join the outer pours with a single thermal spoke where two don't fit, since every GND pad also has its own track or via to In1.
@@ -268,7 +258,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
    **Inductor:** **L1 = Bourns SRN6045TA-330M** (33 µH, same 6 × 6 mm footprint as before). Ripple (ΔI = V_BAT·(1 − V_BAT/V_IN)/(f·L), 300 kHz). With the 1S Li-ion default (4.13 V, 200 mA) it is 0.27 A at 12 V in, 0.31 A at 16.6 V and 0.34 A at 24 V, so the inductor current stays just continuous at 200 mA and goes discontinuous near termination; check charge-current accuracy on the bench. For the LTO variant (5.36 V, 1 A) it is 0.30 A at 12 V in, 0.37 A at the 16.6 V MPPT point and 0.42 A at 24 V, in line with the datasheet's 0.4 × I_CH guideline and its 30–40 µH table entry for 1 A. The 22 µH part it replaces gave 0.45–0.63 A. Bourns' table: DCR 145 mΩ, Irms 1.8 A (40 °C rise), Isat 2.5 A (30 % drop); peak current is about 1.2 A. AEC-Q200, −55 to +125 °C. The extra DCR costs about 50 mW at full charge current.
 3. **Feedback capacitor:** confirm the CN3722 feedback capacitor (C9, 6.8 pF) placement from datasheet fig. 1.
 4. **ESD and filtering:** done in the schematic (see Field connector protection). The antenna side is planned in [antenna-protection.md](antenna-protection.md). Its board parts (L3, H1) are in the schematic. Still to do: set L3's final value with the VNA.
-5. **RTC switchover margin** (only if a later build fits the RTC): on the first boards, confirm the RTC stays on VDD (BSF flag clear) with 3V3 up, and keeps time through a full power cycle and a low-voltage cutout.
+5. *(Removed: the RTC switchover check. Rev A has no RTC since 11 Dec 2026.)*
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.13 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
 8. **Field connectors are −40 °C parts:** J2 is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 and J7 are Phoenix MC 1,5/4-G-3,81 and MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with MC 1,5/x-ST-3,81 screw plugs. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

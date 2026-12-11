@@ -1,8 +1,5 @@
 Parts left off the JLCPCB BOM and CPL
 
-C25   100nF                            DNP
-C28   100nF                            DNP
-C29   100nF                            DNP
 H1    GND bond                         no LCSC part (board feature or hand-soldered)
 H2    M3 mount                         no LCSC part (board feature or hand-soldered)
 H3    M3 mount                         no LCSC part (board feature or hand-soldered)
@@ -15,7 +12,3 @@ J8    ESP32                            DNP
 JP1   MPPT: open=solar, closed=DC      no LCSC part (board feature or hand-soldered)
 R10   0R                               DNP
 R11   27k 1%                           DNP
-R37   470k 1%                          DNP
-R38   330k 1%                          DNP
-U14   LIS2DH12                         DNP
-U15   RV-3028-C7                       DNP
