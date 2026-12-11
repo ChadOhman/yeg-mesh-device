@@ -240,6 +240,22 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - Check J2's mating face against a real Micro-Fit 43650 before ordering (no 3D model to check against).
 - Routing reviewed by eye in Dec 2026: charger hot loop, buck, USB pair, antenna feed and both planes (no slots). See the fixes above.
 
+## Fabrication files (JLCPCB)
+
+`tools/gen_fab.py` (run with KiCad's Python) writes the order package to `hardware/revA/fab/`:
+
+- **`yeg-node-revA-gerbers.zip`:** Gerbers for the 4 copper layers, both masks, paste, silkscreen and outline, plus Excellon drills (PTH and NPTH separate, mm, absolute origin). Settings follow JLCPCB's KiCad guide: Protel extensions, no X2, no netlist, silk trimmed by the mask.
+- **`yeg-node-revA-bom.csv`:** Comment, Designator, Footprint and LCSC Part #, grouped by part: 67 lines, 106 parts. It is built from the schematic, where `netlist.py` sets the LCSC numbers.
+- **`yeg-node-revA-cpl.csv`:** placements for the same 106 parts, all on the top side. Positions are the centre of each part's body outline (F.Fab), not KiCad's footprint origin, which is pin 1 on the connectors. Rotations are KiCad's.
+- **`not-assembled.txt`:** the 11 parts left off. These are the mounting and bond holes H1–H5, J4 (Tag-Connect footprint), JP1 (solder jumper), J6 (hand-soldered; not on LCSC), and the DNP parts J8, R10 and R11.
+
+**When ordering:**
+- 4 layers, 1.6 mm, stack-up JLC04161H-7628, impedance control on (for the 50 Ω antenna feed).
+- Minimum via 0.45/0.2 mm. The 9 small vias in the USB fan-out use it; the rest are 0.6/0.3 mm.
+- **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
+- J1, J2, J5 and J7 are through-hole. Choose THT assembly for them, or leave them off and hand-solder them with J6. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
+
 ## Open items before layout
 
 1. **E22 footprint:** pad positions, outline, pin-1 corner and pin numbering match Ebyte's dimension drawing and the user manual (done). The manual lists pin 12 as GND; it stays unconnected, which is safe either way. Still to do: lay a real module on a 1:1 paper print of the footprint.
