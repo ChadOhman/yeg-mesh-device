@@ -10,7 +10,7 @@
 
 Prices are **rough CAD estimates as of Dec 2026**. Check them before ordering. "Have?" items can be skipped if you already own them.
 
-> **This is one-time development spend, not the price of a node.** It covers test instruments, eval boards, four prototype kits, and Tier 3/4 sensors to evaluate. A **deployed solar node costs ≈ $110 in parts (device; the box and pod cable are installation hardware)** (target < $100; see [unit-cost.md §4](unit-cost.md#4-getting-back-under-100)). See [unit-cost.md](unit-cost.md).
+> **This is one-time development spend, not the price of a node.** It covers test instruments, eval boards, four prototype kits, and Tier 3/4 sensors to evaluate. A **deployed solar node costs ≈ $111 in parts (device; the box and pod cable are installation hardware)** (target < $100; see [unit-cost.md §4](unit-cost.md#4-getting-back-under-100)). See [unit-cost.md](unit-cost.md).
 
 ### Lean Phase 0 (≈ $350–500)
 If you want to spend less now, this is the minimum that still answers the Phase 0 questions:
@@ -43,7 +43,7 @@ If you want to spend less now, this is the minimum that still answers the Phase 
 | # | Part | Qty | ~Each | Notes |
 |---|---|---|---|---|
 | 2.1 | **LTO cells, 18650 size** (2.3–2.4 V nominal, ~1.3–1.5 Ah) | 6 (enough for a Standard pack, an Extended pack, or 2 spares) | $8–12 | 2S1P ≈ 6 Wh (Standard). 2S2P ≈ 12–13 Wh (Extended). Buy from a reputable seller: fake or relabelled LTO is common. **Capacity-test** the cells and match them before building the pack. |
-| 2.2 | 2S 18650 holders (or spot-weld nickel strip) | 2 | $3 | Holders are fine for Phase 0. Rev A uses a welded pack. |
+| 2.2 | 2S 18650 holders (or spot-weld nickel strip) | 2 | $3 | Holders are fine for Phase 0. Rev A has on-board BH-18650-3 holders since Dec 2026. |
 | 2.3 | **2S LTO balancer** (2.4 V LTO version, *not* Li-ion) | 2 | $5 | Must be specified for LTO voltages |
 | 2.4 | **CN3722 MPPT charger modules** (AliExpress) | 2 | $15–25 | Rev A charger. Re-set the feedback divider for 5.36 V (243k/200k) and the current sense for 1 A. Check charge voltage, MPPT behaviour and night-time battery drain at −30 °C. |
 | 2.5 | **10 kΩ NTC thermistor** (B≈3435), leaded, epoxy-bead | 3 | $2 | Tape it **to a cell**, not to the board |

@@ -120,11 +120,18 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R11", "27k 1%", "BAT_NTC", "GND", dnp=True),
     R("R12", "100k", "CHG_STAT_N", "3V3"),
 
-    # --- Battery: 1S Li-ion pack (default; 18650 cells, 1S2P) or 2S LTO with its own balancer (variant) ---
-    Part("J2", "Connector_Generic:Conn_01x03", "BATT 1S Li-ion", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
-         "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal",
+    # --- Battery: two 18650 Li-ion cells in on-board holders (default, 1S2P), or a 2S LTO pack with its own balancer on J2 (variant) ---
+    # Default: two loose 18650 Li-ion cells in on-board holders, in parallel (1S2P). Added 11 Dec 2026.
+    *[Part(bt, "Device:Battery_Cell", "18650 Li-ion", {"1": "VBAT_PACK", "2": "GND"},
+           "yeg:BatteryHolder_HanElectricity_BH-18650-3_1x18650",
+           manufacturer="HanElectricity", mpn="BH-18650-3", lcsc="C49118397",
+           note="Cell holder, -40 to +80 C. Li-ion only. Insert both cells at the same charge. "
+                "Never fit cells while a pack is plugged into J2") for bt in ("BT1", "BT2")],
+    Part("J2", "Connector_Generic:Conn_01x03", "BATT PACK", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
+         "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal", dnp=True,
          manufacturer="Molex", mpn="43650-0300",
-         note="Micro-Fit 3.0, -40 to +105 C, keyed and latching, 5 A per contact. Pack harness: 43645-0300 + crimps"),
+         note="Not fitted by default: cells go in BT1/BT2. Fit for an external pack (the LTO variants) and leave "
+              "BT1/BT2 empty. Micro-Fit 3.0, -40 to +105 C, keyed and latching. Pack harness: 43645-0300 + crimps"),
     Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
     R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
     FLAG("#FLG02", "VBAT"),
@@ -325,7 +332,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     # Mounting: four plain M3 holes near the corners to fix the board in the enclosure (the board was
     # widened 7 mm on the left in Dec 2026 to make room for them; see docs/schematic-revA.md)
     *[Part(h, "Mechanical:MountingHole", "M3 mount", {}, "MountingHole:MountingHole_3.2mm_M3",
-           note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5")],
+           note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5", "H6", "H7")],
     # ESD on all six live lines of the add-on cable (two of the same part as U16)
     Part("U17", "Power_Protection:TPD4E05U06DQA", "TPD4E05U06", {
         "1": "AUX_3V3", "2": "WIND", "4": "RAIN", "5": "VANE_PWR", "3": "GND", "8": "GND",
@@ -375,7 +382,7 @@ LCSC_BY_REF = {
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
 # Not assembled or not on LCSC: J6 (Phoenix 1803293, hand-solder), J4 (Tag-Connect pads), J8/JP1/H1 (pads and PCB features).
-NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5"}
+NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
 
 
 def _apply_lcsc():

@@ -1,0 +1,191 @@
+(footprint "BatteryHolder_HanElectricity_BH-18650-3_1x18650"
+	(version 20241229)
+	(generator "yeg_hand")
+	(layer "F.Cu")
+	(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model is a stand-in: Keystone 1042")
+	(tags "battery holder 18650 BH-18650")
+	(property "Reference" "REF**"
+		(at 0 -11.6 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "BH-18650-3"
+		(at 0 11.6 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -38.9 -10.4)
+		(end 38.9 10.4)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(fp_rect
+		(start -39.15 -10.65)
+		(end 39.15 10.65)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -39.01 -10.51)
+		(end 39.01 -10.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -39.01 10.51)
+		(end 39.01 10.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -39.01 -10.51)
+		(end -39.01 -2.3)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -39.01 2.3)
+		(end -39.01 10.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 39.01 -10.51)
+		(end 39.01 -2.3)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 39.01 2.3)
+		(end 39.01 10.51)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_text user "+"
+		(at 32.0 0 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 2.5 2.5)
+				(thickness 0.4)
+			)
+		)
+	)
+	(fp_text user "-"
+		(at -32.0 0 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 2.5 2.5)
+				(thickness 0.4)
+			)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole oval
+		(at 36.15 0)
+		(size 2 3.4)
+		(drill oval 1.4 2.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "2" thru_hole oval
+		(at -36.15 0)
+		(size 2 3.4)
+		(drill oval 1.4 2.8)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+	)
+	(pad "" np_thru_hole circle
+		(at 27.8 0)
+		(size 2.9 2.9)
+		(drill 2.9)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "" np_thru_hole circle
+		(at -27.8 0)
+		(size 2.9 2.9)
+		(drill 2.9)
+		(layers "*.Cu" "*.Mask")
+	)
+	(model "${KICAD9_3DMODEL_DIR}/Battery.3dshapes/BatteryHolder_Keystone_1042_1x18650.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
