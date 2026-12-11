@@ -32,8 +32,10 @@ GAP = 0.8              # spacing between packed parts (mm)
 # Connectors sit on edges with their openings facing out; RF parts keep to the right.
 ANCHORS = {
     "J1": (7.0, 10.0, 270),    # panel input, left edge
-    "J2": (7.0, 28.0, 270),    # battery, left edge
-    "J3": (24.0, 4.5, 0),      # USB-C, top edge
+    "J2": (8.97, 33.9, 90),    # battery, left edge. The Micro-Fit right-angle footprint's mating face
+                               # is 8.97 mm from pin 1, away from the pins: 90° turns it to the left edge.
+    "J3": (24.0, 3.73, 180),   # USB-C, top edge. KiCad's USB4105 footprint opens toward +y at 0°,
+                               # so 180° faces the opening out; 3.73 puts the shell front on the edge.
     "U7": (40.0, 10.0, 0),     # nRF52840 module, antenna end at the top edge
     "U9": (60.0, 14.0, 0),     # E22 radio
     "J5": (51.0, 29.0, 0),     # SMA jack below the E22 ANT pad (pin 21); centre pin is the origin
