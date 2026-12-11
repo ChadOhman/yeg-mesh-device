@@ -152,8 +152,8 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     C("C30", "100nF 50V X7R", "INA_IN1P", "INA_IN1N", fp=C0603, note="Differential filter, TI recommends 0.1-1 uF"),
 
     # --- Low-voltage cutout: off below 3.16 V, on above 3.49 V (VSYS). LTO variant (R17 2.15M): 4.20 / 4.82 V ---
-    Part("U5", "Power_Supervisor:TPS3808DBV", "TPS3808G01DBV", {
-        "VDD": "VSYS", "GND": "GND", "SENSE": "LVCO_SENSE", "~{MR}": None, "CT": None, "~{RESET}": "EN_3V3"}),
+    Part("U5", "yeg:TPS3808DRV", "TPS3808G01DRV", {
+        "1": "VSYS", "5": "GND", "7": "GND", "2": "LVCO_SENSE", "4": None, "3": None, "6": "EN_3V3"}),
     R("R17", "1.5M 1%", "VSYS", "LVCO_SENSE", note="LTO variant: 2.15M"),
     R("R18", "200k 1%", "LVCO_SENSE", "GND"),
     R("R19", "13.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: LCSC stocks 13.7M only in 0603"),
@@ -161,10 +161,10 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     C("C13", "100nF", "VSYS"),
 
     # --- 3V3 buck, 60 nA Iq ---
-    Part("U6", "yeg:TPS62840DLC", "TPS62840DLC", {
-        "2": "VSYS", "4": "EN_3V3", "3": "GND", "6": "GND", "5": "BUCK_VSET", "7": "BUCK_SW", "8": "3V3", "1": "GND"}),
+    Part("U6", "yeg:TPS62842DGR", "TPS62842DGR", {
+        "6": "VSYS", "5": "EN_3V3", "3": "GND", "4": "BUCK_VSET", "2": "BUCK_SW", "1": "3V3", "8": "GND", "9": "GND", "7": None}),
     C("C14", "4.7uF 25V X5R", "VSYS", fp=C0805),
-    R("R21", "267k 1%", "BUCK_VSET", "GND", note="TPS62840 Table 1: 3.3 V"),
+    R("R21", "52.3k 1%", "BUCK_VSET", "GND", note="TPS62840 datasheet Table 1, TPS62842DGR column: 3.3 V"),
     L("L2", "2.2uH", "BUCK_SW", "3V3", "Inductor_SMD:L_Cenker_CKCS201610"),
     C("C15", "22uF 6.3V X5R", "3V3", fp=C0805),
     FLAG("#FLG04", "3V3"),
@@ -195,7 +195,7 @@ UNUSED = ["P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28"
           "P1.01", "P1.02", "P1.05", "P1.06", "P1.07", "DCCH"]
 
 mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet 3 of 5", [
-    Part("U7", "RF_Module:MDBT50Q-1MV2", "MDBT50Q-1MV2", {
+    Part("U7", "RF_Module:MDBT50Q-P1MV2", "MDBT50Q-P1MV2", {
         **GPIO, **{p: None for p in UNUSED},
         "VDD": "3V3", "VDDH": "3V3", "VBUS": "VBUS", "D+": "USB_DP", "D-": "USB_DM", "GND": "GND",
         "SWDIO": "SWDIO", "SWDCLK": "SWCLK"}),
@@ -362,7 +362,7 @@ SHEETS = [power, mcu, radio, io]
 
 # ---------------------------------------------------------------- LCSC part numbers (JLCPCB assembly)
 # Looked up Dec 2026 (jlcsearch index, LCSC/JLCPCB listings). Every part is rated -40 C or lower.
-# Check stock in the JLCPCB BOM upload before ordering: L1 (C2044311) and U6 (C2071859) had under 50.
+# Check stock in the JLCPCB BOM upload before ordering: L1 (C2044311) had under 50.
 LCSC_BY_VALUE = {
     # resistors (value, footprint size)
     ("0.1R 1%", "1206"): "C25334", ("1R 1%", "1206"): "C17928", ("20k", "0603"): "C4184",
@@ -370,7 +370,7 @@ LCSC_BY_VALUE = {
     ("750k 1%", "0402"): "C122545", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
     ("10k", "0402"): "C25744", ("10k 1%", "0402"): "C25744", ("0R", "0402"): "C17168", ("27k 1%", "0402"): "C25771",
     ("2M 1%", "0402"): "C11512", ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",
-    ("13.7M 1%", "0603"): "C422989", ("267k 1%", "0402"): "C2998050",
+    ("13.7M 1%", "0603"): "C422989", ("52.3k 1%", "0402"): "C26982",
     ("5.1k", "0402"): "C25905", ("1k", "0402"): "C11702", ("4.7k", "0402"): "C25900", ("330R", "0402"): "C25104",
     ("2.2M 1%", "0402"): "C11490", ("1.5M 1%", "0402"): "C22276",
     # capacitors. X5R (-55 to +85 C) where a JLCPCB Basic part exists (no loading fee); X7R/C0G otherwise
@@ -382,8 +382,8 @@ LCSC_BY_VALUE = {
 }
 LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
-    "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C19653", "U6": "C2071859", "F1": "C20988",
-    "J2": "C503478", "L2": "C354533", "U7": "C5118826", "U8": "C7519", "J3": "C3020560", "F2": "C43379",
+    "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C477447", "U6": "C2873354", "F1": "C20988",
+    "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7519", "J3": "C3020560", "F2": "C43379",
     "SW1": "C221895", "SW2": "C221895", "D3": "C12624", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
     "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
     "U14": "C110926", "U15": "C3019759",
@@ -409,7 +409,7 @@ def _apply_lcsc():
 _apply_lcsc()
 
 ROOT_NOTES = [
-    "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-1MV2) + SX1262 (Ebyte E22-900M22S).",
+    "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-P1MV2) + SX1262 (Ebyte E22-900M22S).",
     "Pin-compatible with the ProMicro nRF52840 'faketec' target: see docs/pinmap.md.",
     "Design notes and calculations: docs/schematic-revA.md.",
     "Scaffold: every pin carries a global label. Draw wires as the schematic is refined.",

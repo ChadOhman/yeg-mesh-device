@@ -22,15 +22,15 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 | Sheet | Contents |
 |---|---|
 | Power | Input, CN3722 charger, battery connector, ideal-diode power path, INA3221, low-voltage cutout, 3V3 buck |
-| MCU | Raytac MDBT50Q-1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
+| MCU | Raytac MDBT50Q-P1MV2, USB-C, SWD (Tag-Connect), buttons, LED, enclosure NTC |
 | Radio | E22-900M22S, SMA jack |
 | Sensors and IO | Load switches, I²C pull-ups, AHT20, LIS2DH12, RV-3028 RTC, pod and add-on connectors, ESP32 and serial pads (not assembled) |
 
 ## Decisions made for rev A
 
-### MCU module: Raytac MDBT50Q-1MV2
+### MCU module: Raytac MDBT50Q-P1MV2
 - It has FCC/ISED certification, and KiCad has an official symbol and footprint for it. All 48 GPIOs are broken out, so every pin in [pinmap.md](pinmap.md) is reachable.
-- It costs about $5 more than an E73, which takes the Standard node from about $92 to about $97 ([unit-cost.md](unit-cost.md)).
+- It's the PCB-antenna version. It replaced the chip-antenna MDBT50Q-1MV2 in Dec 2026: the same footprint, pinout and FCC/IC grant (FCC ID SH6MDBT50Q), at US$7.75 instead of US$18.55 at JLCPCB ([unit-cost.md](unit-cost.md)). The PCB antenna has less Bluetooth range; LoRa is unaffected. Raytac's one spec and footprint guide cover both versions, so the antenna keep-out at the board's top edge is unchanged.
 - **Supply:** VDD and VDDH are both on 3V3, which is the module's normal-voltage mode. Its internal DC/DC regulator is used, and DCCH is not connected.
 
 ### Charger: CN3722, set by resistors, not BQ25798
@@ -76,7 +76,7 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 
 ### Power path and low-voltage cutout
 - **Power path:** two LM66100 ideal diodes OR the battery and USB VBUS into `VSYS`, which feeds the cutout and the buck.
-- **Cutout:** a TPS3808G01 watches `VSYS`. Its open-drain RESET drives the buck's EN directly, so below the threshold the whole node is off.
+- **Cutout:** a TPS3808G01 (the 2 × 2 mm WSON-6 DRV package since Dec 2026; the SOT-23 version was out of stock) watches `VSYS`. Its open-drain RESET drives the buck's EN directly, so below the threshold the whole node is off.
 - **Resistors:** R17 1.5 MΩ (LTO variant 2.15 MΩ), R18 200 kΩ, hysteresis R19 13.7 MΩ (0603: LCSC stocks it only in that size), pull-up R20 1 MΩ.
 
 | | Calculated |
@@ -88,10 +88,11 @@ The KiCad 9 project is in [hardware/revA/](../hardware/revA/). Open `yeg-node.ki
 
 The cutout also protects unprotected Li-ion cells from over-discharge: 3.16 V is well above a cell's 2.5–3.0 V limit, with margin for cold sag under transmit. The LTO variant's pack has its own 2S balancer board for cell balancing.
 
-### 3V3 buck: TPS62840DLC
-- VSET is 267 kΩ, which gives 3.3 V (datasheet table 1).
+### 3V3 buck: TPS62842DGR
+- The TPS62840 family's HVSSOP-8 (DGR) version, chosen in Dec 2026 for cost and stock (US$0.51 against US$3.79 for the TPS62840DLC at JLCPCB). Same 60 nA quiescent current, 750 mA and 1.8–6.5 V input. It has a MODE pin but no STOP pin.
+- VSET is 52.3 kΩ, which gives 3.3 V on the TPS62842DGR (TPS62840 datasheet, table 1, TPS62842DGR column; its range is 1.8–3.6 V).
 - The inductor is 2.2 µH and the output capacitor 22 µF, from the datasheet's recommended combinations.
-- MODE is tied low (power-save) and STOP is tied low.
+- MODE is tied low (power-save). Pin 7 is NC. The exposed pad and pin 8 are GND, with four 0.2 mm vias in the pad to the ground plane.
 - Its quiescent current is 60 nA. The input range of 1.8–6.5 V covers a 1S Li-ion pack, the 2S LTO variant and USB. Below about 3.4 V on VSYS it runs at 100 % duty, so 3V3 follows the pack down to the 3.16 V cutout (3.1 V or so on the rail); the nRF52840 and E22 both run there.
 
 ### Power monitor
@@ -158,7 +159,7 @@ The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even w
 |---|---|---|
 | E22-900M22S | Four independent public KiCad symbols agree (e.g. tanmatsu-hardware, magetastic); checked against Ebyte's pin table on the [product page](https://www.cdebyte.com/products/E22-900M22S/2) | All signal pins match, and they match the pin table in Ebyte's E22-M series user manual (section 3.2, checked Dec 2026). Pin 12 was the only conflict: the product page lists it as NRST ("module reset pin, low reset"), but the manual and the symbols say GND. It stays unconnected, which is safe either way: pin 15 drives reset, and nine other pads are ground. |
 | LIS2DH12 | Four public symbols agree | Check against ST datasheet |
-| TPS62840 DLC, CN3722, AHT20 | Manufacturer datasheets (AHT20: table 5) | — |
+| TPS62842 DGR, CN3722, AHT20 | Manufacturer datasheets (AHT20: table 5) | — |
 
 ## Footprints
 
@@ -166,7 +167,8 @@ Every symbol pin has a matching pad (checked by script for all three parts below
 
 | Part | Footprint | Source of the dimensions |
 |---|---|---|
-| TPS62840DLC | KiCad stock `Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm` | Matches TI's DLC0008B drawing in the TPS62840 datasheet: 2.0 × 1.5 mm body, 8 leads at 0.5 mm pitch, 0.25 mm-wide lands, no thermal pad |
+| TPS62842DGR | KiCad stock `Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias` | 3 × 3 mm HVSSOP-8, 0.65 mm pitch. The 1.5 × 1.8 mm exposed pad matches JLCPCB's land pattern for C2873354. Pinout from the TPS62840 datasheet pin table (DGR column): 1 VOS, 2 SW, 3 MODE, 4 VSET, 5 EN, 6 VIN, 7 NC, 8 GND, 9 pad |
+| TPS3808G01DRV | KiCad stock `Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm` | 2 × 2 mm WSON-6. Pinout from the TPS3808 datasheet pin table (WSON column): 1 VDD, 2 SENSE, 3 CT, 4 MR, 5 GND, 6 RESET, 7 pad |
 | AHT20 | `yeg:Aosong_AHT20_DFN-6_3x3mm_P1.0mm` | Aosong datasheet V1.0, fig. 8: 0.8 × 0.5 mm pads, 1.0 mm pitch, rows 2.0 mm apart. **No centre pad** (fig. 1 bottom view), so the similar 3 × 3 mm Si7020 footprint would be wrong. Pin 1 top-left, counter-clockwise (table 5). |
 | E22-900M22S | `yeg:Ebyte_E22-900M22S` | 14 × 20 mm body, 22 castellated pads at 1.27 mm pitch on the long edges, pads 1–3 and 20–22 grouped at one end. Pad positions checked against Ebyte's dimension drawing on the product page's Pin Definition tab, and again (Dec 2026) against the E22-M series user manual, section 3.2: pads 1/22 centred 1.00 mm from one end and 11/12 2.00 mm from the other, 1.27 mm pitch, 5.57 mm between pads 3–4 and 19–20, all matching. The module's pads are 0.8 mm wide × 0.9 mm deep (bottom); our lands are 2.0 × 0.9 mm centred on the body edge, so they cover the module pad and leave 1 mm outside for the fillet. Pin 1 is at the bottom-right in the manual's top view, with numbering running counter-clockwise; this matches the footprint and its silkscreen pin-1 mark. The module is 3.0 mm tall. |
 
@@ -177,9 +179,10 @@ The AHT20 datasheet also sets its supply filter: 330–390 Ω and 10 µF. R32 an
 Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VALUE` for resistors and capacitors, `LCSC_BY_REF` for the rest). The generator stops if a fitted part has none. Numbers were looked up in December 2026 in the JLC parts index and on LCSC/JLCPCB listings, and every choice is rated −40 °C or lower.
 
 - **Not on LCSC:** J6, the Phoenix MC 1,5/4-G-3,81 (1803293). It's through-hole, so hand-solder it (Digi-Key or Mouser). J4 (Tag-Connect), J8 (DNP pads), JP1 and H1 are board features with no part.
-- **Low stock when checked:** L1 SRN6045TA-330M (C2044311, about 44) and U6 TPS62840DLCR (C2071859, 30). Check both in the BOM upload; the alternatives are a Bourns SRN6045-330M and the TPS62840 in its BGA package (C2071139), which needs a new footprint.
+- **Low stock when checked:** L1 SRN6045TA-330M (C2044311, about 44). Check it in the BOM upload; the alternative is a Bourns SRN6045-330M. (U6 was the TPS62840DLCR with 27 in stock until Dec 2026; see below.) Not an option for U6: the TPS62840 in its BGA package (C2071139), which needs a new footprint.
 - **Changed for the cold:** SW1/SW2 are now C&K PTS810SJG250SMTRLFS (C221895, −40 to +85 °C). The TL3342 they replace is rated only −20 °C.
-- **Module:** U7 is the Raytac MDBT50Q-1MV2 as JLCPCB lists it (C5118826). Check that the listing is the chip-antenna 1MV2, not the P1MV2 (PCB antenna) or U1MV2 (u.FL).
+- **Module:** U7 is the Raytac MDBT50Q-P1MV2 (C5119772), a JLCPCB pre-order part (none in stock in Dec 2026, about 9 days to source). Check that the listing is the PCB-antenna P1MV2, not the 1MV2 (chip antenna) or U1MV2 (u.FL).
+- **Swapped for stock and cost (Dec 2026):** U5 is now the TPS3808G01DRVR (C477447, 2,729 in stock); the SOT-23 TPS3808G01DBVR (C19653) had none. U6 is now the TPS62842DGRR (C2873354, 3,608 in stock, US$0.51); the TPS62840DLCR (C2071859) had 27 at US$3.79.
 - **Extended parts cost a JLCPCB loading fee** of about $3 USD each per order, which adds up for a short run.
 
 ## PCB (layout started)
@@ -202,7 +205,7 @@ Every assembled part carries an **LCSC** field, set in `netlist.py` (`LCSC_BY_VA
 | | D2 anode → C1/C2 ground | 5.8 / 6.6 mm (also via the In1 GND plane) |
 | Charger output | L1 → R3 (sense) → C7/C8 | 2.7 mm to R3; C7/C8 at R3's battery end |
 | Charger gate drive | U1 DRV → Q1 gate | 9.0 mm (keep the trace short and direct, with a ground return under it) |
-| Buck (TPS62840) | C14 → U6 VIN / U6 SW → L2 / L2 → C15 | 2.5 / 1.9 / 2.4 mm |
+| Buck (TPS62842) | C14 → U6 VIN / U6 SW → L2 / L2 → C15 | 2.0 / 1.9 / 2.4 mm. C14's ground returns to U6 pin 8 through the top pour, next to the pins. Re-placed and re-routed in Dec 2026 for the larger HVSSOP package |
 
 The three SMA diodes (7 × 3.5 mm) set the charger loop's size. Rev B could use smaller 3 A Schottkys in SMAF or SOD-123F packages to shrink it noticeably. When routing, pour the switch node (CHG_SW) only as large as it needs to be, and keep it away from the antenna feed and the I²C lines.
 
@@ -223,7 +226,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 
 **Antenna feed (routed Dec 2026):** RF_ANT runs 8.9 mm on F.Cu from the E22's ANT pad to the SMA centre pin as grounded coplanar waveguide: 0.29 mm track, 0.25 mm gaps to a top-layer ground pour, In1 ground 0.21 mm below (JLC04161H-7628, εr ≈ 4.4–4.6). That computes to 49–50 Ω. A 45° corner, GND vias stitching the pour along the line, and L3 (the 100 nH DC-to-ground shunt) sitting on the line. Net class RF_50R holds the width and gap. Order the boards with JLCPCB's impedance control on, and the JLC04161H-7628 stack-up, so the 0.21 mm dielectric is guaranteed.
 
-**Routing (redone Dec 2026 with planes only on the inner layers):** every connection is routed on the top and bottom layers: about 2.8 m of track and 360 vias, about 185 of them ground. In1 is the unbroken ground plane under every signal, and In2 is a solid 3V3 plane, so each signal has a reference plane next to it and the supply gets plane capacitance to ground. Both outer layers are poured with ground (GND_TOP, GND_BOT) in the space between tracks, tied to In1 by about 115 stitching vias on a 2.5 mm grid; the antenna feed keeps its own higher-priority pour. Every supply capacitor and regulator ground pad has a GND via within about 1 mm (the review in Dec 2026 added 17 where the nearest was 2–4.5 mm away). A keep-out stops top-layer tracks and vias under the E22, following Ebyte's advice to keep ground under the module; its signals cross under it on the bottom layer, with In1 ground between. DRC finds no unconnected nets, no copper errors and no differences from the schematic.
+**Routing (redone Dec 2026 with planes only on the inner layers):** every connection is routed on the top and bottom layers: about 2.8 m of track and 351 vias, about 176 of them ground. In1 is the unbroken ground plane under every signal, and In2 is a solid 3V3 plane, so each signal has a reference plane next to it and the supply gets plane capacitance to ground. Both outer layers are poured with ground (GND_TOP, GND_BOT) in the space between tracks, tied to In1 by about 115 stitching vias on a 2.5 mm grid; the antenna feed keeps its own higher-priority pour. Every supply capacitor and regulator ground pad has a GND via within about 1 mm (the review in Dec 2026 added 17 where the nearest was 2–4.5 mm away). A keep-out stops top-layer tracks and vias under the E22, following Ebyte's advice to keep ground under the module; its signals cross under it on the bottom layer, with In1 ground between. DRC finds no unconnected nets, no copper errors and no differences from the schematic.
 - **Track widths by net class:** 0.4 mm for the charger path (panel input through the switch, diodes, inductor, shunt and fuse to the battery; about 1 A); 0.3 mm for VSYS, 3V3, the buck switch node, VBUS and the switched rails; 0.2 mm for signals; 0.29 mm with 0.25 mm gaps for the antenna feed. Clearance is 0.15 mm, and tracks may neck to 0.1 mm at fine-pitch pads (JLCPCB's 4-layer process builds 0.09 mm).
 - **USB-C:** the fuse, ESD array and CC resistors sit beside the connector. Its pins face into the board, so every pin escapes inward on the top layer; D+ and D− each join their two pins and pass through the ESD array (flow-through, no stubs) before running to the module, 52 and 38 mm long with 2–3 small 0.45/0.2 mm vias. They are not routed as a matched pair; at USB full speed (12 Mbit/s) that doesn't matter. The connector's GND pins are tied to its shell pads on the top layer.
 - **Pour rule:** `yeg-node.kicad_dru` lets a GND pad join the outer pours with a single thermal spoke where two don't fit, since every GND pad also has its own track or via to In1.

@@ -24,7 +24,7 @@
 | R6 | Reflashable to future firmware (Meshtastic, Reticulum/RNode, ZephCore, whatever comes next) | See §3: the main board-design driver |
 | R7 | **Survives Edmonton winters unattended: −40 °C, weeks of low sun, snow and ice, no site visits from Nov to Mar** | See §7: the main power and mechanical driver |
 | R8 | 902–928 MHz (Canada/US) | Use the local MeshCore preset |
-| R9 | **< $100 CAD in parts per complete Standard solar outdoor node** (qty 25: board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna, mounting) | See [docs/unit-cost.md](docs/unit-cost.md). Standard (2S1P) **≈ $156**, about $57 over, since the board was priced from the JLCPCB BOM in Dec 2026 (the Raytac module and assembly fees are most of it). See its §4 for the way back. Extended (2S2P) **≈ $170** is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
+| R9 | **< $100 CAD in parts per complete Standard solar outdoor node** (qty 25: board, Tier 1 + 2 sensors, battery, panel, enclosure, antenna, mounting) | See [docs/unit-cost.md](docs/unit-cost.md). Standard (2S1P) **≈ $135**, about $35 over, with the board priced from the JLCPCB BOM in Dec 2026 (after the switch to the cheaper MDBT50Q-P1MV2 module, TPS62842 buck and WSON TPS3808). See its §4 for the way back. Extended (2S2P) **≈ $149** is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
 
 ---
 
@@ -61,7 +61,7 @@ The nRF52840 and SX1262 are both rated for −40 to +85 °C, which covers R7 at 
 ### How "discrete" to go: staged
 | Stage | MCU | LoRa | RF effort | Certification | When |
 |---|---|---|---|---|---|
-| **Rev A** | Certified nRF52840 **module** (e.g. Raytac MDBT50Q-1MV2, Ebyte E73, Holyiot 18010) | **E22-900M22S** or HT-RA62 module (SX1262 + **TCXO** + RF switch) | Low: a 50 Ω trace to an SMA jack | Modules carry some approvals. Check each one, especially the Ebyte parts. | First boards |
+| **Rev A** | Certified nRF52840 **module** (e.g. Raytac MDBT50Q-P1MV2, Ebyte E73, Holyiot 18010) | **E22-900M22S** or HT-RA62 module (SX1262 + **TCXO** + RF switch) | Low: a 50 Ω trace to an SMA jack | Modules carry some approvals. Check each one, especially the Ebyte parts. | First boards |
 | Rev B | Same module | **SX1262 placed directly on our PCB** (chip-down): TCXO, RF switch, matching network, optional SAW filter or LNA | High: needs a VNA and a spectrum analyzer | No modular approval for the radio | Once volume justifies the BOM saving, or we want a custom RF front-end |
 | Rev C (optional) | Chip-down nRF52840 (aQFN73, 4-layer, fine pitch) | Chip-down | Highest: 2.4 GHz antenna design too | Full system certification | Only at real volume |
 
@@ -153,8 +153,8 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **Why 2 in series:** 2 × 2.3–2.4 V nominal (charged to about 5.4–5.6 V) feeds the 3V3 buck well. A single cell (1.5–2.8 V) would need a boost converter.
 - **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. 14 days of autonomy ≈ 10.5 Wh. Derate about 30% for capacity loss at −40 °C and ageing → **≈ 15 Wh usable**. A 2S LTO pack of about 3–4 Ah (e.g. 2S2P of 18650/26650 LTO cells, or 2S of larger cylindrical cells) gives that.
 - **Two variants (decided), same board, enclosure and firmware:**
-  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $156 (board priced at JLCPCB, Dec 2026). Most sites.
-  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $170. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
+  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $135 (board priced at JLCPCB, Dec 2026). Most sites.
+  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $149. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
   - The enclosure fits the 2×2 block, so a Standard node **upgrades in the field by swapping the pack**. Pack capacity is a config setting, so state-of-charge estimates stay correct. The low-voltage cutout with hysteresis is what makes a short-autonomy pack safe: the node switches off cleanly and recovers by itself.
 - **Charger temperature window, configured for LTO:** charge from about −30 °C to +55 °C (from the cell datasheet). The NTC must be **taped to a cell**, not just placed on the PCB.
 - **Balancing:** 2S LTO needs at least passive balancing or matched cells. Add a balancer footprint and check the cell voltages during testing.
@@ -310,7 +310,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 ### Phase 2: custom PCB rev A (4–6 weeks)
 - KiCad, 4-layer: **nRF52840 module + E22-900M22S**, wired per `docs/pinmap.md`.
 - RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the SMA jack, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
-- Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62840 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
+- Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62842 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
 - USB-C (native), reset button, SWD Tag-Connect, Qwiic, UART header, DNP QSPI flash, DNP ESP32-C3 + load switch.
 - Sensors per §8.4: on-board AHT20, LPS22HB, INA3221, LIS2DH12. M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.
 - **BOM gate:** every part rated ≥ −40 °C. X7R/C0G only. No electrolytics. **Complete solar node ≤ $100 CAD at qty 25** ([unit-cost.md](docs/unit-cost.md)): get a real JLCPCB quote before ordering.
@@ -340,7 +340,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 7. **Which sites get Tier 3 weather** (wind, snow depth)? Those need a boom or mast space and custom firmware.
 8. ~~Where does the data go~~ **Decided:** Home Assistant (`meshcore-ha`) + back onto the mesh (on-demand bot, weather room server, and agreed `#yeg-wx` broadcasts).
 9. **Mesh etiquette:** who in the YEG MeshCore community signs off on a broadcast channel name and schedule?
-10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $156 and ≈ $170 with the board priced at JLCPCB in Dec 2026), interchangeable on one board.
+10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $135 and ≈ $149 with the board priced at JLCPCB in Dec 2026), interchangeable on one board.
 11. **Which planned sites are Extended?** List the sites that are hard to reach in winter, or are critical backbone links.
 
 ## References

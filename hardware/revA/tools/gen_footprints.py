@@ -2,8 +2,9 @@
 """Generate the custom footprints in ../lib/yeg.pretty.
 
 Sources for every dimension are in docs/schematic-revA.md ("Footprints").
-The TPS62840 DLC package uses KiCad's stock
-Package_SON:Texas_VSON-HR-8_1.5x2mm_P0.5mm, so it is not generated here.
+The TPS62842 DGR and TPS3808 DRV packages use KiCad's stock footprints
+(Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias, Package_SON:WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm),
+so they are not generated here.
 """
 import os
 import uuid
