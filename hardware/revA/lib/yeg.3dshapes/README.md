@@ -3,5 +3,6 @@
 | File | Part | Source |
 |---|---|---|
 | NiceRF_LORA1262.wrl | G-NiceRF LORA1262-915TCXO (U9, LCSC C5356643) | JLCEDA/EasyEDA Official Library (https://lceda.cn/, https://easyeda.com), model `WIRELM-SMD_16P-L16.0-W16.0-P2.00_LORA-CC68-915MHZ-TCXO`. Converted from EasyEDA's OBJ mesh to VRML on 12 Dec 2026, unchanged apart from units (mm to 0.1 in). |
+| SMA_BWSMA-KE-Z001.wrl | BAT Wireless BWSMA-KE-Z001 vertical SMA jack (J5, LCSC C496549) | JLCEDA/EasyEDA Official Library (https://lceda.cn/, https://easyeda.com), model `SMA-TH_5P-L6.5-W6.5-H9.8_BWSMA-KE-Z001`. Converted the same way on 12 Dec 2026. J5 keeps KiCad's stock `SMA_Amphenol_132134_Vertical` footprint (whose own model KiCad 9 doesn't ship); the board file points it at this model. |
 
-The EasyEDA model was drawn by LCSC, not NiceRF: use it for renders, not to check the footprint.
+The EasyEDA models were drawn by LCSC, not the makers: use them for renders, not to check footprints.

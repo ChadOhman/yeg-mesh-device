@@ -7492,7 +7492,7 @@
 			(uuid "4d1e5c00-cded-450a-ac5e-4a9e78c24e26")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Connector_Coaxial.3dshapes/SMA_Amphenol_132134_Vertical.step"
+		(model "${KIPRJMOD}/lib/yeg.3dshapes/SMA_BWSMA-KE-Z001.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
