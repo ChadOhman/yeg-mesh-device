@@ -263,9 +263,9 @@
 		(remove_unused_layers no)
 	)
 	(embedded_fonts no)
-	(model "${KICAD9_3DMODEL_DIR}/Connector_Phoenix_MC.3dshapes/PhoenixContact_MC_1,5_4-G-3.81_1x04_P3.81mm_Horizontal.step"
+	(model "${KIPRJMOD}/lib/yeg.3dshapes/Kangnex_WJ15EDGRC-3.81-04P.wrl"
 		(offset
-			(xyz 0 0 0)
+			(xyz 5.715 -2.975 0)
 		)
 		(scale
 			(xyz 1 1 1)
