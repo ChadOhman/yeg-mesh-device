@@ -7,7 +7,7 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 **Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next.
 
 - **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 122 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
-- **PCB layout:** placed and routed. The 4-layer board passes DRC with every net connected and matches the schematic. The silkscreen is tidied. Left before Gerber and assembly files: a review of the routing. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
+- **PCB layout:** placed and routed. The 4-layer board passes DRC with every net connected and matches the schematic. The silkscreen is tidied and dressed: function labels, a wordmark and back-side art, drawn by [style_board.py](hardware/revA/tools/style_board.py). Left before Gerber and assembly files: a review of the routing. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
 
 ## At a glance
 
