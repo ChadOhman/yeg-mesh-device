@@ -254,6 +254,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - **Function labels**, in knockout boxes: SOLAR (with 7.5-24V and + / − at J1), J2 PACK, USER, RESET, STATUS, GND BOND, ANT (with 915MHz) and ESP32. These replace the SW1, SW2, D3 and H1 designators.
 - **Shelf, front:** "J7 WEATHER" and "J6 POD" tabs under the two field connectors, a leader from each pin to its name (3V3, WIND, RAIN, VPWR, VADC, 1WIRE, GND, GND and 3V3, SDA, SCL, GND), the "yeg-node" wordmark, a REV A tag and a white box to write the node's name in.
 - **Back:** a halftone aurora up the battery column, a stylised Edmonton skyline along the bottom (High Level Bridge, Legislature, downtown, Hotel Macdonald, Muttart pyramids), the wordmark, and a QR code to the repository (29 × 29 modules of 0.42 mm). The halftone dots are 0.26–0.82 mm and keep clear of pads, holes and vias.
+- **The back wordmark is bare copper, not silkscreen:** its strokes (0.88 mm wide) are openings in the solder mask over the GND_BOT pour, so it takes the board's finish. With ENIG it is gold; with the leaded HASL priced in [unit-cost.md](unit-cost.md) it is tinned silver. It is ground, and every opening lies wholly over the pour.
 - The wordmark is drawn from circles and strokes in the script, so the board needs no font file. Labels use KiCad's own font.
 - **Not checked:** the QR code matches the encoder's output module for module, but nobody has scanned it yet. JLCPCB's order number will land somewhere on the silkscreen unless a location is specified.
 

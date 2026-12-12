@@ -11,6 +11,8 @@ What it changes:
     on F.Fab. Parts a person touches get a function label in a knockout box instead.
   * Art: pin legends and the wordmark on the front shelf; a halftone sky, skyline, wordmark and QR code on
     the back. All of it is drawn here from primitives, so no font or image file is needed.
+  * The back wordmark is not silkscreen: it is openings in the solder mask over the ground pour, so it
+    takes the board's finish (gold with ENIG, tinned with HASL).
 
 Everything it adds goes into one group, "yeg-style". A re-run deletes that group and draws it again, so
 edit the art here, not in KiCad. It moves no part and no track.
@@ -45,8 +47,8 @@ class Art:
     """Silkscreen primitives for one side. The back is drawn as you see it (u from the left, v down)
     and mirrored onto the board when written."""
 
-    def __init__(self, side):
-        self.side, self.items = side, []
+    def __init__(self, side, mask=False):
+        self.side, self.items, self.mask = side, [], mask     # mask: solder-mask openings, not silkscreen
 
     def xy(self, u, v):
         return (u, v) if self.side == "F" else (X1 - u, Y0 + v)
@@ -436,7 +438,8 @@ def back_art(board=None):
     xh = 4.0
     wm = wordmark_width(xh)
     u0, base = (43.8 - wm) / 2, 33.0
-    _, pts, w = wordmark(art, u0, base, xh)
+    gold = Art("B", mask=True)       # bare ground pour through the mask: the board's finish shows
+    _, pts, w = wordmark(gold, u0, base, xh)
     for p in pts:
         mask.disc(p[0], p[1], w / 2 + 0.75)
     lines = [(base + 6.6, "LORA MESH NODE", 1.25, 0.2), (base + 9.2, "REV A  ·  EDMONTON, ALBERTA", 1.0, 0.16),
@@ -455,7 +458,7 @@ def back_art(board=None):
     mask.freeze()
     n = halftone(art, mask)
     stars(art, mask)
-    return art, n
+    return art, gold, n
 
 
 # J7 and J6 pins, left to right: (x of pin 1, pitch, names)
@@ -508,6 +511,8 @@ def add(board, group, item):
 
 def write(board, group, art):
     layer = pcbnew.F_SilkS if art.side == "F" else pcbnew.B_SilkS
+    if art.mask:
+        layer = pcbnew.F_Mask if art.side == "F" else pcbnew.B_Mask
 
     def pt(u, v):
         x, y = art.xy(u, v)
@@ -660,7 +665,8 @@ def main():
     board = pcbnew.LoadBoard(BOARD)
     if "--preview" in sys.argv:
         out = sys.argv[sys.argv.index("--preview") + 1]
-        back, n = back_art(board)
+        back, gold, n = back_art(board)
+        back.items += gold.items
         preview(back, os.path.join(out, "style-back.png"))
         preview(front_art(), os.path.join(out, "style-front.png"))
         print(f"preview: {n} halftone dots, {len(back.items)} back items")
@@ -678,9 +684,10 @@ def main():
     group.SetName(GROUP)
     board.Add(group)
     front = front_art()
-    back, n = back_art(board)
+    back, gold, n = back_art(board)
     write(board, group, front)
     write(board, group, back)
+    write(board, group, gold)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     board.Save(BOARD)
     print(f"wrote {BOARD}: {len(front.items)} front items, {len(back.items)} back items ({n} halftone dots)")
