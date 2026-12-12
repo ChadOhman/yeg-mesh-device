@@ -101,5 +101,19 @@ R9 is set at a build of 25. With every part priced (11 Dec 2026) and the box lef
 
 **Where that leaves it:** at a build of 25, factory panels (about 3) and leaving off the INA3221 (3.1) get to roughly **$111**, and a smaller printed shield (about 2) to about **$109**. Going back to green mask with leaded HASL takes another 1.74 off. Leaving J2, J7 and J8 off again saves about 4.4, and the chemistry headers about 1.2 (back to a build-time resistor swap). A build of 50 with factory panels (about 3 + 1.4 + 9, plus the fees for J2, J7, J8 and J10–J12 spread twice as far) gets to roughly **$103** with every feature kept. A flexible panel (about 12, at the cost of panel life) also gets under $100 at 25. Shipping and import costs are still not included.
 
+## 5. Rev A prototype order (quoted 12 Dec 2026, not yet ordered)
+
+A first build of 5 boards, all 5 assembled by JLCPCB. This is development spend (see [phase0-parts.md](phase0-parts.md)), not the per-unit price above: a run of 5 pays the same per-order fees as a run of 25.
+
+| Step | JLCPCB quote (USD) |
+|---|---|
+| As designed: black mask, leaded HASL, every BOM part fitted | 322.45 |
+| J2, J7, J8 and J10–J12 left off | 264.06 + 39.75 for the U7 pre-order |
+| **Green mask** | **204.51 + 15.00 for the U7 pre-order = 219.51** |
+
+**US$219.51 ≈ 316 CAD, about 63 CAD a board.** PCB options: 4 layers, 112.8 × 86.2 mm, 1.6 mm, stack-up JLC04161H-7628, leaded HASL, standard 0.3 mm minimum via hole, production file and part placement confirmed before production, edge rails removed by JLCPCB. Standard PCBA (Economic was not offered for this order). J3 is the HCTL C2894897. The INA3221 (U4) stays: it is the only source of panel, battery and load current on a remote node. Prices are the quote page's totals as reported on 12 Dec 2026; the step from the second to the third line was more than the US$8 the black mask cost, and the U7 pre-order line fell from 39.75 to 15.00 with no change to the assembled quantity, and neither drop has been broken down here. Check both on the final quote.
+
+The left-off parts can be hand-soldered later from LCSC: J2 (C503478) for an LTO pack, J7 (C480545) and J8 (C32713271) for add-ons, and J10–J12 (C32713268) for LTO only. Without J10–J12 the board is set for Li-ion cells.
+
 ### Other notes
 - **Skip assembly of DNP options:** keep the ESP32/QSPI/aux-rail footprints unpopulated (already assumed).
