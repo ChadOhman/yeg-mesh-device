@@ -11,8 +11,8 @@ What it changes:
     on F.Fab. Parts a person touches get a function label in a knockout box instead.
   * Art: pin legends and the wordmark on the front shelf; a halftone sky, skyline, wordmark and QR code on
     the back. All of it is drawn here from primitives, so no font or image file is needed.
-  * The back wordmark is not silkscreen: it is openings in the solder mask over the ground pour, so it
-    takes the board's finish (gold with ENIG, tinned with HASL).
+  * The two wordmarks are not silkscreen: they are openings in the solder mask over the ground pours,
+    so they take the board's finish (gold with ENIG, tinned with HASL).
 
 Everything it adds goes into one group, "yeg-style". A re-run deletes that group and draws it again, so
 edit the art here, not in KiCad. It moves no part and no track.
@@ -495,12 +495,15 @@ def front_art():
             art.text(x, 172.6, name, size=0.95, width=0.8, thick=0.16, angle=90)
 
     # wordmark, revision tag and a box to write the node's name in
-    xh, base = 3.4, 182.05
-    right, _, _ = wordmark(art, 96.6, base, xh)
+    # bare ground pour, like the back. The baseline keeps the tails of y and g 0.5 mm above the row of
+    # stitching vias at y = 184.35, so no via is opened up.
+    gold = Art("F", mask=True)
+    xh, base = 3.4, 181.45
+    right, _, _ = wordmark(gold, 96.6, base, xh)
     art.text(right + 4.2, base - xh / 2, "REV A", size=1.2, width=1.0, thick=0.2, knockout=True)
     art.text(142.9, 180.6, "NODE", angle=90, **k)
     art.rect(143.95, 177.75, 160.2, 183.45)
-    return art
+    return art, gold
 
 
 # ------------------------------------------------------------------------------------------ writing the board
@@ -668,7 +671,9 @@ def main():
         back, gold, n = back_art(board)
         back.items += gold.items
         preview(back, os.path.join(out, "style-back.png"))
-        preview(front_art(), os.path.join(out, "style-front.png"))
+        front, front_gold = front_art()
+        front.items += front_gold.items
+        preview(front, os.path.join(out, "style-front.png"))
         print(f"preview: {n} halftone dots, {len(back.items)} back items")
         return
     for g in list(board.Groups()):
@@ -683,9 +688,10 @@ def main():
     group = pcbnew.PCB_GROUP(board)
     group.SetName(GROUP)
     board.Add(group)
-    front = front_art()
+    front, front_gold = front_art()
     back, gold, n = back_art(board)
     write(board, group, front)
+    write(board, group, front_gold)
     write(board, group, back)
     write(board, group, gold)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
