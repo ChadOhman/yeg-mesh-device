@@ -1,5 +1,7 @@
 # yeg-mesh-device
 
+![Rev A board seen from the front at an angle: black solder mask, gold pads and a gold "yeg-node" wordmark](docs/img/yeg-node-revA-angle.jpg)
+
 A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $115 ([unit-cost.md](docs/unit-cost.md)).
 
 The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the ProMicro nRF52840 + E22 ("faketec") target. Stock MeshCore and Meshtastic firmware are meant to run on it unchanged, so it can be reflashed to whatever replaces MeshCore. The one open question is the radio module's TCXO voltage: the G-NiceRF LORA1262 may need a 2.8 V setting where the faketec target sets 1.8 V, which is a one-flag build change ([pinmap.md](docs/pinmap.md)).
@@ -7,7 +9,15 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 **Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next.
 
 - **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 122 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
-- **PCB layout:** placed and routed. The 4-layer board passes DRC with every net connected and matches the schematic. The silkscreen is tidied and dressed: function labels, a wordmark and back-side art, drawn by [style_board.py](hardware/revA/tools/style_board.py). Left before Gerber and assembly files: a review of the routing. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
+- **PCB layout:** placed and routed. The 4-layer board passes DRC with every net connected and matches the schematic. The board is a 112.8 × 86.2 mm rectangle with 2 mm corners. It is dressed by [style_board.py](hardware/revA/tools/style_board.py): function labels and pin legends on the front, an Edmonton skyline and a QR code to this repository on the back, and a "yeg-node" wordmark on each side in bare copper, which takes the board's finish. Left before Gerber and assembly files: a review of the routing. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
+
+## The board
+
+| Front | Back |
+|---|---|
+| ![Rev A front: the circuit at top left, the weather and pod connectors with their pin legends, the wordmark, and two 18650 holders on the right](docs/img/yeg-node-revA-front.jpg) | ![Rev A back: the wordmark over a halftone aurora, the High Level Bridge, the Edmonton skyline and a QR code](docs/img/yeg-node-revA-back.jpg) |
+
+These are KiCad renders, not photographs: no board has been made yet. They show black solder mask with an ENIG (gold) finish. The cost estimate still prices green mask with leaded HASL, on which the pads and wordmarks would be tinned silver ([unit-cost.md](docs/unit-cost.md)). [render_board.py](hardware/revA/tools/render_board.py) redraws all three pictures from the board file.
 
 ## At a glance
 
