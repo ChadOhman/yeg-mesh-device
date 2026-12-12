@@ -2,7 +2,7 @@
 	(version 20241229)
 	(generator "yeg_hand")
 	(layer "F.Cu")
-	(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model is a stand-in: Keystone 1042")
+	(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model drawn from the maker's drawing by tools/gen_holder_model.py")
 	(tags "battery holder 18650 BH-18650")
 	(property "Reference" "REF**"
 		(at 0 -11.6 0)
@@ -177,7 +177,7 @@
 		(drill 2.9)
 		(layers "*.Cu" "*.Mask")
 	)
-	(model "${KICAD9_3DMODEL_DIR}/Battery.3dshapes/BatteryHolder_Keystone_1042_1x18650.step"
+	(model "${KIPRJMOD}/lib/yeg.3dshapes/BatteryHolder_HanElectricity_BH-18650-3.wrl"
 		(offset
 			(xyz 0 0 0)
 		)

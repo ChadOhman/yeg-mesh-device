@@ -1060,7 +1060,7 @@
 		(layer "F.Cu")
 		(uuid "05aae503-46d1-4480-8372-b8606f1efc27")
 		(at 194.6 139.7 -90)
-		(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model is a stand-in: Keystone 1042")
+		(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model drawn from the maker's drawing by tools/gen_holder_model.py")
 		(tags "battery holder 18650 BH-18650")
 		(property "Reference" "BT2"
 			(at 0 0 90)
@@ -1258,7 +1258,7 @@
 			(uuid "e69a7c7a-2e76-475a-a7b9-1e800a10eb77")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Battery.3dshapes/BatteryHolder_Keystone_1042_1x18650.step"
+		(model "${KIPRJMOD}/lib/yeg.3dshapes/BatteryHolder_HanElectricity_BH-18650-3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14328,7 +14328,7 @@
 		(layer "F.Cu")
 		(uuid "9c501c3e-a765-4fcc-89a5-e111da850f17")
 		(at 173.2 139.7 -90)
-		(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model is a stand-in: Keystone 1042")
+		(descr "18650 cell holder, HanElectricity BH-18650-3 (LCSC C49118397), -40 to +80 C, through-hole slotted tabs 72.3 mm apart, two 2.9 mm locating pegs. Geometry from the LCSC/EasyEDA footprint. Pad 1 is + (pad 2 in the maker's numbering). 3D model drawn from the maker's drawing by tools/gen_holder_model.py")
 		(tags "battery holder 18650 BH-18650")
 		(property "Reference" "BT1"
 			(at 0 0 90)
@@ -14526,7 +14526,7 @@
 			(uuid "ed12e869-68ea-4f9b-b199-e12df473ae80")
 		)
 		(embedded_fonts no)
-		(model "${KICAD9_3DMODEL_DIR}/Battery.3dshapes/BatteryHolder_Keystone_1042_1x18650.step"
+		(model "${KIPRJMOD}/lib/yeg.3dshapes/BatteryHolder_HanElectricity_BH-18650-3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18976,7 +18976,7 @@
 			)
 		)
 		(path "/8f266e46-1be8-5c86-aec6-2cc251e5c977/804e1547-1983-5586-8a22-588a272624af")
-		(attr through_hole dnp)
+		(attr through_hole)
 		(fp_line
 			(start 8.435 -8.67)
 			(end 9.435 -8.03)

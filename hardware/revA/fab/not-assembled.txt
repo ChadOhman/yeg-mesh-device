@@ -7,7 +7,6 @@ H4    M3 mount                         no LCSC part (board feature or hand-solde
 H5    M3 mount                         no LCSC part (board feature or hand-soldered)
 H6    M3 mount                         no LCSC part (board feature or hand-soldered)
 H7    M3 mount                         no LCSC part (board feature or hand-soldered)
-J2    BATT PACK                        DNP
 J4    SWD TC2030                       no LCSC part (board feature or hand-soldered)
 J7    AUX                              DNP
 J8    ESP32                            DNP

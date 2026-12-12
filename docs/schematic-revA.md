@@ -92,9 +92,9 @@ The cutout also protects unprotected Li-ion cells from over-discharge: 3.19 V is
 - **BT1, BT2: HanElectricity BH-18650-3** (LCSC C49118397), −40 to +80 °C, through-hole with slotted tabs 72.3 mm apart and two locating pegs. Most other 18650 holders on LCSC are rated only to −10 or −25 °C. The footprint (yeg:BatteryHolder_HanElectricity_BH-18650-3) is built from the LCSC/EasyEDA geometry, with + as pad 1 to match the symbol (pad 2 in the maker's numbering).
 - **Where:** a battery column added on the right of the board, holders running top to bottom, + at the bottom end. The circuit area, its routing and every edge connector were left as they were.
 - **Wiring:** both holders in parallel on VBAT_PACK (1S2P), ahead of F1, so the fuse still protects the cells. The + feed is a 0.4 mm track, about 133 mm long, to J2 pin 1: about 0.16 Ω, about 30 mV at the 200 mA charge current. The charger's CV stage ends at low current, so the final charge voltage is unaffected. The − tabs join the GND pours.
-- **J2 is now DNP.** It stays for external packs (the LTO variants) and is in parallel with the holders. The silkscreen at the foot of the column says so: **never fit cells while a pack is plugged into J2**, and insert both cells at the same charge.
+- **J2 is fitted by JLCPCB on every board** (DNP on 11 Dec 2026, fitted again 12 Dec 2026), so any node can take an external pack (the LTO variants). It is in parallel with the holders. The silkscreen at the foot of the column says so: **never fit cells while a pack is plugged into J2**, and insert both cells at the same charge.
 - **Temperature:** nothing changes. The charger's temperature input uses the fixed R9 by default, and firmware reads TH1 on the board, which now sits a few centimetres from the cells.
-- **Cost:** the holders (US$0.56) and a bigger PCB (about US$1.70 more, estimated) against the nickel strip, battery lead and J2 saved: about 0.70 CAD more a device ([unit-cost.md](unit-cost.md)). The real gain is no pack welding, and cells that swap in seconds in the field.
+- **Cost:** the holders (US$0.56) and a bigger PCB (about US$1.70 more, estimated) against the nickel strip and battery lead saved (J2 was saved too until it was fitted again on 12 Dec 2026): about 0.70 CAD more a device ([unit-cost.md](unit-cost.md)). The real gain is no pack welding, and cells that swap in seconds in the field.
 
 ### 3V3 buck: TPS62842DGR
 - The TPS62840 family's HVSSOP-8 (DGR) version, chosen in Dec 2026 for cost and stock (US$0.51 against US$3.79 for the TPS62840DLC at JLCPCB). Same 60 nA quiescent current, 750 mA and 1.8–6.5 V input. It has a MODE pin but no STOP pin.
@@ -248,7 +248,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 
 **Still to do, by hand:**
 - Check J2's mating face against a real Micro-Fit 43650 before an LTO build (no 3D model to check against).
-- The cell holders' 3D model is a stand-in (Keystone 1042): its solder tabs show past the holder ends, where the real BH-18650-3 has none.
+- The cell holders' 3D model is drawn by `tools/gen_holder_model.py` from HanElectricity's BH-18650-3 drawing (12 Dec 2026), since neither the maker nor EasyEDA has one. Outline, height, tabs and pegs follow the drawing; the side-wall profile and contacts are estimates, so don't use it for clearance checks.
 - Routing reviewed by eye in Dec 2026: charger hot loop, buck, USB pair, antenna feed and both planes (no slots). See the fixes above.
 
 ## Fabrication files (JLCPCB)
@@ -264,7 +264,7 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - 4 layers, 1.6 mm, stack-up JLC04161H-7628, impedance control on (for the 50 Ω antenna feed).
 - Minimum via 0.45/0.2 mm. The 9 small vias in the USB fan-out use it; the rest are 0.6/0.3 mm.
 - **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
-- J1, J5, J6 and the cell holders BT1/BT2 are through-hole. Choose THT assembly for them. **J2 is DNP since 11 Dec 2026:** hand-fit it only for an external (LTO) pack. **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- J1, J2, J5, J6 and the cell holders BT1/BT2 are through-hole. Choose THT assembly for them. **J2 is fitted again since 12 Dec 2026** (C503478). **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
 - Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
 
 ## Open items before layout

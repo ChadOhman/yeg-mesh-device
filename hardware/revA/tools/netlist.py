@@ -128,10 +128,11 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
            note="Cell holder, -40 to +80 C. Li-ion only. Insert both cells at the same charge. "
                 "Never fit cells while a pack is plugged into J2") for bt in ("BT1", "BT2")],
     Part("J2", "Connector_Generic:Conn_01x03", "BATT PACK", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
-         "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal", dnp=True,
+         "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal",
          manufacturer="Molex", mpn="43650-0300",
-         note="Not fitted by default: cells go in BT1/BT2. Fit for an external pack (the LTO variants) and leave "
-              "BT1/BT2 empty. Micro-Fit 3.0, -40 to +105 C, keyed and latching. Pack harness: 43645-0300 + crimps"),
+         note="Fitted by JLCPCB on every board (since 12 Dec 2026), so any node can take an external pack. "
+              "Cells go in BT1/BT2 by default; for an external pack (the LTO variants) leave BT1/BT2 empty: "
+              "never both. Micro-Fit 3.0, -40 to +105 C, keyed and latching. Pack harness: 43645-0300 + crimps"),
     Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
     R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
     FLAG("#FLG02", "VBAT"),
