@@ -318,9 +318,9 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
 
     # Tier 3 add-on kits: weather meter (wind, rain, vane) and 1-Wire
     CONN("J7", "AUX", ["AUX_3V3", "WIND", "RAIN", "VANE_PWR", "VANE_ADC", "ONEWIRE", "GND", "GND"],
-         dnp=True, manufacturer="Phoenix Contact", mpn="MC 1,5/ 8-G-3,81 (1803332)", lcsc="C480545",
+         manufacturer="Phoenix Contact", mpn="MC 1,5/ 8-G-3,81 (1803332)", lcsc="C480545",
          note="-40 to +100 C pluggable header; mates with MC 1,5/ 8-ST-3,81 screw plug. "
-              "Not assembled: hand-solder it with the weather kit. Its ESD parts and pull-ups stay fitted"),
+              "Fitted by JLCPCB on every board since 12 Dec 2026 (was hand-soldered with the weather kit)"),
     R("R33", "1M", "WIND", "3V3", note="Reed switch pull-up, always on so counts are never missed"),
     C("C26", "1nF", "WIND", note="1 ms debounce: fast enough for ~40 Hz anemometer pulses"),
     R("R34", "1M", "RAIN", "3V3"),
@@ -348,10 +348,11 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
               "back-feed the switched pod/add-on rails from the always-on pull-ups. Open, it clamps through its 6 V zener. "
               "80 W 8/20 us, 1 pF, -55 to +125 C. Replaced a TPD4E05U06 (USON, needs X-ray) in Dec 2026. Place at J7"),
 
-    # ESP32 companion (powered sites): bare pads, not assembled. (J9 serial/expansion dropped Dec 2026.)
-    # Only some sites use them, so a connector on every board would be wasted area and cost.
-    CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5), dnp=True,
-         note="Bare 2.54 mm pads, not assembled. Fit a header or solder wires at sites that use an ESP32"),
+    # ESP32 companion (powered sites). (J9 serial/expansion dropped Dec 2026.)
+    CONN("J8", "ESP32", ["VSYS", "ESP_EN", "ESP_UART_A", "ESP_UART_B", "GND"], fp=PADS.format(n=5),
+         manufacturer="hanxia", mpn="HX PZ2.54-1x5P ZZ", lcsc="C32713271",
+         note="Vertical 2.54 mm pin header, -40 to +105 C, fitted by JLCPCB on every board since 12 Dec 2026 "
+              "(was bare pads). Take Dupont leads to an ESP32 at sites that use one"),
 ], notes=[
     "I2C addresses: AHT20 0x38, INA3221 0x42, pod BME280 0x76 (SHT45 0x44 later). No clashes with the stock ProMicro sensor table.",
     "Field connectors: U16 (pod) and U17/U18 (add-ons) clamp ESD at J6/J7; place them at the connectors, GND straight to the plane.",
@@ -386,8 +387,8 @@ LCSC_BY_REF = {
     "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C41366926", "J5": "C496549", "L3": "C142168",
     "U9": "C5356643", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
-# Not assembled or not on LCSC: J4 (Tag-Connect pads), J8/JP1/H1-H7 (pads and PCB features).
-NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
+# Not assembled or not on LCSC: J4 (Tag-Connect pads), JP1/H1-H7 (pads and PCB features).
+NO_LCSC = {"J4", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
 
 
 def _apply_lcsc():

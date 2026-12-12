@@ -18417,7 +18417,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/e100988b-9f99-5ea3-9c87-ae9ff2f80ab3")
-		(attr through_hole dnp)
+		(attr through_hole)
 		(fp_line
 			(start -1.38 11.54)
 			(end 1.38 11.54)
@@ -22343,7 +22343,7 @@
 			)
 		)
 		(path "/2cbe2c8e-c51d-56bc-97ef-8a0045ddd395/52a18b41-cbc4-556c-b9d7-3059ae532ff0")
-		(attr through_hole dnp)
+		(attr through_hole)
 		(fp_line
 			(start -2.71 -1.31)
 			(end -2.71 8.11)

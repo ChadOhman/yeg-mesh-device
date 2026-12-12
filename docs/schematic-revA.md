@@ -127,7 +127,7 @@ The INA3221 is at **0x42** (A0 to SDA), as [pinmap.md §4](pinmap.md) requires. 
 The wind and rain pull-ups go to the always-on 3V3, so pulses are counted even while the aux rail is off.
 
 ### ESP32 and serial / expansion: bare pads
-- **J8 (ESP32) is 2.54 mm through-hole pads, not assembled** (DNP). Only some sites use it, so a JST-PH on every board would waste money and board area.
+- **J8 (ESP32) is a vertical 2.54 mm pin header fitted by JLCPCB** (hanxia HX PZ2.54-1x5P ZZ, C32713271, −40 to +105 °C) since 12 Dec 2026; it was bare pads. Dupont leads go to the ESP32 at sites that use one.
 - At a site that needs one, solder in a pin header, plug in Dupont leads, or solder wires straight to the pads.
 - **J9 (serial/expansion) was dropped in Dec 2026** to free routing space around the nRF52840 once the inner layers became planes only. Its pins (P0.04, P0.06, P0.08, P0.28) are now unused. USB serial covers the observer link, and SWD (J4) covers debugging.
 - They sit inside the enclosure, so they need no ESD protection beyond what the MCU already has.
@@ -258,13 +258,13 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 - **`yeg-node-revA-gerbers.zip`:** Gerbers for the 4 copper layers, both masks, paste, silkscreen and outline, plus Excellon drills (PTH and NPTH separate, mm, absolute origin). Settings follow JLCPCB's KiCad guide: Protel extensions, no X2, no netlist, silk trimmed by the mask.
 - **`yeg-node-revA-bom.csv`:** Comment, Designator, Footprint and LCSC Part #, grouped by part: 67 lines, 106 parts. It is built from the schematic, where `netlist.py` sets the LCSC numbers.
 - **`yeg-node-revA-cpl.csv`:** placements for the same 106 parts, all on the top side. Positions are the centre of each part's body outline (F.Fab), not KiCad's footprint origin, which is pin 1 on the connectors. Rotations are KiCad's.
-- **`not-assembled.txt`:** the 11 parts left off. These are the mounting and bond holes H1–H5, J4 (Tag-Connect footprint), JP1 (solder jumper), and the DNP parts J7, J8, R10 and R11.
+- **`not-assembled.txt`:** the 11 parts left off. These are the mounting and bond holes H1–H7, J4 (Tag-Connect footprint), JP1 (solder jumper), and the DNP parts R10 and R11.
 
 **When ordering:**
 - 4 layers, 1.6 mm, stack-up JLC04161H-7628, impedance control on (for the 50 Ω antenna feed).
 - Minimum via 0.45/0.2 mm. The 9 small vias in the USB fan-out use it; the rest are 0.6/0.3 mm.
 - **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
-- J1, J2, J5, J6 and the cell holders BT1/BT2 are through-hole. Choose THT assembly for them. **J2 is fitted again since 12 Dec 2026** (C503478). **J7 (weather add-on) is DNP since Dec 11 2026:** hand-solder it only on weather-kit sites. Its ESD arrays (U17, U18), pull-ups and filters stay fitted. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- J1, J2, J5, J6, J7, J8 and the cell holders BT1/BT2 are through-hole. Choose THT assembly for them. **J2, J7 and J8 are fitted on every board since 12 Dec 2026** (C503478, C480545, C32713271); J7 and J8 were DNP before. J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
 - Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
 
 ## Open items before layout
@@ -277,4 +277,4 @@ To make room, the script moved nearby resistors, the ideal diodes U2/U3, shunt R
 5. *(Removed: the RTC switchover check. Rev A has no RTC since 11 Dec 2026.)*
 6. **Layout groups:** the schematic groups parts by function, not by board position. Before PCB layout, decide which parts sit near the antenna and which near the switching nodes (CN3722 / L1 / Q1 loop, TPS62840 / L2).
 7. **Bench test in Phase 0:** a CN3722 module on a real 1S2P 18650 pack at −30 °C (4.13 V charge voltage, 200 mA charge current and its accuracy at low current, MPPT behaviour, night-time drain with D5 fitted: expect under 30 µA from the pack). Repeat the charge-voltage check with the LTO variant's resistors on a 2S LTO pack.
-8. **Field connectors are −40 °C parts:** the cell holders are rated −40 to +80 °C (LCSC). J2 (fitted only for LTO packs) is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 is a Kangnex WJ15EDGRC-3.81-04P with a WJ15EDGK-3.81-04P plug (−40 to +105 °C per LCSC). J7 is a Phoenix MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with an MC 1,5/8-ST-3,81 screw plug; the Kangnex 8-pin pair (C14235, C14234) is a cheaper pin-compatible option. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.
+8. **Field connectors are −40 °C parts:** the cell holders are rated −40 to +80 °C (LCSC). J2 (fitted on every board, used only with LTO packs) is Molex Micro-Fit 3.0 43650-0300 (−40 to +105 °C, latching; pack harness 43645-0300 + crimps). J6 is a Kangnex WJ15EDGRC-3.81-04P with a WJ15EDGK-3.81-04P plug (−40 to +105 °C per LCSC). J7 is a Phoenix MC 1,5/8-G-3,81 (1803332, LCSC C480545; −40 to +100 °C per Arrow's listing), mated with an MC 1,5/8-ST-3,81 screw plug; the Kangnex 8-pin pair (C14235, C14234) is a cheaper pin-compatible option. JST-PH, used before Dec 2026, is rated only −25 °C. **Still to do:** confirm the ratings on Phoenix's own data sheets (their site refuses automated fetches), and check USB-C and the buttons for −40 °C.

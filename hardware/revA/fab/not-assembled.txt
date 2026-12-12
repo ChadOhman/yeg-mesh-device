@@ -8,8 +8,6 @@ H5    M3 mount                         no LCSC part (board feature or hand-solde
 H6    M3 mount                         no LCSC part (board feature or hand-soldered)
 H7    M3 mount                         no LCSC part (board feature or hand-soldered)
 J4    SWD TC2030                       no LCSC part (board feature or hand-soldered)
-J7    AUX                              DNP
-J8    ESP32                            DNP
 JP1   MPPT: open=solar, closed=DC      no LCSC part (board feature or hand-soldered)
 R10   0R                               DNP
 R11   27k 1%                           DNP
