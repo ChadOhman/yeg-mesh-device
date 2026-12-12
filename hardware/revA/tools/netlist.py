@@ -80,7 +80,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
          note="27 V standoff, VBR 29.3-33.9 V, clamp <= 34.1 V at 40 A 8/20 us, IEC 61000-4-2 level 4, -40 to +125 C (SLVSED6A)"),
 
     # --- CN3722 charger: VREG 4.13 V (1S Li-ion, default), ICH 200 mA, MPPT 16.6 V (solar) / 8.8 V (JP1 closed) ---
-    # 2S LTO build variant: R4 243k (VREG 5.36 V), R3 0.2R (1 A), R17 2.15M (cutout 4.20 / 4.82 V). See schematic-revA.md.
+    # 2S LTO: fit a shunt on each of J10-J12 (5.33 V, about 0.94 A, cutout 4.14 / 4.52 V). See schematic-revA.md.
     Part("U1", "yeg:CN3722", "CN3722", {
         "15": "VCHG", "1": "CHG_VG", "7": "CHG_MPPT", "6": "CHG_TEMP", "8": "CHG_COM1", "9": "CHG_COM2",
         "11": "CHG_COM3", "12": None, "16": "CHG_DRV", "13": "CHG_CSP", "14": "VBAT", "10": "CHG_FB",
@@ -103,10 +103,10 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
       manufacturer="Bourns", mpn="SRN6045TA-330M",
       note="Ripple 0.37 A at the 16.6 V MPPT point, 0.42 A at 24 V (CN3722 guide: 0.4 x ICH). "
            "Irms 1.8 A, Isat 2.5 A, DCR 145 mOhm; peak ~1.2 A. AEC-Q200, -55 to +125 C"),
-    R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack (cold charging). LTO variant: 0.2R, 1 A"),
+    R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack (cold charging). LTO: shunt J11 turns Q2 on (R43 across R3), about 0.94 A"),
     C("C7", "10uF 25V X5R", "VBAT", fp=C0805),
     C("C8", "10uF 25V X5R", "VBAT", fp=C0805),
-    R("R4", "330k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 330k/470k) + IB x 330k = 4.13 V. LTO variant: 562k, 5.33 V. "
+    R("R4", "330k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 330k/470k) + IB x 330k = 4.13 V. LTO: shunt J10 (R42 across R5), 5.33 V. "
       "330k/470k are JLCPCB Promotional parts (no feeder fee)"),
     R("R5", "470k 1%", "CHG_FB", "GND"),
     C("C9", "6.8pF C0G", "VBAT", "CHG_FB", note="C7 in CN3722 fig. 1; datasheet: 8 x (R6/R7) pF. Verify placement"),
@@ -119,6 +119,30 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R10", "0R", "CHG_TEMP", "BAT_NTC", dnp=True, note="Fit with R11 and remove R9 to use the pack NTC"),
     R("R11", "27k 1%", "BAT_NTC", "GND", dnp=True),
     R("R12", "100k", "CHG_STAT_N", "3V3"),
+
+    # Chemistry headers (12 Dec 2026): no shunts = 1S Li-ion; a shunt on each of J10-J12 = 2S LTO.
+    # Separate 1x2 headers, spaced apart, so a stray shunt can't join two settings or short VBAT to GND.
+    R("R42", "665k 1%", "CHG_FB", "LTO_VSET",
+      note="Shunt on J10 puts it across R5: VREG = 2.416 x (1 + 330k/(470k||665k)) + IB x 330k = 5.33 V. Place at R5"),
+    CONN("J10", "LTO V", ["LTO_VSET", "GND"], fp=PADS.format(n=2),
+         manufacturer="hanxia", mpn="HX PZ2.54-1x2P ZZ", lcsc="C32713268",
+         note="Charge voltage. Open: 4.13 V (Li-ion). Shunt: 5.33 V (2S LTO). NEVER shunt with Li-ion cells fitted"),
+    # Charge current: J11 only switches a P-MOSFET's gate; the 0.75 A branch (Q2 + R43) sits beside R3.
+    Part("Q2", "Transistor_FET:Q_PMOS_GSD", "AO3401A", {"1": "LTO_IGATE", "2": "CHG_CSP", "3": "LTO_ISET"},
+         "Package_TO_SOT_SMD:SOT-23", lcsc="C15127",
+         note="On when J11 pulls the gate to GND: puts R43 across R3. Rds(on) 60 mOhm at -4.5 V. Body diode points CSP-ward, never forward biased "
+              "(CSP sits at most 200 mV above VBAT). -55 to +150 C. Place beside R3"),
+    R("R43", "0.2R 1%", "LTO_ISET", "VBAT", R1206,
+      note="With Q2 on: ICH = 200 mV / (1R || (0.2R + Rds(on) + tracks, about 0.27R)) = about 0.94 A. Carries about 0.75 A, 0.11 W; 0.5 W metal film"),
+    R("R45", "1M", "LTO_IGATE", "CHG_CSP", note="Holds Q2 off (Vgs = 0) with J11 open. With a shunt it draws about 5 uA from the pack"),
+    CONN("J11", "LTO I", ["LTO_IGATE", "GND"], fp=PADS.format(n=2),
+         manufacturer="hanxia", mpn="HX PZ2.54-1x2P ZZ", lcsc="C32713268",
+         note="Charge current. Open: 200 mA. Shunt: about 0.94 A. Signal only: the current flows through Q2 and R43"),
+    R("R44", "200k 1%", "LVCO_SENSE", "LTO_LVCO",
+      note="Shunt on J12 puts it across R18: cutout off at 4.14 V, back on at 4.52 V. Place at R18"),
+    CONN("J12", "LTO OFF", ["LTO_LVCO", "GND"], fp=PADS.format(n=2),
+         manufacturer="hanxia", mpn="HX PZ2.54-1x2P ZZ", lcsc="C32713268",
+         note="Low-voltage cutout. Open: 3.19 V / 3.49 V (1S Li-ion). Shunt: 4.14 V / 4.52 V (2S LTO)"),
 
     # --- Battery: two 18650 Li-ion cells in on-board holders (default, 1S2P), or a 2S LTO pack with its own balancer on J2 (variant) ---
     # Default: two loose 18650 Li-ion cells in on-board holders, in parallel (1S2P). Added 11 Dec 2026.
@@ -160,10 +184,10 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     R("R40", "10R", "VIN_SH", "INA_IN1N"),
     C("C30", "100nF 50V X7R", "INA_IN1P", "INA_IN1N", fp=C0603, note="Differential filter, TI recommends 0.1-1 uF"),
 
-    # --- Low-voltage cutout: off below 3.19 V, on above 3.49 V (VSYS). LTO variant (R17 715k): 4.19 / 4.73 V ---
+    # --- Low-voltage cutout: off below 3.19 V, on above 3.49 V (VSYS). LTO (shunt on J12): 4.14 / 4.52 V ---
     Part("U5", "yeg:TPS3808DRV", "TPS3808G01DRV", {
         "1": "VSYS", "5": "GND", "7": "GND", "2": "LVCO_SENSE", "4": None, "3": None, "6": "EN_3V3"}),
-    R("R17", "510k 1%", "VSYS", "LVCO_SENSE", note="LTO variant: 715k"),
+    R("R17", "510k 1%", "VSYS", "LVCO_SENSE", note="LTO: shunt J12 (R44 across R18)"),
     R("R18", "68k 1%", "LVCO_SENSE", "GND"),
     R("R19", "4.7M 1%", "EN_3V3", "LVCO_SENSE", R0603, note="Hysteresis. 0603: a JLCPCB Promotional part only in 0603"),
     R("R20", "1M", "VSYS", "EN_3V3", note="Pull-up for open-drain RESET"),
@@ -367,7 +391,7 @@ SHEETS = [power, mcu, radio, io]
 LCSC_BY_VALUE = {
     # resistors (value, footprint size)
     ("0.1R 1%", "1206"): "C25334", ("1R 1%", "1206"): "C17928", ("20k", "0603"): "C4184",
-    ("120R", "0402"): "C25079", ("330k 1%", "0402"): "C25778", ("200k 1%", "0402"): "C25764",
+    ("120R", "0402"): "C25079", ("330k 1%", "0402"): "C25778", ("200k 1%", "0402"): "C25764", ("665k 1%", "0402"): "C56583", ("0.2R 1%", "1206"): "C160920",
     ("470k 1%", "0402"): "C25790", ("510k 1%", "0402"): "C11616", ("68k 1%", "0402"): "C36871", ("100k 1%", "0402"): "C25741", ("100k", "0402"): "C25741",
     ("10k", "0402"): "C25744", ("10k 1%", "0402"): "C25744", ("0R", "0402"): "C17168", ("27k 1%", "0402"): "C25771",
     ("1M 1%", "0402"): "C26083", ("1M", "0402"): "C26083", ("10R", "0402"): "C25077",

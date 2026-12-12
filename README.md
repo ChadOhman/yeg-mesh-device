@@ -1,12 +1,12 @@
 # yeg-mesh-device
 
-A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $114 ([unit-cost.md](docs/unit-cost.md)).
+A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $115 ([unit-cost.md](docs/unit-cost.md)).
 
 The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the ProMicro nRF52840 + E22 ("faketec") target. Stock MeshCore and Meshtastic firmware are meant to run on it unchanged, so it can be reflashed to whatever replaces MeshCore. The one open question is the radio module's TCXO voltage: the G-NiceRF LORA1262 may need a 2.8 V setting where the faketec target sets 1.8 V, which is a one-flag build change ([pinmap.md](docs/pinmap.md)).
 
 **Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next.
 
-- **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 114 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
+- **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 122 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
 - **PCB layout:** placed and routed. The 4-layer board passes DRC with every net connected and matches the schematic. The silkscreen is tidied. Left before Gerber and assembly files: a review of the routing. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
 
 ## At a glance
@@ -16,7 +16,7 @@ The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the Pr
 | MCU / radio | Raytac MDBT50Q-P1MV2 (nRF52840) + G-NiceRF LORA1262-915TCXO (SX1262 with TCXO and internal RF switch), 902–928 MHz |
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
 | Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
-| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $114 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $142, 4 cells ≈ $183, plus a balancer not yet priced. |
+| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $115 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $143, 4 cells ≈ $184, plus a balancer not yet priced. One board does both: three shunts select the chemistry. |
 | Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
 | Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |

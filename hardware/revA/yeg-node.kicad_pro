@@ -352,7 +352,11 @@
       },
       {
         "netclass": "PWR_HI",
-        "pattern": "/Power/CHG_CSP"
+        "pattern": "CHG_CSP"
+      },
+      {
+        "netclass": "PWR_HI",
+        "pattern": "LTO_ISET"
       },
       {
         "netclass": "PWR_HI",
