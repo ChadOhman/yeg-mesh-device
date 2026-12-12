@@ -23,7 +23,7 @@
   (property "Sheetfile" "io.kicad_sch" (at 213.36 81.87 0) (effects (font (size 1.27 1.27)) (justify left top)))
   (instances (project "yeg-node" (path "/c322436c-e21d-59e5-bcb1-6544265d96eb" (page "5"))))
 )
-(text "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-P1MV2) + SX1262 (Ebyte E22-900M22S)." (exclude_from_sim no) (at 30.48 110.00 0) (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid "6c3b7f45-5876-5ec6-afcb-2cb5730fdf8a"))
+(text "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-P1MV2) + SX1262 (G-NiceRF LORA1262-915TCXO)." (exclude_from_sim no) (at 30.48 110.00 0) (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid "6c3b7f45-5876-5ec6-afcb-2cb5730fdf8a"))
 (text "Pin-compatible with the ProMicro nRF52840 'faketec' target: see docs/pinmap.md." (exclude_from_sim no) (at 30.48 115.00 0) (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid "79e38edc-4be8-58e6-b86f-2dd272b02113"))
 (text "Design notes and calculations: docs/schematic-revA.md." (exclude_from_sim no) (at 30.48 120.00 0) (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid "e7218d77-6a57-5fba-8f0a-56d2b4408523"))
 (text "Scaffold: every pin carries a global label. Draw wires as the schematic is refined." (exclude_from_sim no) (at 30.48 125.00 0) (effects (font (size 1.524 1.524)) (justify left bottom)) (uuid "78689476-f823-5d22-90ff-0a355ccbac11"))

@@ -188,7 +188,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
 GPIO = {
     # LoRa (pinmap.md section 1)
     "P1.11": "LORA_SCK", "P1.15": "LORA_MOSI", "P0.02": "LORA_MISO", "P1.13": "LORA_NSS",
-    "P0.10": "LORA_DIO1", "P0.29": "LORA_BUSY", "P0.09": "LORA_RST", "P0.17": "LORA_RXEN",
+    "P0.10": "LORA_DIO1", "P0.29": "LORA_BUSY", "P0.09": "LORA_RST",
     # board (pinmap.md sections 1, 3)
     "P0.13": "EN_3V3_SW", "P0.31": "VBAT_SENSE", "P1.04": "I2C_SDA", "P0.11": "I2C_SCL",
     "P1.00": "BTN", "P0.15": "LED", "P0.18": "NRESET",
@@ -200,7 +200,8 @@ GPIO = {
 }
 # P0.04, P0.06, P0.08, P0.28 went to the serial/expansion pads J9, dropped Dec 2026 to free routing space.
 # P0.16 (accelerometer interrupt) freed when the LIS2DH12 was removed, 11 Dec 2026.
-UNUSED = ["P0.16", "P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
+# P0.17 (E22 RXEN) freed when U9 became the NiceRF LORA1262, whose RF switch is internal, 11 Dec 2026.
+UNUSED = ["P0.17", "P0.16", "P0.00", "P0.01", "P0.04", "P0.05", "P0.06", "P0.07", "P0.08", "P0.28", "P0.19", "P0.20", "P0.21", "P0.22", "P0.23", "P0.24", "P0.25",
           "P1.01", "P1.02", "P1.05", "P1.06", "P1.07", "DCCH"]
 
 mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet 3 of 5", [
@@ -246,15 +247,16 @@ mcu = Sheet("MCU", "mcu.kicad_sch", "MCU: nRF52840 module, USB, SWD, UI", "Sheet
 ])
 
 # ======================================================================= radio
-radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", [
-    Part("U9", "yeg:E22-900M22S", "E22-900M22S", {
-        "9": "3V3", "19": "LORA_NSS", "18": "LORA_SCK", "17": "LORA_MOSI", "16": "LORA_MISO", "15": "LORA_RST",
-        "14": "LORA_BUSY", "13": "LORA_DIO1", "8": "E22_TXEN", "7": "E22_TXEN", "6": "LORA_RXEN",
-        "21": "RF_ANT",
-        # Pin 12: Ebyte's pin table lists it as NRST ("module reset, low"), older symbols as GND.
-        # Left open, it is safe either way: pin 15 drives reset, and nine other pads are ground.
-        "12": None,
-        "GND": "GND"}),
+radio = Sheet("Radio", "radio.kicad_sch", "Radio: G-NiceRF LORA1262-915TCXO", "Sheet 4 of 5", [
+    Part("U9", "yeg:LORA1262-915TCXO", "LORA1262-915TCXO", {
+        "13": "3V3", "5": "LORA_NSS", "4": "LORA_SCK", "3": "LORA_MOSI", "2": "LORA_MISO", "6": "LORA_RST",
+        "16": "LORA_BUSY", "15": "LORA_DIO1", "9": "RF_ANT", "1": "GND", "8": "GND", "10": "GND",
+        # DIO3 is brought out but used inside the module (TCXO); 7, 12 and 14 are NC.
+        "11": None, "7": None, "12": None, "14": None},
+         manufacturer="G-NiceRF", mpn="LORA1262-915TCXO",
+         note="SX1262 with TCXO and an internal RF switch, -40 to +85 C. No TXEN/RXEN pins. "
+              "TCXO is 2.8 V by default per NiceRF: firmware must set the DIO3 TCXO voltage to match "
+              "(the faketec/E22 target sets 1.8 V)"),
     C("C19", "22uF 6.3V X5R", "3V3", fp=C0805),
     C("C20", "100nF", "3V3"),
     R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),
@@ -267,8 +269,8 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: E22-900M22S", "Sheet 4 of 5", 
       note="Wire-wound RF inductor, self-resonance well above 915 MHz. Drains static from the radiator; "
            "~27 dB return loss, ~0.01 dB loss. Not a surge path. Set the final value with the VNA. Place beside J5"),
 ], notes=[
-    "TXEN is driven by the SX1262's DIO2 (tied on the board), as both firmwares expect. RXEN is P0.17.",
-    "The TCXO is powered from DIO3 at 1.8 V (firmware setting).",
+    "The RF switch is inside the module, driven by the SX1262 (firmware: DIO2 as RF switch). P0.17, the E22's RXEN, is unused.",
+    "TCXO: NiceRF gives 2.8 V as the default (1.8 V optional). Set the firmware's DIO3 TCXO voltage to match; confirm on the first boards.",
     "Antenna: SMA jack (J5) to an N female bulkhead on the enclosure, by an SMA-male pigtail.",
 ])
 
@@ -380,8 +382,8 @@ LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
     "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C477447", "U6": "C2873354", "F1": "C20988",
     "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7420376", "J3": "C3020560", "F2": "C43379",
-    "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C95939", "J5": "C496549", "L3": "C74310",
-    "U9": "C411293", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
+    "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C41366926", "J5": "C496549", "L3": "C142168",
+    "U9": "C5356643", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
 # Not assembled or not on LCSC: J4 (Tag-Connect pads), J8/JP1/H1-H7 (pads and PCB features).
 NO_LCSC = {"J4", "J8", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
@@ -404,7 +406,7 @@ def _apply_lcsc():
 _apply_lcsc()
 
 ROOT_NOTES = [
-    "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-P1MV2) + SX1262 (Ebyte E22-900M22S).",
+    "YEG mesh node, rev A: nRF52840 (Raytac MDBT50Q-P1MV2) + SX1262 (G-NiceRF LORA1262-915TCXO).",
     "Pin-compatible with the ProMicro nRF52840 'faketec' target: see docs/pinmap.md.",
     "Design notes and calculations: docs/schematic-revA.md.",
     "Scaffold: every pin carries a global label. Draw wires as the schematic is refined.",

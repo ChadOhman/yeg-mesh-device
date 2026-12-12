@@ -75,7 +75,12 @@ def bom():
                 skipped.append((r["Ref"], r["Value"], "no LCSC part (board feature or hand-soldered)"))
                 continue
             fp = r["Footprint"].split(":")[-1]
-            groups.setdefault((r["Value"], fp, r["LCSC"]), []).append(r["Ref"])
+            # One line per LCSC number: JLCPCB rejects the same part on two BOM lines.
+            g = groups.setdefault((fp, r["LCSC"]), {"vals": [], "refs": []})
+            if r["Value"] not in g["vals"]:
+                g["vals"].append(r["Value"])
+            g["refs"].append(r["Ref"])
+    groups = OrderedDict(((" / ".join(g["vals"]), fp, lcsc), g["refs"]) for (fp, lcsc), g in groups.items())
     path = os.path.join(OUT, f"{NAME}-bom.csv")
     key = lambda s: (s.rstrip("0123456789"), int(s[len(s.rstrip("0123456789")):] or 0))
     with open(path, "w", newline="", encoding="utf-8") as f:

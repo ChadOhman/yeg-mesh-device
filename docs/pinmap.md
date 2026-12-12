@@ -22,9 +22,9 @@
 | LoRa DIO1 (IRQ) | **P0.10** | `P_LORA_DIO_1` (11) | `SX126X_DIO1` | ✅ |
 | LoRa BUSY | **P0.29** | `P_LORA_BUSY` (16) | `SX126X_BUSY` | ✅ |
 | LoRa NRESET | **P0.09** | `P_LORA_RESET` (10) | `SX126X_RESET` | ✅ |
-| RF switch RXEN | **P0.17** | `SX126X_RXEN` (2) | `SX126X_RXEN` | ✅ |
-| RF switch TXEN | **E22 TXEN ↔ E22 DIO2** (no MCU pin) | `SX126X_TXEN -1`, `SX126X_DIO2_AS_RF_SWITCH true` | `SX126X_TXEN RADIOLIB_NC`, `SX126X_DIO2_AS_RF_SWITCH` | ✅ |
-| TCXO voltage (via DIO3) | — (inside the E22) | `SX126X_DIO3_TCXO_VOLTAGE 1.8` | `SX126X_DIO3_TCXO_VOLTAGE 1.8` (+ `TCXO_OPTIONAL`) | ✅ |
+| RF switch RXEN | **P0.17**, left unconnected since the radio became the NiceRF LORA1262 (11 Dec 2026): its RF switch is internal, so the firmware driving P0.17 does nothing | `SX126X_RXEN` (2) | `SX126X_RXEN` | ✅ harmless |
+| RF switch TXEN | Inside the LORA1262 ("controlled by the chip", NiceRF); no MCU pin | `SX126X_TXEN -1`, `SX126X_DIO2_AS_RF_SWITCH true` | `SX126X_TXEN RADIOLIB_NC`, `SX126X_DIO2_AS_RF_SWITCH` | ✅ expected: confirm TX on the first board |
+| TCXO voltage (via DIO3) | — (inside the module) | `SX126X_DIO3_TCXO_VOLTAGE 1.8` | `SX126X_DIO3_TCXO_VOLTAGE 1.8` (+ `TCXO_OPTIONAL`) | ⚠️ **NiceRF gives 2.8 V as the LORA1262's default TCXO voltage (1.8 V optional).** Unconfirmed: if 1.8 V does not start the TCXO, both firmwares need this one build flag changed to 2.8 |
 | Peripheral 3V3 enable | **P0.13** | `SX126X_POWER_EN` / `PIN_EXT_VCC` (21), driven HIGH in `begin()` | `PIN_3V3_EN`, driven HIGH in `initVariant()` | ✅ |
 | Battery sense (ADC) | **P0.31** (AIN7) | `BATTERY_PIN` / `PIN_VBAT_READ` (17) | `BATTERY_PIN` | ✅ pin. ⚠️ Scaling differs, §3. |
 | I²C SDA | **P1.04** | `PIN_BOARD_SDA=8` (build flag, applied via `Wire.setPins`) | `PIN_WIRE_SDA` | ✅ |
@@ -35,11 +35,12 @@
 
 **The radio, I²C, button, LED and power-enable pins agree in both projects.** Copy this table into the schematic as-is.
 
-### E22-900M22S wiring that follows from this
-- E22 **TXEN is wired to E22 DIO2 on our PCB.** The E22 does *not* link them internally (Meshtastic `readme.md`, option 1).
-- E22 **RXEN → P0.17**. Both firmwares drive it as the RX enable.
-- E22 DIO3 drives the module's own TCXO. Firmware sets 1.8 V, and no MCU pin is needed.
-- E22 power comes from the **3V3 peripheral rail switched by P0.13**. Fit a load switch with a pull-down on EN. Both firmwares drive it HIGH at boot and leave it on. The radio is unpowered in the bootloader, which is fine.
+### Radio wiring that follows from this (G-NiceRF LORA1262-915TCXO since 11 Dec 2026)
+The faketec target uses the Ebyte E22-900M22S. JLCPCB cannot supply it, so rev A uses the G-NiceRF LORA1262-915TCXO (LCSC C5356643), which JLCPCB stocks and assembles. Same SX1262 radio chip, same SPI, NSS, BUSY, DIO1 and NRESET pins.
+- **No TXEN or RXEN pins:** the module's RF switch is driven inside the module. Stock firmware's "DIO2 as RF switch" setting suits that, and the RXEN pin it drives (P0.17) is left unconnected.
+- **TCXO voltage:** NiceRF's page gives 2.8 V as the default (1.8 V optional); stock firmware sets 1.8 V. **First test on a new board:** does the radio receive and transmit with stock firmware? If not, rebuild with `SX126X_DIO3_TCXO_VOLTAGE` set to 2.8 (one build flag in both firmwares). Until that test passes, "stock firmware unchanged" is unproven for the radio.
+- The module brings DIO3 out on pin 11; it is left open (the TCXO uses it inside the module).
+- Radio power comes from the **3V3 peripheral rail switched by P0.13**. Fit a load switch with a pull-down on EN. Both firmwares drive it HIGH at boot and leave it on. The radio is unpowered in the bootloader, which is fine.
 - P0.09 and P0.10 are the nRF52840's **NFC pins**. They only work as GPIO when UICR `NFCPINS` is set to GPIO mode. Stock ProMicro boards already handle this. **Verify it on a blank module after flashing our bootloader** (symptom if wrong: the radio never interrupts or resets).
 
 ---

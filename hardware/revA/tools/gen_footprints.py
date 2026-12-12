@@ -98,6 +98,23 @@ def e22():
                      "LoRa SX1262 Ebyte module", pads, 14.0, 20.0, silk, 11.5)
 
 
+def nicerf_lora1262():
+    # G-NiceRF LORA1262-915TCXO (LCSC C5356643), 16 x 16 mm, 16 castellated pads at 2.00 mm pitch.
+    # Land pattern from JLCPCB/LCSC's EasyEDA footprint for C5356643
+    # (WIRELM-SMD_16P-L16.0-W16.0-P2.00): pad rows 16.0 mm apart (centres on the module edges),
+    # pads 2.0 mm across the edge x 1.2 mm along it, 1 mm outside the body.
+    # Pin names (EasyEDA symbol, matching NiceRF's LoRa1262 pin table): pins 1-8 down the left
+    # edge, 9-16 up the right edge, top view. Pin 9 is ANT.
+    W, H = 2.0, 1.2
+    pads = [(i + 1, -8.0, -7.0 + 2.0 * i, W, H) for i in range(8)]
+    pads += [(9 + i, 8.0, 7.0 - 2.0 * i, W, H) for i in range(8)]
+    s = 8.1
+    silk = [((-s, -s), (s, -s)), ((-s, s), (s, s)), ((-s - 1.0, -s), (-s, -s))]  # pin-1 mark at the top-left
+    return footprint("NiceRF_LORA1262",
+                     "G-NiceRF LORA1262 SX1262 module with TCXO, 16x16 mm, 16 castellated pads, 2.00 mm pitch",
+                     "LoRa SX1262 NiceRF module", pads, 16.0, 16.0, silk, 9.3)
+
+
 def aht20():
     # Aosong AHT20 datasheet V1.0 fig. 8 (recommended PCB land): 0.8 x 0.5 mm pads,
     # 1.0 mm pitch, rows 2.0 mm apart (centres). No exposed pad (fig. 1 bottom view).
@@ -113,7 +130,7 @@ def aht20():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, text in (("Ebyte_E22-900M22S", e22()), ("Aosong_AHT20_DFN-6_3x3mm_P1.0mm", aht20())):
+    for name, text in (("Ebyte_E22-900M22S", e22()), ("NiceRF_LORA1262", nicerf_lora1262()), ("Aosong_AHT20_DFN-6_3x3mm_P1.0mm", aht20())):
         with open(os.path.join(OUT, name + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         print("wrote", name)
