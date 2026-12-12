@@ -3713,7 +3713,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias"
+		(property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5150,7 +5150,7 @@
 (symbol (lib_id "yeg:TPS62842DGR") (at 294.64 281.94 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "6980914f-05bc-5b52-b85b-529927342f13")
   (property "Reference" "U6" (at 287.02 273.05 0) (effects (font (size 1.27 1.27)) (justify left)))
   (property "Value" "TPS62842DGR" (at 287.02 292.10 0) (effects (font (size 1.27 1.27)) (justify left)))
-  (property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias" (at 294.64 281.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
+  (property "Footprint" "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm" (at 294.64 281.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "Datasheet" "" (at 294.64 281.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (property "LCSC" "C2873354" (at 294.64 281.94 0) (effects (font (size 1.27 1.27)) (hide yes)))
   (pin "6" (uuid "65a5d3e4-225d-5015-8e08-a32a6e314466"))

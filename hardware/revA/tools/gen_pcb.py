@@ -116,7 +116,7 @@ def rules(board):
     ds.m_TrackMinWidth = mm(0.127)
     ds.m_MinClearance = mm(0.127)
     ds.m_ViasMinSize = mm(0.45)
-    ds.m_MinThroughDrill = mm(0.2)
+    ds.m_MinThroughDrill = mm(0.3)   # 0.3 mm is JLCPCB's standard hole; 0.2 mm costs extra
     ds.m_CopperEdgeClearance = mm(0.3)
     nc = ds.m_NetSettings.GetDefaultNetclass()
     nc.SetClearance(mm(0.15))

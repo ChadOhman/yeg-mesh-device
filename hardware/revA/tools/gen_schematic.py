@@ -193,7 +193,7 @@ def custom_library_text():
                    [("9", "ANT", P), ("1", "GND", PW), ("8", "GND", P), ("10", "GND", P),
                     ("7", "NC", NC), ("12", "NC", NC), ("14", "NC", NC)],
                    "G-NiceRF LORA1262-915TCXO SX1262 module with TCXO and internal RF switch, 900-940 MHz"),
-        box_symbol("TPS62842DGR", "U", "TPS62842DGR", "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias",
+        box_symbol("TPS62842DGR", "U", "TPS62842DGR", "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm",
                    [("6", "VIN", PW), ("5", "EN", I), ("3", "MODE", I), ("4", "VSET", P), ("7", "NC", NC)],
                    [("2", "SW", "output"), ("1", "VOS", PW), ("8", "GND", PW), ("9", "EP", P)],
                    "TI 60 nA Iq 750 mA step-down converter, HVSSOP-8 (DGR), 1.8-6.5 V in, Vout 1.8-3.6 V set by VSET resistor"),
