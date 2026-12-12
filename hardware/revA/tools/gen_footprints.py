@@ -130,7 +130,10 @@ def aht20():
     silk = [((-0.5, -h), (0.5, -h)), ((-0.5, h), (0.5, h)), ((-1.6, -1.61), (-1.0, -1.61))]  # pin-1 mark over pad 1
     return footprint("Aosong_AHT20_DFN-6_3x3mm_P1.0mm",
                      "Aosong AHT20, 3x3 mm 6-pad DFN without exposed pad, land per datasheet V1.0 fig. 8",
-                     "humidity temperature sensor AHT20", pads, 3.0, 3.0, silk, 2.6)
+                     "humidity temperature sensor AHT20", pads, 3.0, 3.0, silk, 2.6,
+                     # 3D model: converted from the JLCEDA/EasyEDA Official Library model for C2757850
+                     # (https://lceda.cn/, https://easyeda.com); its pin-1 dot lands on pad 1 unrotated.
+                     model="${KIPRJMOD}/lib/yeg.3dshapes/Aosong_AHT20.wrl")
 
 
 def main():

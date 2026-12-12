@@ -9308,6 +9308,17 @@
 			(uuid "5002969a-6393-4e0b-a216-afe26d01b9a7")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/yeg.3dshapes/Aosong_AHT20.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0402_1005Metric"
 		(layer "F.Cu")
