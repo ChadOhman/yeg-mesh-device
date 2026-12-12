@@ -6435,6 +6435,17 @@
 			(uuid "c4cc3124-9931-47fa-b836-f240225f6304")
 		)
 		(embedded_fonts no)
+		(model "${KIPRJMOD}/lib/yeg.3dshapes/NiceRF_LORA1262.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Package_SO:MSOP-8-1EP_3x3mm_P0.65mm_EP1.5x1.8mm_ThermalVias"
 		(layer "F.Cu")

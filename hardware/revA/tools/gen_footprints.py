@@ -21,7 +21,7 @@ def f(v):
     return f"{v:.4f}".rstrip("0").rstrip(".")
 
 
-def footprint(name, descr, tags, pads, body_w, body_h, silk, ref_y, extra=()):
+def footprint(name, descr, tags, pads, body_w, body_h, silk, ref_y, extra=(), model=None):
     """pads: [(number, x, y, w, h)]. body centred on origin. silk: list of line segments."""
     hw, hh = body_w / 2, body_h / 2
     # courtyard: 0.25 mm around the union of body and pads, on a 0.01 grid
@@ -67,6 +67,8 @@ def footprint(name, descr, tags, pads, body_w, body_h, silk, ref_y, extra=()):
     for num, x, y, w, h in pads:
         L.append(f'  (pad "{num}" smd roundrect (at {f(x)} {f(y)}) (size {f(w)} {f(h)}) (layers "F.Cu" "F.Mask" "F.Paste")'
                  f' (roundrect_rratio 0.25) (uuid "{uid(name, "pad", str(num))}"))')
+    if model:
+        L.append(f'  (model "{model}" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     L.append(")")
     return "\n".join(L) + "\n"
 
@@ -112,7 +114,10 @@ def nicerf_lora1262():
     silk = [((-s, -s), (s, -s)), ((-s, s), (s, s)), ((-s - 1.0, -s), (-s, -s))]  # pin-1 mark at the top-left
     return footprint("NiceRF_LORA1262",
                      "G-NiceRF LORA1262 SX1262 module with TCXO, 16x16 mm, 16 castellated pads, 2.00 mm pitch",
-                     "LoRa SX1262 NiceRF module", pads, 16.0, 16.0, silk, 9.3)
+                     "LoRa SX1262 NiceRF module", pads, 16.0, 16.0, silk, 9.3,
+                     # 3D model: converted from the JLCEDA/EasyEDA Official Library model for C5356643
+                     # (https://lceda.cn/, https://easyeda.com); see lib/yeg.3dshapes/README.md.
+                     model="${KIPRJMOD}/lib/yeg.3dshapes/NiceRF_LORA1262.wrl")
 
 
 def aht20():

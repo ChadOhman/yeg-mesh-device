@@ -32,4 +32,5 @@
   (pad "14" smd roundrect (at 8 -3) (size 2 1.2) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (uuid "aa47ef12-2161-5fc9-9280-3b9acaca1b44"))
   (pad "15" smd roundrect (at 8 -5) (size 2 1.2) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (uuid "6ccda896-4428-52e1-87f6-9dfcbe93bc16"))
   (pad "16" smd roundrect (at 8 -7) (size 2 1.2) (layers "F.Cu" "F.Mask" "F.Paste") (roundrect_rratio 0.25) (uuid "c3289300-41b8-59a5-b9cf-16f0d4e83a69"))
+  (model "${KIPRJMOD}/lib/yeg.3dshapes/NiceRF_LORA1262.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
 )
