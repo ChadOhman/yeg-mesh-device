@@ -103,7 +103,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
       manufacturer="Bourns", mpn="SRN6045TA-330M",
       note="Ripple 0.37 A at the 16.6 V MPPT point, 0.42 A at 24 V (CN3722 guide: 0.4 x ICH). "
            "Irms 1.8 A, Isat 2.5 A, DCR 145 mOhm; peak ~1.2 A. AEC-Q200, -55 to +125 C"),
-    R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack (cold charging). LTO: shunt J11 turns Q2 on (R43 across R3), about 0.94 A"),
+    R("R3", "1R 1%", "CHG_CSP", "VBAT", R1206, note="ICH = 200 mV / RCS = 200 mA, under 0.05 C into a 1S2P 18650 pack on J2 (cold charging). LTO: shunt J11 turns Q2 on (R43 across R3), about 0.94 A"),
     C("C7", "10uF 25V X5R", "VBAT", fp=C0805),
     C("C8", "10uF 25V X5R", "VBAT", fp=C0805),
     R("R4", "330k 1%", "VBAT", "CHG_FB", note="VREG = 2.416 x (1 + 330k/470k) + IB x 330k = 4.13 V. LTO: shunt J10 (R42 across R5), 5.33 V. "
@@ -126,7 +126,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
       note="Shunt on J10 puts it across R5: VREG = 2.416 x (1 + 330k/(470k||665k)) + IB x 330k = 5.33 V. Place at R5"),
     CONN("J10", "LTO V", ["LTO_VSET", "GND"], fp=PADS.format(n=2),
          manufacturer="hanxia", mpn="HX PZ2.54-1x2P ZZ", lcsc="C32713268",
-         note="Charge voltage. Open: 4.13 V (Li-ion). Shunt: 5.33 V (2S LTO). NEVER shunt with Li-ion cells fitted"),
+         note="Charge voltage. Open: 4.13 V (Li-ion). Shunt: 5.33 V (2S LTO). NEVER shunt with a Li-ion pack on J2"),
     # Charge current: J11 only switches a P-MOSFET's gate; the 0.75 A branch (Q2 + R43) sits beside R3.
     Part("Q2", "Transistor_FET:Q_PMOS_GSD", "AO3401A", {"1": "LTO_IGATE", "2": "CHG_CSP", "3": "LTO_ISET"},
          "Package_TO_SOT_SMD:SOT-23", lcsc="C15127",
@@ -144,19 +144,12 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
          manufacturer="hanxia", mpn="HX PZ2.54-1x2P ZZ", lcsc="C32713268",
          note="Low-voltage cutout. Open: 3.19 V / 3.49 V (1S Li-ion). Shunt: 4.14 V / 4.52 V (2S LTO)"),
 
-    # --- Battery: two 18650 Li-ion cells in on-board holders (default, 1S2P), or a 2S LTO pack with its own balancer on J2 (variant) ---
-    # Default: two loose 18650 Li-ion cells in on-board holders, in parallel (1S2P). Added 11 Dec 2026.
-    *[Part(bt, "Device:Battery_Cell", "18650 Li-ion", {"1": "VBAT_PACK", "2": "GND"},
-           "yeg:BatteryHolder_HanElectricity_BH-18650-3_1x18650",
-           manufacturer="HanElectricity", mpn="BH-18650-3", lcsc="C49118397",
-           note="Cell holder, -40 to +80 C. Li-ion only. Insert both cells at the same charge. "
-                "Never fit cells while a pack is plugged into J2") for bt in ("BT1", "BT2")],
+    # --- Battery: always an external pack on J2 (1S Li-ion by default, or a 2S LTO pack with its own balancer) ---
     Part("J2", "Connector_Generic:Conn_01x03", "BATT PACK", {"1": "VBAT_PACK", "2": "GND", "3": "BAT_NTC"},
          "Connector_Molex:Molex_Micro-Fit_3.0_43650-0300_1x03_P3.00mm_Horizontal",
          manufacturer="Molex", mpn="43650-0300",
          note="Fitted by JLCPCB on every board (since 12 Dec 2026), so any node can take an external pack. "
-              "Cells go in BT1/BT2 by default; for an external pack (the LTO variants) leave BT1/BT2 empty: "
-              "never both. Micro-Fit 3.0, -40 to +105 C, keyed and latching. Pack harness: 43645-0300 + crimps"),
+              "The battery is always an external pack here (Li-ion by default, or 2S LTO with its own balancer). Micro-Fit 3.0, -40 to +105 C, keyed and latching. Pack harness: 43645-0300 + crimps"),
     Part("F1", "Device:Polyfuse", "2A hold", {"1": "VBAT_PACK", "2": "VBAT_FUSED"}, "Fuse:Fuse_1206_3216Metric"),
     R("R13", "0.1R 1%", "VBAT_FUSED", "VBAT", R1206, note="INA3221 ch2 shunt: battery current, bidirectional"),
     FLAG("#FLG02", "VBAT"),
@@ -359,7 +352,7 @@ io = Sheet("Sensors and IO", "io.kicad_sch", "Sensors, switched rails and connec
     # Mounting: four plain M3 holes near the corners to fix the board in the enclosure (the board was
     # widened 7 mm on the left in Dec 2026 to make room for them; see docs/schematic-revA.md)
     *[Part(h, "Mechanical:MountingHole", "M3 mount", {}, "MountingHole:MountingHole_3.2mm_M3",
-           note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5", "H6", "H7")],
+           note="Non-plated M3 mounting hole, no copper within the screw head") for h in ("H2", "H3", "H4", "H5")],
     # ESD on all six live lines of the add-on cable (two of the same part as U16)
     Part("U17", "Power_Protection:SRV05-4", "SRV05-4",
          {"1": "AUX_3V3", "3": "WIND", "4": "RAIN", "6": "VANE_PWR", "5": None, "2": "GND"},
@@ -411,8 +404,8 @@ LCSC_BY_REF = {
     "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C41366926", "J5": "C496549", "L3": "C142168",
     "U9": "C5356643", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
-# Not assembled or not on LCSC: J4 (Tag-Connect pads), JP1/H1-H7 (pads and PCB features).
-NO_LCSC = {"J4", "JP1", "H1", "H2", "H3", "H4", "H5", "H6", "H7"}
+# Not assembled or not on LCSC: J4 (Tag-Connect pads), JP1/H1-H5 (pads and PCB features).
+NO_LCSC = {"J4", "JP1", "H1", "H2", "H3", "H4", "H5"}
 
 
 def _apply_lcsc():

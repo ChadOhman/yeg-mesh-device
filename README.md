@@ -1,23 +1,23 @@
 # yeg-mesh-device
 
-![Rev A board seen from the front at an angle: black solder mask, gold pads and a gold "yeg-node" wordmark](docs/img/yeg-node-revA-angle.jpg)
+![Rev A board seen from the front at an angle: black solder mask and gold pads](docs/img/yeg-node-revA-angle.jpg)
 
-A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $115 ([unit-cost.md](docs/unit-cost.md)).
+A very low-power LoRa mesh node for Edmonton. It runs [MeshCore](https://github.com/meshcore-dev/MeshCore) as a companion, repeater or room server (the room server still repeats), feeds an observer at powered sites, reports weather, and survives a −40 °C winter unattended on solar. The target is **under $100 CAD in parts**; the current estimate is about $116 ([unit-cost.md](docs/unit-cost.md)).
 
 The board is a discrete **nRF52840 + SX1262** design, pin-compatible with the ProMicro nRF52840 + E22 ("faketec") target. Stock MeshCore and Meshtastic firmware are meant to run on it unchanged, so it can be reflashed to whatever replaces MeshCore. The one open question is the radio module's TCXO voltage: the G-NiceRF LORA1262 may need a 2.8 V setting where the faketec target sets 1.8 V, which is a one-flag build change ([pinmap.md](docs/pinmap.md)).
 
 **Status:** planning. Phase 0 (prototyping on off-the-shelf faketec boards) is next.
 
-- **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 122 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
-- **PCB layout:** placed and routed. On the 4-layer board every net is connected and the layout matches the schematic. DRC lists five known items, none in the routing: four hole-clearance errors inside the USB-C connector's library footprint, and one warning about J2's footprint ([details](docs/schematic-revA.md#pcb-layout-started)). The board is a 112.8 × 86.2 mm rectangle with 2 mm corners. It is dressed by [style_board.py](hardware/revA/tools/style_board.py): function labels and pin legends on the front, an Edmonton skyline and a QR code to this repository on the back, and a "yeg-node" wordmark on each side in bare copper, which takes the board's finish. The routing was reviewed by eye in December 2026. The Gerber, BOM and placement files for JLCPCB are in [hardware/revA/fab](hardware/revA/fab/), written by [gen_fab.py](hardware/revA/tools/gen_fab.py); the [ordering notes](docs/schematic-revA.md#fabrication-files-jlcpcb) list what to check first. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
+- **Rev A schematic:** drawn and wired in KiCad 9 ([hardware/revA](hardware/revA/), PDF: [yeg-node-revA.pdf](hardware/revA/yeg-node-revA.pdf)). It has 118 parts, each with a footprint, and the electrical rules check passes apart from one intentional warning. It has not been reviewed yet. Notes and open items are in [docs/schematic-revA.md](docs/schematic-revA.md).
+- **PCB layout:** placed and routed. On the 4-layer board every net is connected and the layout matches the schematic. DRC lists eight known items, none in the routing: four hole-clearance errors inside the USB-C connector's library footprint, and four warnings that a footprint differs from its library copy ([details](docs/schematic-revA.md#pcb-layout-started)). The board is 69 × 58.3 mm with 2 mm corners (until 12 Dec 2026 it was 112.8 × 86.2 mm, with two on-board 18650 holders; the battery is now always an external pack on connector J2). It is dressed by [style_board.py](hardware/revA/tools/style_board.py): function labels on the front, and on the back a "yeg-node" wordmark, a QR code to this repository, the pin legends of the two field connectors and a stippled Edmonton skyline, all in silkscreen. The routing was reviewed by eye in December 2026. The Gerber, BOM and placement files for JLCPCB are in [hardware/revA/fab](hardware/revA/fab/), written by [gen_fab.py](hardware/revA/tools/gen_fab.py); the [ordering notes](docs/schematic-revA.md#fabrication-files-jlcpcb) list what to check first. Every assembled part has an LCSC number for JLCPCB assembly ([sourcing notes](docs/schematic-revA.md#sourcing-for-jlcpcb-assembly)).
 
 ## The board
 
 | Front | Back |
 |---|---|
-| ![Rev A front: the circuit at top left, the weather and pod connectors with their pin legends, the wordmark, and two 18650 holders on the right](docs/img/yeg-node-revA-front.jpg) | ![Rev A back: the wordmark over a halftone aurora, the High Level Bridge, the Edmonton skyline and a QR code](docs/img/yeg-node-revA-back.jpg) |
+| ![Rev A front: the circuit board with its connectors on the edges](docs/img/yeg-node-revA-front.jpg) | ![Rev A back: the wordmark, a QR code and pin legends](docs/img/yeg-node-revA-back.jpg) |
 
-These are KiCad renders, not photographs: no board has been made yet. They show black solder mask with an ENIG (gold) finish. That is the finish the cost estimate prices since 12 Dec 2026; green mask with leaded HASL would save about $1.74 a board, and the pads and wordmarks would then be tinned silver ([unit-cost.md](docs/unit-cost.md)). [render_board.py](hardware/revA/tools/render_board.py) redraws all three pictures from the board file.
+These are KiCad renders, not photographs: no board has been made yet. They show black solder mask with an ENIG (gold) finish. That is the finish the cost estimate prices since 12 Dec 2026; green mask with leaded HASL would save about $1.74 a board, and the pads would then be tinned silver ([unit-cost.md](docs/unit-cost.md)). [render_board.py](hardware/revA/tools/render_board.py) redraws all three pictures from the board file.
 
 ## At a glance
 
@@ -25,14 +25,14 @@ These are KiCad renders, not photographs: no board has been made yet. They show 
 |---|---|
 | MCU / radio | Raytac MDBT50Q-P1MV2 (nRF52840) + G-NiceRF LORA1262-915TCXO (SX1262 with TCXO and internal RF switch), 902–928 MHz |
 | Roles | Companion (BLE/USB), repeater, room server + repeat, observer at powered sites |
-| Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. |
-| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $115 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $143, 4 cells ≈ $184, plus a balancer not yet priced. One board does both: three shunts select the chemistry. |
+| Power | ~6 mA average as a repeater. 5 W 12 V-class solar panel, or 12 V DC at powered sites. **LTO (lithium titanate)** cells, which charge down to about −30 °C. The battery is an external pack on connector J2. |
+| Variants | **Default:** 1S2P Li-ion, ~2 weeks without sun (estimate), ≈ $116 for the device with every part priced, box and pod cable not counted (target < $100: see [unit-cost.md](docs/unit-cost.md#4-getting-back-under-100)). **LTO variants** for sites that must charge well below 0 °C: 2 cells ≈ $141, 4 cells ≈ $182, plus a balancer not yet priced. One board does both: three shunts select the chemistry. |
 | Winter | Every part rated −40 °C, field connectors included. A [PVGIS](https://re.jrc.ec.europa.eu/pvg_tools/en/) simulation over 19 years of Edmonton weather found no day with a flat battery at the planned load. A real winter soak is still to come. |
 | Protection | ESD clamps on every cable that leaves the box. Antenna static drain and bonding on every node, arresters at exposed sites ([antenna-protection.md](docs/antenna-protection.md)). |
 | Metrics | Node health, outdoor temperature/humidity/pressure (BME280 pod). Optional wind, rain and snow-depth kits. |
 | Data | Home Assistant via `meshcore-ha`, and weather published back onto the mesh |
 
-Costs are rough CAD parts estimates at a build of 25.
+Costs are rough CAD parts estimates at a build of 25. The base PCB price for the 69 × 58.3 mm board is quoted; the ENIG and black-mask surcharges are not re-quoted at that size, so the totals are upper bounds.
 
 ## Documents
 

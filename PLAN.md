@@ -24,7 +24,7 @@
 | R6 | Reflashable to future firmware (Meshtastic, Reticulum/RNode, ZephCore, whatever comes next) | See §3: the main board-design driver |
 | R7 | **Survives Edmonton winters unattended: −40 °C, weeks of low sun, snow and ice, no site visits from Nov to Mar** | See §7: the main power and mechanical driver |
 | R8 | 902–928 MHz (Canada/US) | Use the local MeshCore preset |
-| R9 | **< $100 CAD in parts per solar outdoor device** (qty 25: board, Tier 1 + 2 sensors, battery, panel, antenna). The sealed box, vent, glands, mounting and pod cable are installation hardware, chosen per site and not counted (decided Dec 2026) | See [docs/unit-cost.md](docs/unit-cost.md). The default Li-ion device is **≈ $115** with every part priced in Dec 2026 (board from the JLCPCB BOM, the rest from retail listings), about $15 over; see unit-cost.md §4 for the way back. A 4-cell LTO pack (≈ $184 plus a balancer) is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
+| R9 | **< $100 CAD in parts per solar outdoor device** (qty 25: board, Tier 1 + 2 sensors, battery, panel, antenna). The sealed box, vent, glands, mounting and pod cable are installation hardware, chosen per site and not counted (decided Dec 2026) | See [docs/unit-cost.md](docs/unit-cost.md). The default Li-ion device is **≈ $116** with every part priced in Dec 2026 (board from the JLCPCB BOM, the rest from retail listings; an upper bound until the PCB's ENIG and black-mask surcharges are re-quoted at its new 69 × 58.3 mm size), about $16 over; see unit-cost.md §4 for the way back. A 4-cell LTO pack (≈ $182 plus a balancer) is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
 
 ---
 
@@ -131,7 +131,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 | **Powered** | **12 V DC** into the input terminal (from a PoE splitter or wall adapter, JP1 closed). USB-C from the Pi powers the node but does not charge. | Smaller 2S LTO pack to ride through outages |
 
 - **Charger: CN3722** (decided for rev A). Its charge voltage (5.36 V for 2S LTO), charge current and MPPT point are set by resistors, so stock firmware fully charges the pack. Input is 7.5–24 V: a **12 V-class panel** or 12 V DC. The BQ25798 was dropped because it needs firmware to hold its LTO settings. See [docs/schematic-revA.md](docs/schematic-revA.md).
-- Battery and USB VBUS are combined by an ideal-diode OR (2× LM66100) into the system rail.
+- Battery and USB VBUS are combined by an ideal-diode OR (2× LM66100) into the system rail. The battery is always an external pack on the keyed Micro-Fit connector J2; the board has no cell holders (it had two from 11 to 12 Dec 2026).
 - **No PoE circuitry on the node.** Do PoE outside the board: a splitter, or the Pi's PoE HAT.
 - Leave room for an **inline SAW or cavity bandpass filter** at noisy urban powered sites.
 
@@ -153,7 +153,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **Why 2 in series:** 2 × 2.3–2.4 V nominal (charged to about 5.4–5.6 V) feeds the 3V3 buck well. A single cell (1.5–2.8 V) would need a boost converter.
 - **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. 14 days of autonomy ≈ 10.5 Wh. Derate about 30% for capacity loss at −40 °C and ageing → **≈ 15 Wh usable**. A 2S LTO pack of about 3–4 Ah (e.g. 2S2P of 18650/26650 LTO cells, or 2S of larger cylindrical cells) gives that.
 - **Two variants (decided), same board, enclosure and firmware:**
-  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $143 plus a balancer (priced Dec 2026). Since Dec 2026 the default is two Li-ion 18650 cells (1S2P) in on-board holders, ≈ $115; three shunt headers (J10–J12) switch the same board between the two.
+  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $141 plus a balancer (priced Dec 2026). Since Dec 2026 the default is two Li-ion 18650 cells (1S2P) built into a pack that plugs into J2 (the board carried on-board holders from 11 to 12 Dec 2026, then dropped them), ≈ $116; three shunt headers (J10–J12) switch the same board between the two.
   - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $185 plus a balancer. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
   - The enclosure fits the 2×2 block, so a Standard node **upgrades in the field by swapping the pack**. Pack capacity is a config setting, so state-of-charge estimates stay correct. The low-voltage cutout with hysteresis is what makes a short-autonomy pack safe: the node switches off cleanly and recovers by itself.
 - **Charger temperature window, configured for LTO:** charge from about −30 °C to +55 °C (from the cell datasheet). The NTC must be **taped to a cell**, not just placed on the PCB.
@@ -166,7 +166,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - Use a panel with a sealed junction box and a cold-rated cable (§7.5).
 
 ### 7.4 Electronics
-- **Every part rated −40 °C or lower** (industrial grade). That includes the modules, charger, buck, load switches, ESD diodes, USB-C connector, SMA jack and the battery holder. Add a "temp min" column to the BOM and fail any part above −40 °C.
+- **Every part rated −40 °C or lower** (industrial grade). That includes the modules, charger, buck, load switches, ESD diodes, USB-C connector, SMA jack and the battery connector. Add a "temp min" column to the BOM and fail any part above −40 °C.
 - **TCXO is mandatory.** A plain crystal drifts enough at −40 °C to break narrow-bandwidth LoRa. The E22-900M22S and rev A's G-NiceRF LORA1262 both have one, and the `_tcxo` target sets the DIO3 TCXO voltage (1.8 V; NiceRF's default is 2.8 V, so check it on the first board). Measure the frequency error at −40 °C with the tinySA.
 - **Capacitors: X7R or C0G only.** No Y5V or Z5U (they lose most of their capacitance in the cold). **No aluminum electrolytics** (their ESR climbs sharply in the cold). Use ceramic or polymer for bulk capacitance.
 - **Low-voltage cutout with hysteresis** in hardware. For example: cut off at about 4.2 V, turn back on at about 4.8 V (2S LTO). Without it, at dawn the node boots, the inrush pulls the pack down, it browns out, and it repeats ("motorboating") and never recovers.
@@ -340,7 +340,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 7. **Which sites get Tier 3 weather** (wind, snow depth)? Those need a boom or mast space and custom firmware.
 8. ~~Where does the data go~~ **Decided:** Home Assistant (`meshcore-ha`) + back onto the mesh (on-demand bot, weather room server, and agreed `#yeg-wx` broadcasts).
 9. **Mesh etiquette:** who in the YEG MeshCore community signs off on a broadcast channel name and schedule?
-10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $143 and ≈ $184 plus a balancer, with every part priced in Dec 2026; the 1S2P Li-ion default is ≈ $115; the box and pod cable are not counted), interchangeable on one board.
+10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $141 and ≈ $182 plus a balancer, with every part priced in Dec 2026; the 1S2P Li-ion default is ≈ $116; the box and pod cable are not counted), interchangeable on one board.
 11. **Which planned sites are Extended?** List the sites that are hard to reach in winter, or are critical backbone links.
 
 ## References
