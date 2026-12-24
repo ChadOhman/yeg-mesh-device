@@ -291,6 +291,7 @@ SW2 (reset) moved to the open area at about (144.5, 136) to make room for Q2 and
 - **No via fill and no mask change are needed** (since 12 Dec 2026). The only vias in pads are the three ground vias in the exposed pads of U5 and U6, which are meant to be open: if the fab offers resin fill for vias in pads, decline it. Pads are at least 0.23 mm apart, enough for PCBWay to keep the mask bridges with black mask (their limit is 0.22 mm).
 - **Check every part's rotation in JLCPCB's assembly preview.** JLCPCB's part models don't always share KiCad's zero orientation. Look hardest at the polarized and multi-pin parts: D1/D2/D5, D3, Q1, U1–U19, J3 and the modules U7/U9.
 - J1, J2, J5, J6, J7, J8, J10–J12 are through-hole. Choose THT assembly for them. **J2, J7 and J8 are fitted on every board since 12 Dec 2026** (C503478, C480545, C32713271); J7 and J8 were DNP before. **J10–J12 (chemistry headers, C32713268) were added 12 Dec 2026.** J3 (USB-C) is an SMT part whose shell pegs JLCPCB solders with the reflow.
+- **Choose Standard PCBA** (since 13 Dec 2026). JLCPCB's order page says one BOM part cannot be placed with Economic PCBA; its dialog does not name the part. Standard PCBA needs each side of the board longer than 70 mm, so JLCPCB adds edge rails and processes the board at 79 × 70.3 mm. Select the option to have JLCPCB remove the rails: the finished board is 69 × 58.3 mm. Costs are in [unit-cost.md](unit-cost.md).
 - Check stock first for U5, U6, U7 and L1 (see *Sourcing*).
 
 ## Open items before layout
