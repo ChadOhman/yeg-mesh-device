@@ -11,14 +11,18 @@ holders, no battery column and no shelf. What it changes:
   * Designators: passives (R, C, L, F, TH) and the mounting holes lose their silkscreen label; they stay
     on F.Fab. Parts a person touches get a function label in a knockout box instead.
   * Front: function labels only. It has no free area, so there is no wordmark on it.
-  * Back (no parts, only through-hole pads and vias): the pin legends of J7 and J6 under their pins, a
-    warning about shunts on J10-J12, the "yeg-node" wordmark, a QR code to the repository, a REV A tag, a box to
-    write the node's name in, and a stippled Edmonton skyline under a halftone aurora where they fit. The art is
-    placed by a search: every item goes to the free spot nearest its anchor, so it keeps clear of pads, holes
-    and vias whatever the routing does. All of it is drawn here from primitives, so no font or image file is needed.
-  * Both wordmarks used to be openings in the solder mask over the ground pours (bare copper). On this board the
-    back's ground pour is cut up by tracks and stitching vias and no stretch of it is wide enough for the wordmark
-    to lie wholly over bare pour, so the back wordmark is silkscreen, and the front has none.
+  * Back (no parts, only through-hole pads and vias): the art the board had before the cell holders came off,
+    drawn again for this size. A solid Edmonton skyline with the High Level Bridge and the river stands on a
+    ground line above the field connectors, under a halftone aurora with a few stars. The "yeg-node" wordmark
+    and its three lines of text, a QR code to the repository and a box to write the node's name in sit in the
+    sky. Under the J7 and J6 pins are their pin legends, and there is a warning about shunts on J10-J12.
+  * What may print where: nothing prints on a pad or a hole (their solder-mask openings). The vias are tented,
+    so the skyline, bridge, river, aurora, wordmark and name box print over them, as they must on a back this
+    full of vias. Text keeps off the via holes, and the pin legends, the warning and the QR code keep off the
+    whole via, so they stay sharp. The wordmark, text, QR code, name box and warning are placed by a search:
+    each goes to the free spot nearest its anchor, whatever the routing does.
+  * The wordmark is silkscreen. Before the holders came off it was an opening in the solder mask over the
+    ground pour (bare copper); on this board no stretch of the back pour is free of tracks for that.
 
 Everything it adds goes into one group, "yeg-style". A re-run deletes that group and draws it again, so
 edit the art here, not in KiCad. It moves no part, no track and no via.
@@ -179,7 +183,7 @@ def stroke_points(items, step=0.15):
 def skyline_height(u):
     """Height of the skyline above the ground line at u, in the units of the original 112 mm drawing (west
     on the left): Legislature dome, the downtown towers on the bank, Hotel Macdonald, the Muttart pyramids.
-    sky_top() squeezes it onto this board."""
+    sx() and sy() squeeze it onto this board."""
     h = 0.0
 
     def box(a, b, top):
@@ -220,18 +224,93 @@ def skyline_height(u):
     return h
 
 
-SKY_FROM, SKY_TO = 34.0, 111.6   # the part of the original drawing that is used
-SKY_SX, SKY_SY = 0.80, 0.85      # squeeze: 0.8 times as wide and 0.85 times as tall as the drawing
-SKY_U0 = 4.0                     # board u of the skyline's west end
-SKY_GROUND = 46.0                # board v of its ground line, just above the J7 and J6 pads
+# The drawing is in the units of the old 112 mm board: the bridge from 1.6 to 36.6, the town on its bank from
+# 34 to 95, the pyramids from 96 to 111.6. sx() and sy() squeeze it onto this board.
+SKY_SX, SKY_SY = 0.605, 0.72     # 0.605 times as wide, 0.72 times as tall
+SKY_U0 = 1.0                     # board u of the drawing's west end
+GROUND = 40.4                    # board v of the ground line: below the SMA jack's pads, above J8's
 
 
-def sky_top(u):
-    """v of the top of the skyline silhouette at board u (back view), or None outside it."""
-    src = SKY_FROM + (u - SKY_U0) / SKY_SX
-    if not SKY_FROM <= src <= SKY_TO:
-        return None
-    return SKY_GROUND - SKY_SY * skyline_height(src)
+def sx(u):
+    return SKY_U0 + (u - 1.6) * SKY_SX
+
+
+def sy(h):
+    return GROUND - h * SKY_SY
+
+
+def skyline_polygon(u0=34.0, u1=111.6, step=0.02, base=0.25):
+    """One outline for the whole skyline, with a strip of ground under it (board u, v)."""
+    n = int(round((u1 - u0) / step))
+    top = [(u0 + i * step, skyline_height(u0 + i * step)) for i in range(n + 1)]
+    keep = [top[0]]
+    for a, b, c in zip(top, top[1:], top[2:]):      # drop points on a straight run
+        if abs((b[1] - a[1]) - (c[1] - b[1])) > 1e-6:
+            keep.append(b)
+    keep.append(top[-1])
+    return [(sx(u0), sy(-base))] + [(sx(u), sy(h)) for u, h in keep] + [(sx(u1), sy(-base))]
+
+
+def clipped(art, blocked, u1, v1, u2, v2, w):
+    """A straight line, left out wherever blocked() says a pad or hole is in the way."""
+    n = max(1, int(math.hypot(u2 - u1, v2 - v1) / 0.1))
+    run = []
+    for i in range(n + 1):
+        p = (u1 + (u2 - u1) * i / n, v1 + (v2 - v1) * i / n)
+        if blocked(p[0], p[1], w / 2 + 0.05):
+            if len(run) > 1:
+                art.seg(run[0][0], run[0][1], run[-1][0], run[-1][1], w)
+            run = []
+        else:
+            run.append(p)
+    if len(run) > 1:
+        art.seg(run[0][0], run[0][1], run[-1][0], run[-1][1], w)
+
+
+def bridge(art, blocked):
+    """High Level Bridge across the river, west of the bank: deck, truss and piers."""
+    deck, chord, a, b, t0, t1 = 6.1, 8.3, 1.6, 36.6, 4.0, 33.4
+
+    def line(ua, ha, ub, hb, w):
+        clipped(art, blocked, sx(ua), sy(ha), sx(ub), sy(hb), w)
+
+    line(a, deck, b, deck, 0.28)
+    line(t0, chord, t1, chord, 0.2)
+    n = 12
+    xs = [t0 + (t1 - t0) * i / n for i in range(n + 1)]
+    for i, (p, q) in enumerate(zip(xs, xs[1:])):
+        lo, hi = (deck, chord) if i % 2 == 0 else (chord, deck)
+        line(p, lo, q, hi, 0.15)
+    line(t0, deck, t0, chord, 0.18)
+    line(t1, deck, t1, chord, 0.18)
+    for x in (6.6, 15.9, 25.2):
+        art.poly([(sx(x - 0.5), sy(deck)), (sx(x + 0.5), sy(deck)), (sx(x + 0.95), sy(-0.25)), (sx(x - 0.95), sy(-0.25))])
+
+
+RIVER = [(41.9, 0.0), (43.5, 2.1), (45.1, 4.0), (46.7, 1.2)]     # v and phase of each row of waves
+
+
+def river(art, blocked):
+    """Rows of broken wavy lines under the skyline. They run between the pads of J8, J10 and J12."""
+    for row, (v, phase) in enumerate(RIVER):
+        u, dash = 1.5 + 1.1 * row, 0
+        while u < W - 1.6:
+            length = (6.0, 3.0, 8.0, 4.0, 2.4)[(dash + 2 * row) % 5]
+            pts = []
+            x = u
+            while x <= min(u + length, W - 1.4):
+                y = v + 0.16 * math.sin(x / 1.0 + phase)
+                if blocked(x, y, 0.3):
+                    if len(pts) > 1:
+                        art.polyline(pts, 0.16)
+                    pts = []
+                else:
+                    pts.append((x, y))
+                x += 0.25
+            if len(pts) > 1:
+                art.polyline(pts, 0.16)
+            u += length + 1.6
+            dash += 1
 
 
 # ------------------------------------------------------------------------------------------ QR code
@@ -290,6 +369,13 @@ class Mask:
     def freeze(self):
         self.px = self.im.load()
 
+    def copy(self):
+        m = Mask()
+        m.im = self.im.copy()
+        m.d = ImageDraw.Draw(m.im)
+        m.freeze()
+        return m
+
     def hit(self, u, v, r=0.0):
         for du, dv in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r), (.7 * r, .7 * r), (-.7 * r, .7 * r), (.7 * r, -.7 * r), (-.7 * r, -.7 * r)):
             x, y = int((u + du) * K), int((v + dv) * K)
@@ -333,31 +419,31 @@ def foot_strokes(pts, r, pad, size):
     return f
 
 
-# ------------------------------------------------------------------------------------------ halftone aurora
+# ------------------------------------------------------------------------------------------ halftone sky
 def sky_level(u, v):
-    """Aurora: curtains over the river and the town, 0 (dark) to 1, dark just above the skyline and fading
-    out toward the top edge."""
-    lift = SKY_GROUND - v                              # height above the ground line
-    warp = u + 5.5 * math.sin(v / 11.0 + 0.4) + 2.0 * math.sin(v / 4.3 + 2.0) + 0.30 * lift
-    curtain = (0.5 + 0.5 * math.sin(warp / 3.7 + 0.9)) ** 2.4
-    rays = 0.55 + 0.45 * math.sin(warp / 0.9 + 3.0 * math.sin(v / 17.0)) ** 2      # fine vertical streaks
-    hem = min(1.0, max(0.0, (lift - 4.0) / 9.0))       # dark just above the skyline
-    top = min(1.0, max(0.0, (v - 1.0) / 8.0)) ** 0.7   # fade out toward the top edge
+    """Aurora: curtains that hang over the town, 0 (dark) to 1. Dark just above the skyline, fading out
+    toward the top edge."""
+    lift = GROUND - v                                  # height above the ground line
+    warp = u + 4.2 * math.sin(v / 8.5 + 0.4) + 1.6 * math.sin(v / 3.4 + 2.0) + 0.30 * lift
+    curtain = (0.5 + 0.5 * math.sin(warp / 3.3 + 0.9)) ** 2.4
+    rays = 0.55 + 0.45 * math.sin(warp / 0.85 + 3.0 * math.sin(v / 13.0)) ** 2     # fine vertical streaks
+    hem = min(1.0, max(0.0, (lift - 2.0) / 8.0))       # dark just above the skyline
+    top = min(1.0, max(0.0, (v - 0.6) / 9.0)) ** 0.7   # fade out toward the top edge
     return min(1.0, (0.08 + 1.05 * curtain * rays) * hem * top)
 
 
-def halftone(art, mask, pitch=1.0, dmin=0.3, margin=0.2):
-    """Dots on a 45-degree grid, sized by sky_level, wherever the mask leaves room."""
+def halftone(art, mask, pitch=1.0, dmin=0.26, margin=0.18):
+    """Dots on a 45-degree grid over the whole sky, sized by sky_level, wherever the mask leaves room."""
     a = pitch * math.sqrt(2)
     dmax = pitch - margin
     n = 0
     j = 0
     v = 0.9
-    while v < SKY_GROUND:
+    while v < GROUND:
         u = 0.9 + (a / 2 if j % 2 else 0.0)
         while u < W - 0.8:
             d = dmax * math.sqrt(sky_level(u, v))
-            if d >= dmin and not mask.hit(u, v, d / 2 + 0.15):
+            if d >= dmin and not mask.hit(u, v, d / 2 + 0.12):
                 art.dot(u, v, round(d, 3))
                 n += 1
             u += a
@@ -366,23 +452,22 @@ def halftone(art, mask, pitch=1.0, dmin=0.3, margin=0.2):
     return n
 
 
-def stipple_skyline(art, mask, pitch=0.62, d=0.46):
-    """The skyline as a field of dots on a hex grid, wherever the mask leaves room."""
-    n = 0
-    a = pitch * math.sqrt(3) / 2
-    j = 0
-    v = 0.0
-    while v < SKY_GROUND + 0.5:
-        u = SKY_U0 + (pitch / 2 if j % 2 else 0.0)
-        while u < SKY_U0 + (SKY_TO - SKY_FROM) * SKY_SX:
-            top = sky_top(u)
-            if top is not None and top - 0.2 <= v <= SKY_GROUND + 0.4 and not mask.hit(u, v, d / 2 + 0.15):
-                art.dot(u, v, d)
-                n += 1
-            u += pitch
-        v += a
-        j += 1
-    return n
+def stars(art, mask, count=34):
+    """A few small dots in the dark parts of the sky."""
+    seed, placed, tries = 12345, [], 0
+    while len(placed) < count and tries < 20000:
+        tries += 1
+        seed = (seed * 1103515245 + 12345) % 2 ** 31
+        u = 1.5 + (seed % 10007) / 10007 * (W - 3.0)
+        seed = (seed * 1103515245 + 12345) % 2 ** 31
+        v = 1.5 + (seed % 10007) / 10007 * (GROUND - 4.5)
+        seed = (seed * 1103515245 + 12345) % 2 ** 31
+        d = (0.3, 0.3, 0.36, 0.45)[seed % 4]
+        if sky_level(u, v) > 0.10 or mask.hit(u, v, 0.6) or any(math.hypot(u - a, v - b) < 2.2 for a, b in placed):
+            continue
+        placed.append((u, v))
+        art.dot(u, v, d)
+    return len(placed)
 
 
 # ------------------------------------------------------------------------------------------ the two sides
@@ -392,30 +477,54 @@ SHORT = {"AUX_3V3": "3V3", "POD_3V3": "3V3", "WIND": "WIND", "RAIN": "RAIN", "VA
 TITLES = {"J7": "J7 WEATHER", "J6": "J6 POD"}
 LEGEND_V, TITLE_V = 52.75, 55.2    # board v of the pin names (below the pads) and of the connector titles
                                    # (between the two rows of stitching vias)
+LINES = [("LORA MESH NODE", 1.15, 0.98, 0.19), ("REV A  \u00b7  EDMONTON, ALBERTA", 0.9, 0.76, 0.15),
+         ("53.5\u00b0N  113.5\u00b0W", 0.9, 0.76, 0.15)]      # text, height, width, stroke
 
 
 def back_art(board):
-    art, mask = Art("B"), Mask()
+    art = Art("B")
 
-    # keep-outs: the board edge and its corners, every pad, hole and via on the back
+    # Four rasters of where things may not go (back view):
+    #   hard    the edge, and every pad and hole (a solder-mask opening): nothing prints there
+    #   strict  hard, every via, and what is already placed: for the legends, the warning and the QR code
+    #   fine    hard, every via hole, and what is already placed: for the other text
+    #   open_   hard and what is already placed: for the wordmark and the name box, which may cross vias
+    #   sky     hard and a margin round everything placed: for the aurora and the stars
+    hard = Mask()
     for u0, v0, u1, v1 in ((0, 0, W, 0.7), (0, H - 0.7, W, H), (0, 0, 0.7, H), (W - 0.7, 0, W, H)):
-        mask.box(u0, v0, u1, v1)
+        hard.box(u0, v0, u1, v1)
     for cu, cv in ((RAD, RAD), (W - RAD, RAD), (RAD, H - RAD), (W - RAD, H - RAD)):
         for i in range(0, 91, 3):
             for rr in (RAD - 0.35, RAD + 0.2, RAD + 0.75):
                 du, dv = rr * math.cos(math.radians(i)), rr * math.sin(math.radians(i))
-                mask.disc(cu + (du if cu > W / 2 else -du), cv + (dv if cv > H / 2 else -dv), 0.4)
+                hard.disc(cu + (du if cu > W / 2 else -du), cv + (dv if cv > H / 2 else -dv), 0.4)
     for f in board.GetFootprints():
         for p in f.Pads():
             if p.IsOnLayer(pcbnew.B_Cu) or p.GetDrillSizeX() > 0:
                 bb = p.GetBoundingBox()
-                mask.box(X1 - pcbnew.ToMM(bb.GetRight()) - 0.4, pcbnew.ToMM(bb.GetTop()) - Y0 - 0.4,
-                         X1 - pcbnew.ToMM(bb.GetLeft()) + 0.4, pcbnew.ToMM(bb.GetBottom()) - Y0 + 0.4)
+                hard.box(X1 - pcbnew.ToMM(bb.GetRight()) - 0.35, pcbnew.ToMM(bb.GetTop()) - Y0 - 0.35,
+                         X1 - pcbnew.ToMM(bb.GetLeft()) + 0.35, pcbnew.ToMM(bb.GetBottom()) - Y0 + 0.35)
+    hard.freeze()
+    strict, fine, open_, sky = hard.copy(), hard.copy(), hard.copy(), hard.copy()
     for t in board.GetTracks():
         if t.GetClass() == "PCB_VIA":
-            mask.disc(X1 - pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y) - Y0, 0.5)
-    mask.freeze()
-    hard = mask.im.copy()
+            u, v = X1 - pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y) - Y0
+            strict.disc(u, v, 0.5)
+            fine.disc(u, v, pcbnew.ToMM(t.GetDrillValue()) / 2 + 0.12)
+
+    def claim(draw, margin=0.0):
+        """Mark a placed item in every raster: draw(mask, grow) paints it grown by 'grow' mm."""
+        for m in (strict, fine, open_):
+            draw(m, 0.0)
+            m.freeze()
+        draw(sky, margin)
+        sky.freeze()
+
+    def claim_box(b, margin=0.0):
+        claim(lambda m, g: m.box(b[0] - g, b[1] - g, b[2] + g, b[3] + g), margin)
+
+    for m in (strict, fine, open_, sky):
+        m.freeze()
     placed = {}
 
     # pin legends under the field connectors, in the order of the real pins (the back is mirrored, so the
@@ -428,93 +537,116 @@ def back_art(board):
             name = SHORT[p.GetNetname().split("/")[-1]]
             u = X1 - pcbnew.ToMM(p.GetPosition().x)
             art.text(u, LEGEND_V, name, size=0.8, width=0.68, thick=0.15)
-            mask.box(*text_box(art.items[-1], 0.15))
+            claim_box(text_box(art.items[-1], 0.15))
             xs.append(u)
         art.text(sum(xs) / len(xs), TITLE_V, TITLES[ref], size=0.8, width=0.68, thick=0.15)
-        mask.box(*text_box(art.items[-1], 0.15))
+        claim_box(text_box(art.items[-1], 0.15))
         placed[ref] = [p.GetNetname() for p in pads]
-    mask.freeze()
 
-    # QR code to the repository: modules of 0.4 mm, a quiet zone of two modules
-    module = 0.4
-    size = (29 + 4) * module
-    foot = foot_rect(size + 0.6, size + 0.6)
-    pos = mask.fit(foot, (8.0, 12.0))
-    qr(art, pos[0] + 0.3, pos[1] + 0.3, module, REPO_URL)
-    mask.claim(foot, *pos)
-    qr_box = (pos[0], pos[1], pos[0] + size + 0.6, pos[1] + size + 0.6)
+    # skyline, bridge and river. The skyline is one solid shape, so it must not meet a pad at all.
+    sk = skyline_polygon()
+    for (ua, va), (ub, vb) in zip(sk, sk[1:] + sk[:1]):
+        n = max(1, int(math.hypot(ub - ua, vb - va) / 0.1))
+        for i in range(n + 1):
+            u, v = ua + (ub - ua) * i / n, va + (vb - va) * i / n
+            if hard.hit(u, v, 0.1):
+                raise SystemExit(f"the skyline meets a pad or the board edge at ({u:.1f}, {v:.1f}): move GROUND or change the squeeze")
+    art.poly(sk)
 
-    # wordmark: on one line if a line fits, else stacked as "yeg-" over "node"; then the revision tag and the name box
-    wm = None
-    for words, sizes in ((("yeg-node",), ()), (("yeg-", "node"), (2.8, 2.6, 2.4, 2.2, 2.0, 1.8))):
-        for xh in sizes or (2.2, 2.0, 1.9, 1.8):
-            w, pad, pitch = 0.22 * xh, 0.8, 2.3 * xh
-            probe = Art("F")
-            wide = 0.0
-            for i, word in enumerate(words):
-                wide = max(wide, wordmark(probe, pad, pad + 1.45 * xh + i * pitch, xh, word)[0])
-            size_wm = (wide + pad, pad + 1.45 * xh + (len(words) - 1) * pitch + 0.62 * xh + pad)
-            foot = foot_strokes(stroke_points(probe.items), w / 2 + 0.25, 0.0, size_wm)
-            pos = mask.fit(foot, (qr_box[2] + 10, qr_box[1] + 6))
-            if pos:
-                for i, word in enumerate(words):
-                    wordmark(art, pos[0] + pad, pos[1] + pad + 1.45 * xh + i * pitch, xh, word)
-                mask.claim(foot, *pos)
-                wm = (pos[0], pos[1], pos[0] + size_wm[0], pos[1] + size_wm[1])
-                print("wordmark", words, xh, "at", pos)
-                break
-        if wm:
-            break
-    if wm is None:
-        raise SystemExit("no room for the wordmark on the back")
+    def paint_skyline(m, g):
+        m.poly(sk)
+        if g:
+            for (ua, va), (ub, vb) in zip(sk, sk[1:]):          # a dark margin all round the silhouette
+                n = max(1, int(math.hypot(ub - ua, vb - va) / 0.3))
+                for i in range(n + 1):
+                    m.disc(ua + (ub - ua) * i / n, va + (vb - va) * i / n, g)
+    claim(paint_skyline, 0.85)
+    bridge(art, hard.hit)
+    claim_box((sx(0.8), sy(9.3), sx(37.4), sy(-1.0)))
+    river(art, hard.hit)
+    claim_box((0.0, GROUND, W, RIVER[-1][0] + 0.5))
 
-    # a box to write the node's name in: a frame with its label, the inside left open (the biggest that fits)
-    for bw, bh in ((20.0, 6.0), (17.0, 5.0), (14.0, 4.5), (12.0, 4.0)):
-        frame = Image.new("L", (int((bw + 1.0) * K), int((bh + 1.0) * K)), 0)
-        fd = ImageDraw.Draw(frame)
-        fd.rectangle([0, 0, frame.width - 1, frame.height - 1], outline=255, width=int(0.7 * K))
-        fd.rectangle([0.5 * K, 0.5 * K, 0.5 * K + 7.2 * K, 0.5 * K + 1.8 * K], fill=255)   # the label
-        pos = mask.fit(frame, (wm[0] + 12, wm[3] + 9))
-        if pos:
-            bu, bv = pos[0] + 0.5, pos[1] + 0.5
-            art.polyline([(bu, bv), (bu + bw, bv), (bu + bw, bv + bh), (bu, bv + bh), (bu, bv)], 0.2)
-            art.text(bu + 0.45 + 3.2, bv + 0.9, "NODE NAME", size=0.8, width=0.68, thick=0.15)
-            mask.claim(frame, *pos)
-            mask.box(bu, bv, bu + bw, bv + bh)       # the inside stays bare
-            mask.freeze()
-            print("name box", bw, bh, "at", pos)
-            break
-    else:
-        print("no room for the name box")
-
-    # the warning, near the chemistry headers J10-J12 if there is room: two lines, else one
-    anchors = []
-    for ref in ("J10", "J11", "J12"):
-        p = board.FindFootprintByReference(ref).GetPosition()
-        anchors.append((X1 - pcbnew.ToMM(p.x), pcbnew.ToMM(p.y) - Y0))
-    centre = (sum(a[0] for a in anchors) / 3, sum(a[1] for a in anchors) / 3 - 7)
-    for warn in (("LI-ION PACK ON J2:", "NO SHUNTS ON J10-J12"), ("LI-ION PACK: NO SHUNTS ON J10-J12",)):
-        ww = max(len(s) for s in warn) * 0.7 + 0.6
+    # the warning about the chemistry shunts, along the top edge: one line, else two, clear of every via
+    for warn in (("LI-ION PACK: NO SHUNTS ON J10-J12",), ("LI-ION PACK ON J2:", "NO SHUNTS ON J10-J12")):
+        ww = max(len(t) for t in warn) * 0.7 + 0.6
         foot = foot_rect(ww, len(warn) * 1.4 + 0.4)
-        pos = mask.fit(foot, centre)
+        pos = strict.fit(foot, (15.0, 2.4))
         if pos:
             for i, line in enumerate(warn):
                 art.text(pos[0] + ww / 2, pos[1] + 0.9 + 1.4 * i, line, size=0.85, width=0.7, thick=0.15)
-            mask.claim(foot, *pos)
+            claim_box((pos[0], pos[1], pos[0] + ww, pos[1] + len(warn) * 1.4 + 0.4), 0.4)
             print("warning", warn, "at", pos)
             break
     else:
         raise SystemExit("no room for the shunt warning on the back")
 
-    foot = foot_rect(8.0, 2.0)
-    pos = mask.fit(foot, (wm[0] + 4, wm[3] + 2.0))
-    art.text(pos[0] + 4.0, pos[1] + 1.0, "REV A", size=1.2, width=1.0, thick=0.2)
-    mask.claim(foot, *pos)
+    # QR code to the repository: modules of 0.4 mm, a quiet zone of two modules, clear of every via
+    module = 0.4
+    size = (29 + 4) * module
+    foot = foot_rect(size + 0.6, size + 0.6)
+    pos = strict.fit(foot, (9.0, 16.0))
+    if pos is None:
+        raise SystemExit("no room for the QR code on the back")
+    qr(art, pos[0] + 0.3, pos[1] + 0.3, module, REPO_URL)
+    claim_box((pos[0], pos[1], pos[0] + size + 0.6, pos[1] + size + 0.6), 0.5)
+    print("QR code at", pos)
 
-    # the skyline and the aurora over it, in what is left
-    n = stipple_skyline(art, mask)
-    n += halftone(art, mask)
-    return art, n, placed, hard
+    # wordmark on one line, as big as fits, with its three lines of text under it
+    for xh in (3.6, 3.4, 3.2, 3.0, 2.8, 2.6, 2.4):
+        w, pad = 0.22 * xh, 0.6
+        probe = Art("F")
+        right = wordmark(probe, pad, pad + 1.45 * xh, xh)[0]
+        size_wm = (right + pad, pad + 1.45 * xh + 0.62 * xh + pad)
+        foot = foot_strokes(stroke_points(probe.items), w / 2 + 0.3, 0.0, size_wm)
+        pos = open_.fit(foot, (38.5, 14.0))
+        if pos and abs(pos[0] + size_wm[0] / 2 - 38.5) < 6 and abs(pos[1] + size_wm[1] / 2 - 14.0) < 3.5:
+            _, pts, w = wordmark(art, pos[0] + pad, pos[1] + pad + 1.45 * xh, xh)
+            claim(lambda m, g: [m.disc(p[0], p[1], w / 2 + 0.3 + g) for p in pts], 0.45)
+            wm = (pos[0], pos[1], pos[0] + size_wm[0], pos[1] + size_wm[1])
+            print("wordmark", xh, "at", pos)
+            break
+    else:
+        raise SystemExit("no room for the wordmark on the back")
+
+    # the three lines as one block, so they stay together, under the wordmark
+    pad, pitch = 0.3, 2.0
+    widths = [len(t) * tw + 2 * pad for t, th, tw, _ in LINES]
+    bw, bh = max(widths), pitch * (len(LINES) - 1) + LINES[0][1] + 2 * pad
+    foot = Image.new("L", (int(bw * K), int(bh * K)), 0)
+    fd = ImageDraw.Draw(foot)
+    for i, ((t, th, tw, _), lw) in enumerate(zip(LINES, widths)):
+        cy = pad + LINES[0][1] / 2 + i * pitch
+        fd.rectangle([(bw - lw) / 2 * K, (cy - th / 2 - pad) * K, (bw + lw) / 2 * K, (cy + th / 2 + pad) * K], fill=255)
+    pos = open_.fit(foot, ((wm[0] + wm[2]) / 2 + 6.0, wm[3] + bh / 2 + 0.2))
+    if pos:
+        for i, (t, th, tw, thick) in enumerate(LINES):
+            art.text(pos[0] + bw / 2, pos[1] + pad + LINES[0][1] / 2 + i * pitch, t, size=th, width=tw, thick=thick)
+            claim_box(text_box(art.items[-1], 0.1), 1.0)
+        print("text lines at", pos)
+    else:
+        print("no room for the text lines")
+
+    # a box to write the node's name in: a frame with its label, the inside left bare (the biggest that fits)
+    for bw, bh in ((22.0, 6.0), (20.0, 6.0), (18.0, 5.5), (16.0, 5.0), (14.0, 4.5), (12.0, 4.0)):
+        foot = foot_rect(bw + 0.8, bh + 0.8)
+        pos = open_.fit(foot, (28.0, 6.5))
+        if pos and pos[1] + bh / 2 < 9.5:
+            bu, bv = pos[0] + 0.4, pos[1] + 0.4
+            art.polyline([(bu, bv), (bu + bw, bv), (bu + bw, bv + bh), (bu, bv + bh), (bu, bv)], 0.2)
+            art.text(bu + 0.45 + 3.2, bv + 0.9, "NODE NAME", size=0.8, width=0.68, thick=0.15)
+            claim_box((bu - 0.1, bv - 0.1, bu + bw + 0.1, bv + bh + 0.1), 0.5)
+            sky.box(0.0, 0.0, bu + bw + 0.6, bv)      # no stray dots between the warning, the QR code and the box
+            sky.box(0.0, 0.0, bu, bv + bh)
+            sky.freeze()
+            print("name box", bw, bh, "at", pos)
+            break
+    else:
+        print("no room for the name box")
+
+    # the sky, in what is left
+    n = halftone(art, sky)
+    n += stars(art, sky)
+    return art, n, placed, hard.im
 
 
 def front_art():
@@ -684,7 +816,7 @@ def main():
         preview(back, os.path.join(out, "style-back.png"), under=hard)
         front = front_art()
         preview(front, os.path.join(out, "style-front.png"))
-        print(f"preview: {n} halftone and skyline dots, {len(back.items)} back items, legends {legends}")
+        print(f"preview: {n} dots, {len(back.items)} back items, legends {legends}")
         return
     for g in list(board.Groups()):
         if g.GetName() == GROUP:
