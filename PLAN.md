@@ -63,11 +63,19 @@ The nRF52840 and SX1262 are both rated for −40 to +85 °C, which covers R7 at 
 |---|---|---|---|---|---|
 | **Rev A** | Certified nRF52840 **module** (e.g. Raytac MDBT50Q-P1MV2, Ebyte E73, Holyiot 18010) | **G-NiceRF LORA1262-915TCXO** (chosen 11 Dec 2026: JLCPCB stocks it; it has no E22) or an E22-900M22S / HT-RA62 module (SX1262 + **TCXO** + RF switch) | Low: a 50 Ω trace to an SMA jack | Modules carry some approvals. Check each one, especially the Ebyte parts. | First boards |
 | Rev B | Same module | **SX1262 placed directly on our PCB** (chip-down): TCXO, RF switch, matching network, optional SAW filter or LNA | High: needs a VNA and a spectrum analyzer | No modular approval for the radio | Once volume justifies the BOM saving, or we want a custom RF front-end |
+| Rev B, module option (considered since 29 Dec 2026) | Same module | **Seeed Wio-SX1262-N** in place of the LORA1262 (SX1262 + TCXO + RF switch, 11.6 × 11 mm, 12 pads) | Low: a new footprint, RF_SW wired to P0.17, the same 50 Ω trace to the SMA jack | Seeed lists FCC, CE and TELEC. No ISED listing found | If JLCPCB stocks it, or we consign parts or assemble elsewhere |
 | Rev C (optional) | Chip-down nRF52840 (aQFN73, 4-layer, fine pitch) | Chip-down | Highest: 2.4 GHz antenna design too | Full system certification | Only at real volume |
 
 When picking the MCU module, check that it is **rated to −40 °C**, and that it **exposes the DCC pin or has the DC/DC inductors built in**. Without that the nRF52840's DC/DC regulator can't be used, which costs a few hundred µA.
 
-**Certification note:** if boards will be sold or handed out, budget for ISED/FCC testing. Rev B and later lose modular approval for the radio. For your own deployments, check what ISED's licence-exempt rules require. This is not legal advice.
+**Rev B module option: Seeed Wio-SX1262-N (checked 29 Dec 2026).** It was passed over for rev A only because JLCPCB had none: C55348741 showed 0 in stock, consign only, at an estimated US$15.00, against 2,756 of the LORA1262 at US$7.35. Seeed sells it direct at US$4.39.
+- **Firmware fit:** stock Meshtastic (`seeed_xiao_nrf52840_kit`) and MeshCore (`xiao_nrf52`) run this module with RXEN on a GPIO, TXEN unconnected, DIO2 as the RF switch and a 1.8 V TCXO. That is the faketec pattern, so RF_SW goes to P0.17 and the LORA1262's open TCXO-voltage question ([pinmap.md](docs/pinmap.md)) goes away.
+- **Order the -N variant** (Seeed SKU 113991436): its antenna is on pad 9. The plain Wio-SX1262 (SKU 114993390) has an IPEX connector and pad 9 is not connected. Which variant JLCPCB's C55348741 is has not been determined.
+- **Pins** ([Seeed datasheet V1.1](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262_Module_Datasheet.pdf)): 1 RF_SW, 2 MISO, 3 MOSI, 4 SCK, 5 NRST, 6 NSS, 7 GND, 8 VCC, 9 ANT, 10 GND, 11 BUSY, 12 DIO1. DIO2 and DIO3 are not on pads: DIO2 drives the RF switch inside the module (high = transmit) and DIO3 powers the TCXO.
+- **Ratings** (same datasheet): 1.8 to 3.6 V, −40 to +85 °C, 22 dBm, TCXO supply 1.7 to 3.3 V.
+- **Not verified:** the pad pitch and land pattern (drawings in the datasheet, not read); Seeed's own recommended TCXO voltage (1.8 V comes from the firmware source, not from Seeed's documents); RF_SW polarity (the [-N datasheet V1.0](https://files.seeedstudio.com/products/SenseCAP/Wio_SX1262/Wio-SX1262-N_Module_Datasheet.pdf) says high = receive, V1.1 says switching depends only on DIO2; stock firmware drives RXEN high in receive, which satisfies both).
+
+**Certification note:** if boards will be sold or handed out, budget for ISED/FCC testing. A chip-down rev B and later lose modular approval for the radio. For your own deployments, check what ISED's licence-exempt rules require. This is not legal advice.
 
 ### Reflash features on the PCB
 - **Adafruit nRF52 UF2 bootloader, the nice!nano/ProMicro build.** It gives drag-and-drop UF2, serial DFU, and **BLE OTA DFU**. In winter, OTA is the *only* way to update a node, because nobody is opening a mast-top box at −30 °C. Bare modules arrive blank, so the bootloader is flashed over SWD in production with a pogo-pin jig.
@@ -325,14 +333,14 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 - **Winter field soak** (January–February) with telemetry.
 
 ### Phase 4: rev B and production
-- Fix rev A issues. Decide on a chip-down SX1262 (rev B) based on volume and RF goals. Budget a VNA and spectrum-analyzer workflow and certification.
+- Fix rev A issues. Decide rev B's radio: a chip-down SX1262, based on volume and RF goals, or the Seeed Wio-SX1262-N module if it can be sourced (see the staged table under "How discrete to go"). The chip-down route needs a budget for a VNA and spectrum-analyzer workflow and certification.
 - Write the build, flash and deploy docs, including a winter install checklist.
 
 ---
 
 ## 10. Open questions
 1. ~~Power source per site~~ **Decided:** a mix of solar and mains/PoE. Powered sites run the observer.
-2. ~~Module vs discrete~~ **Decided:** discrete. Rev A uses certified modules on our PCB. Chip-down radio in rev B.
+2. ~~Module vs discrete~~ **Decided:** discrete. Rev A uses certified modules on our PCB. Rev B's radio is chip-down or the Seeed Wio-SX1262-N module (option added 29 Dec 2026).
 3. **Room server + repeat:** is stock `set repeat on` good enough, or do we commit to a fork?
 4. **Volume:** how many nodes? (Decides whether rev B and certification are worth it.)
 5. **Pi placement at powered sites:** is there always a heated indoor spot within USB or UART cable reach of the outdoor node?

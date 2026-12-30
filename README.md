@@ -51,7 +51,7 @@ Costs are rough CAD parts estimates at a build of 25. Assembly is priced as JLCP
 1. **Firmware decisions** (in parallel): the room-server + repeat variant, custom metrics, ZephCore.
 2. **Board rev A:** our own PCB with modules, all parts rated −40 °C, under-$100 BOM gate.
 3. **Cold qualification:** environmental-chamber test matrix and a January–February winter soak.
-4. **Rev B and production:** optionally a chip-down radio, plus build and deploy docs.
+4. **Rev B and production:** optionally a chip-down radio or the Seeed Wio-SX1262-N module, plus build and deploy docs.
 
 ## Upstream
 
