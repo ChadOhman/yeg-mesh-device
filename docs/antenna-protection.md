@@ -93,6 +93,6 @@ The arrester is a per-site add-on, like the Tier 3/4 kits, and is not counted in
 
 ## Still to do
 
-- Place L3 beside J5 and H1 beside the field connectors at layout. Both are in the rev A schematic.
+- L3 is on the antenna feed, directly behind J5. H1 is below the radio, about 30 mm from J5, since the jack moved to the top edge on 29 Dec 2026: run its bonding lead straight to the bulkhead, not along the pigtail.
 - Pick the inductor value and part with the VNA on the first boards.
 - Get an electrician's sign-off on the mast grounding for a typical rooftop site.

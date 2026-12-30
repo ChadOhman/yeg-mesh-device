@@ -37,6 +37,7 @@ ANCHORS = {
     "J3": (24.0, 3.73, 180),   # USB-C, top edge. KiCad's USB4105 footprint opens toward +y at 0°,
                                # so 180° faces the opening out; 3.73 puts the shell front on the edge.
     "U7": (40.0, 10.0, 0),     # nRF52840 module, antenna end at the top edge
+    # U9, J5 and L3 below are first placements; side_mount_sma.py has the ones on the board since 29 Dec 2026
     "U9": (60.0, 14.0, 0),     # E22 radio
     "J5": (51.0, 29.0, 0),     # SMA jack below the E22 ANT pad (pin 21); centre pin is the origin
     "L3": (51.0, 23.2, 180),   # static-drain shunt, on the feed (approx; route_rf placed it by pad)

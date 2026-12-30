@@ -279,9 +279,9 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: G-NiceRF LORA1262-915TCXO", "S
     C("C20", "100nF", "3V3"),
     R("R26", "100k", "LORA_NSS", "3V3", note="Keeps the radio deselected during boot"),
     Part("J5", "Connector:Conn_Coaxial", "SMA", {"1": "RF_ANT", "2": "GND"},
-         "Connector_Coaxial:SMA_Amphenol_132134_Vertical", manufacturer="BAT Wireless", mpn="BWSMA-KE-Z001",
-         note="Vertical through-hole SMA jack, -65 to +165 C. Screws on, unlike a u.FL (about 30 matings, can pop off). "
-              "Pigtail to the N bulkhead: SMA male to N female bulkhead"),
+         "yeg:SMA_BWSMA-KE-P001_EdgeMount", manufacturer="BAT Wireless", mpn="BWSMA-KE-P001",
+         note="Side-mount SMA jack on the top edge, in line with the radio's ANT pad, -45 to +85 C. Screws on, "
+              "unlike a u.FL (about 30 matings, can pop off). Pigtail to the N bulkhead: SMA male to N female bulkhead"),
     # Static drain for the antenna (docs/antenna-protection.md): a DC short, ~575 ohm at 915 MHz
     L("L3", "100nH", "RF_ANT", "GND", "Inductor_SMD:L_0603_1608Metric",
       note="Wire-wound RF inductor, self-resonance well above 915 MHz. Drains static from the radiator; "
@@ -289,7 +289,7 @@ radio = Sheet("Radio", "radio.kicad_sch", "Radio: G-NiceRF LORA1262-915TCXO", "S
 ], notes=[
     "The RF switch is inside the module, driven by the SX1262 (firmware: DIO2 as RF switch). P0.17, the E22's RXEN, is unused.",
     "TCXO: NiceRF gives 2.8 V as the default (1.8 V optional). Set the firmware's DIO3 TCXO voltage to match; confirm on the first boards.",
-    "Antenna: SMA jack (J5) to an N female bulkhead on the enclosure, by an SMA-male pigtail.",
+    "Antenna: side-mount SMA jack (J5) to an N female bulkhead on the enclosure, by an SMA-male pigtail.",
 ])
 
 # ======================================================================= io
@@ -401,7 +401,7 @@ LCSC_BY_REF = {
     "J1": "C480516", "D1": "C8678", "D2": "C8678", "D5": "C8678", "L1": "C2044311", "U1": "C77905",
     "U2": "C2869734", "U3": "C2869734", "U4": "C181255", "U5": "C477447", "U6": "C2873354", "F1": "C20988",
     "J2": "C503478", "L2": "C354533", "U7": "C5119772", "U8": "C7420376", "J3": "C2894897", "F2": "C43379",
-    "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C41366926", "J5": "C496549", "L3": "C142168",
+    "SW1": "C221895", "SW2": "C221895", "D3": "C2286", "TH1": "C41366926", "J5": "C496550", "L3": "C142168",
     "U9": "C5356643", "U10": "C2681320", "U11": "C2681320", "U12": "C2681320", "U13": "C2757850",
 }
 # Not assembled or not on LCSC: J4 (Tag-Connect pads), JP1/H1-H5 (pads and PCB features).

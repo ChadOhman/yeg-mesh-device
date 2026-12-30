@@ -136,9 +136,54 @@ def aht20():
                      model="${KIPRJMOD}/lib/yeg.3dshapes/Aosong_AHT20.wrl")
 
 
+def sma_edge():
+    # BAT Wireless BWSMA-KE-P001 (LCSC C496550), side-mount SMA jack. Dimensions from the mechanical
+    # drawing in its datasheet (July 2025): body 6.5 mm square, flange 1.5 mm, 9.5 mm from flange face
+    # to mouth; four legs 0.9 mm square and 4 mm long, centres 5.1 mm apart (4.2 mm between them,
+    # 6.0 mm over them); the two leg rows leave a 1.7 mm slot for a 1.6 mm board; centre pin 0.95 mm,
+    # level with the top legs. The datasheet gives no land pattern: these lands are the legs plus
+    # 0.25 mm a side, and 0.28 mm a side for the pin.
+    # Origin: the pin's axis on the board edge. At 0 deg the board lies toward +y and the mouth faces -y.
+    # Copper stops 0.3 mm short of the edge. No paste: JLCPCB lists the part for wave soldering.
+    name = "SMA_BWSMA-KE-P001_EdgeMount"
+    descr = "BAT Wireless BWSMA-KE-P001 SMA jack, edge mount for 1.6 mm boards, mouth toward -y"
+    y0, y1 = 0.3, 4.4
+    cy, h = (y0 + y1) / 2, y1 - y0
+    L = [f'(footprint "{name}" (version 20241229) (generator "yeg_gen") (generator_version "9.0") (layer "F.Cu")',
+         f'  (descr "{descr}")', '  (tags "SMA edge mount jack coaxial")',
+         f'  (property "Reference" "REF**" (at 0 5.6 0) (layer "F.SilkS") (uuid "{uid(name, "ref")}")'
+         ' (effects (font (size 1 1) (thickness 0.15))))',
+         f'  (property "Value" "{name}" (at 0 -10.8 0) (layer "F.Fab") (uuid "{uid(name, "val")}")'
+         ' (effects (font (size 1 1) (thickness 0.15))))',
+         f'  (property "Datasheet" "" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "{uid(name, "ds")}") (effects (font (size 1 1))))',
+         f'  (property "Description" "{descr}" (at 0 0 0) (layer "F.Fab") (hide yes) (uuid "{uid(name, "desc")}") (effects (font (size 1 1))))',
+         '  (attr smd)']
+
+    def rect(layer, x0, ya, x1, yb, w):
+        L.append(f'  (fp_rect (start {f(x0)} {f(ya)}) (end {f(x1)} {f(yb)}) (stroke (width {w}) (type solid)) (fill no)'
+                 f' (layer "{layer}") (uuid "{uid(name, layer, f(x0), f(ya))}"))')
+    rect("F.Fab", -3.25, -1.5, 3.25, 0, FAB)          # flange
+    rect("F.Fab", -3.125, -9.5, 3.125, -1.5, FAB)     # threaded barrel
+    for x in (-2.55, 0, 2.55):
+        rect("F.Fab", x - 0.45, 0, x + 0.45, 4.0, FAB)  # legs and pin
+    rect("F.CrtYd", -3.5, -9.75, 3.5, 4.65, CRT)
+    rect("B.CrtYd", -3.5, -9.75, 3.5, 4.65, CRT)
+    for x in (-3.42, 3.42):
+        L.append(f'  (fp_line (start {f(x)} 0.4) (end {f(x)} 4.4) (stroke (width {SILK}) (type solid))'
+                 f' (layer "F.SilkS") (uuid "{uid(name, "silk", f(x))}"))')
+    for i, (num, x, w, side) in enumerate((("1", 0, 1.5, "F"), ("2", -2.55, 1.4, "F"), ("2", 2.55, 1.4, "F"),
+                                           ("2", -2.55, 1.4, "B"), ("2", 2.55, 1.4, "B"))):
+        L.append(f'  (pad "{num}" smd rect (at {f(x)} {f(cy)}) (size {f(w)} {f(h)}) (layers "{side}.Cu" "{side}.Mask")'
+                 f' (zone_connect 2) (uuid "{uid(name, "pad", str(i))}"))')
+    # 3D model drawn by gen_sma_model.py from the same drawing
+    L.append('  (model "${KIPRJMOD}/lib/yeg.3dshapes/SMA_BWSMA-KE-P001.wrl" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
+    return "\n".join(L + [")"]) + "\n"
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, text in (("Ebyte_E22-900M22S", e22()), ("NiceRF_LORA1262", nicerf_lora1262()), ("Aosong_AHT20_DFN-6_3x3mm_P1.0mm", aht20())):
+    for name, text in (("Ebyte_E22-900M22S", e22()), ("NiceRF_LORA1262", nicerf_lora1262()), ("Aosong_AHT20_DFN-6_3x3mm_P1.0mm", aht20()),
+                       ("SMA_BWSMA-KE-P001_EdgeMount", sma_edge())):
         with open(os.path.join(OUT, name + ".kicad_mod"), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         print("wrote", name)

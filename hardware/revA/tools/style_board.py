@@ -566,6 +566,17 @@ def back_art(board):
     river(art, hard.hit)
     claim_box((0.0, GROUND, W, RIVER[-1][0] + 0.5))
 
+    # QR code to the repository: modules of 0.4 mm, a quiet zone of two modules, clear of every via
+    module = 0.4
+    size = (29 + 4) * module
+    foot = foot_rect(size + 0.6, size + 0.6)
+    pos = strict.fit(foot, (9.0, 16.0))
+    if pos is None:
+        raise SystemExit("no room for the QR code on the back")
+    qr(art, pos[0] + 0.3, pos[1] + 0.3, module, REPO_URL)
+    claim_box((pos[0], pos[1], pos[0] + size + 0.6, pos[1] + size + 0.6), 0.5)
+    print("QR code at", pos)
+
     # the warning about the chemistry shunts, along the top edge: one line, else two, clear of every via
     for warn in (("LI-ION PACK: NO SHUNTS ON J10-J12",), ("LI-ION PACK ON J2:", "NO SHUNTS ON J10-J12")):
         ww = max(len(t) for t in warn) * 0.7 + 0.6
@@ -579,17 +590,6 @@ def back_art(board):
             break
     else:
         raise SystemExit("no room for the shunt warning on the back")
-
-    # QR code to the repository: modules of 0.4 mm, a quiet zone of two modules, clear of every via
-    module = 0.4
-    size = (29 + 4) * module
-    foot = foot_rect(size + 0.6, size + 0.6)
-    pos = strict.fit(foot, (9.0, 16.0))
-    if pos is None:
-        raise SystemExit("no room for the QR code on the back")
-    qr(art, pos[0] + 0.3, pos[1] + 0.3, module, REPO_URL)
-    claim_box((pos[0], pos[1], pos[0] + size + 0.6, pos[1] + size + 0.6), 0.5)
-    print("QR code at", pos)
 
     # wordmark on one line, as big as fits, with its three lines of text under it
     for xh in (3.6, 3.4, 3.2, 3.0, 2.8, 2.6, 2.4):
@@ -662,8 +662,8 @@ def front_art():
     art.text(145.6, 138.8, "RESET", **k)
     art.text(136.2, 136.3, "STATUS", **k)
     art.text(150.95, 133.75, "GND BOND", **k)
-    art.text(149.1, 121.75, "ANT", **k)
-    art.text(149.1, 123.35, "915MHz", size=0.85, width=0.72, thick=0.14)
+    art.text(150.9, 101.55, "ANT", **k)
+    art.text(150.9, 103.1, "915MHz", size=0.85, width=0.72, thick=0.14)
     art.text(114.9, 145.4, "ESP32", **k)
     return art
 
