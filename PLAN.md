@@ -143,6 +143,44 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 - **No PoE circuitry on the node.** Do PoE outside the board: a splitter, or the Pi's PoE HAT.
 - Leave room for an **inline SAW or cavity bandpass filter** at noisy urban powered sites.
 
+### Rev B power: two chargers (decided 30 Dec 2026)
+
+Rev B keeps rev A's power section and adds a second charger, so a Li-ion node also charges from USB and from small low-voltage panels, such as the roughly 5 V panels recycled from solar garden lights. The board is not sized to fit an existing housing: the case is designed around the board, and no rev A capability is dropped to make the board smaller. **Nothing in this section has been drawn or bench-tested.**
+
+| Source | Charger | Li-ion build | 2S LTO build |
+|---|---|---|---|
+| 12 V-class panel or 12 V DC on J1 | CN3722, as rev A | Charges | Charges |
+| USB-C | **BQ25185** (new) | Charges, and powers the node as in rev A | Powers the node as in rev A; does not charge |
+| Low-voltage panel (about 5 V) on a new connector | **BQ25185** (new) | Charges | Not supported |
+
+- **The part:** TI BQ25185, a 1-cell linear charger in a 2.2 × 2.0 mm WSON-10, set entirely by resistors, so stock firmware still charges the pack ([datasheet SLUSF65B](https://www.ti.com/lit/ds/symlink/bq25185.pdf), Aug 2026). JLCPCB C19725033: US$1.40 at 10+, 11,826 in stock, Extended (30 Dec 2026).
+  - Input 3.6 to 18 V in the electrical table, overvoltage cutoff at 18 to 19 V, 25 V absolute maximum, so a 5 V panel feeds it directly.
+  - When the source sags it holds its input 330 mV above the battery voltage, which suits a weak panel.
+  - It draws 4 µA typical (5 µA maximum) from the battery with no input, specified from 0 to 85 °C.
+- **Why LTO builds get neither new input:** the BQ25185's highest charge voltage is 4.4 V, and its battery pin is rated for 4.6 V in use (5.5 V absolute maximum). A 2S LTO pack charges to 5.33 V.
+- **Why not one buck-boost charger for everything (BQ25798):** it was compared, costed and scoped on 30 Dec 2026 and turned down.
+  - With no I²C host its 1-cell setting charges to 4.2 V at 1 A. The LTO voltage, the charge current and MPPT are registers, and it does not charge below 0 °C unless a host overrides its thermistor input.
+  - MeshCore and Meshtastic have no driver for it. The code is small (a few hundred lines in each, with no core changes), but it needs our own board variant in both, which breaks the rule in §3.
+  - On hardware it would have cost about US$0.63 a board more than rev A, against about US$2.26 to 2.75 for two chargers (estimates at 25 boards, JLCPCB prices of 30 Dec 2026).
+
+**Settings** (from the datasheet):
+- **Charge voltage 4.1 V, input limit 500 mA:** 130 kΩ from ILIM/VSET to ground (datasheet Table 6-1). The CN3722 stays at 4.13 V.
+- **Charge current 200 mA:** RISET = 300 / ICHG = 1.5 kΩ. That is the CN3722's rate, about 0.03 C into the 1S2P pack.
+- **No temperature cutoff:** 10 kΩ from TS/MR to ground, which the datasheet gives for an unused TS function. Rev A makes the same choice on the CN3722 (R9). With the pack's thermistor connected instead, charging would stop near 0 °C.
+- **Inputs:** USB VBUS and the low-voltage panel each reach the charger's input through their own diode, so neither feeds the other.
+- **The rest is rev A's:** the LM66100 pair, the low-voltage cutout, the INA3221 and the chemistry headers. The cost estimate assumes the BQ25185 only charges the pack and its SYS output is not used.
+
+**Open items**
+1. **Keeping it off an LTO pack.** The battery pin needs a series switch, set with the chemistry headers. Not designed. Shorting ILIM/VSET to ground puts the part in battery-only mode, which stops it charging but does not protect the pin.
+2. **The 6-hour safety timer.** It is fixed, and it clears when the input drops or the enable pin toggles. A panel clears it every night. On USB at 200 mA it stops after about 1.2 Ah, which never fills a flat 7 Ah pack. Either route the enable pin to a spare GPIO that stock firmware leaves alone (pulled to the enabled state), or raise the charge current.
+3. **Both chargers at once.** A 12 V panel and USB together give about 400 mA, about 0.06 C into the 1S2P pack. Rev A's cold-charging plan rests on staying under 0.05 C.
+4. **Headroom from a 5 V panel.** The charger needs its input 330 mV above the battery, and the input diode drops more. Near 4.1 V the panel has to deliver about 4.8 V at the connector. A second ideal diode (another LM66100) in place of the Schottky is the alternative.
+5. **The panel connector.** It must be rated to −40 °C, and JST-PH is only rated to −25 °C (§8.4). The cost estimate assumed a JST-PH. The cable also needs surge protection, as J1 has.
+6. **Measure real panels.** No source gives the open-circuit voltage or short-circuit current of the solar-light panels. Measure one panel and three in parallel, in bright cold sun.
+7. **Cold charging of Li-ion from small panels** rests on the same argument as rev A: a low charge rate, supported by a field report, not by a cell datasheet.
+8. **The datasheet disagrees with itself on input voltage:** its Recommended Operating Conditions table gives 2.7 to 5.5 V, the electrical table 3.6 to 18 V. Settle it with TI or on the bench before a panel over 5.5 V is allowed.
+9. **Bench checks on the first board:** starting up on a current-limited panel at dawn, back-feed between USB and the panel, the 6-hour timer over a long summer day, and battery drain at −40 °C.
+
 ---
 
 ## 7. Edmonton winter survival (R7)
@@ -334,6 +372,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 4: rev B and production
 - Fix rev A issues. Decide rev B's radio: a chip-down SX1262, based on volume and RF goals, or the Seeed Wio-SX1262-N module if it can be sourced (see the staged table under "How discrete to go"). The chip-down route needs a budget for a VNA and spectrum-analyzer workflow and certification.
+- Rev B's power section is decided (30 Dec 2026): keep the CN3722 and add a BQ25185 for USB charging and low-voltage panels on Li-ion builds. See [§6](#rev-b-power-two-chargers-decided-30-dec-2026) for the settings and the open items.
 - Write the build, flash and deploy docs, including a winter install checklist.
 
 ---
