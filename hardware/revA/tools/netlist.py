@@ -158,10 +158,17 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     C("C10", "100nF", "VBAT_SENSE"),
 
     # --- Power path: ideal-diode OR of battery and USB VBUS ---
+    # Each CE goes to the other source (TI SLVSEZ8A section 9.2.1, figure 15): a part is on only while its own
+    # input is the higher one, so the two sources are never joined. With CE on GND (as drawn until 30 Dec 2026)
+    # both parts were always on and USB could push current into the pack.
     Part("U2", "Power_Management:LM66100DCK", "LM66100",
-         {"VIN": "VBAT", "VOUT": "VSYS_OR", "~{CE}": "GND", "ST": None, "NC": None, "GND": "GND"}),
+         {"VIN": "VBAT", "VOUT": "VSYS_OR", "~{CE}": "VBUS", "ST": None, "NC": None, "GND": "GND"},
+         note="CE on VBUS: off while USB is above the battery"),
     Part("U3", "Power_Management:LM66100DCK", "LM66100",
-         {"VIN": "VBUS", "VOUT": "VSYS_OR", "~{CE}": "GND", "ST": None, "NC": None, "GND": "GND"}),
+         {"VIN": "VBUS", "VOUT": "VSYS_OR", "~{CE}": "VBAT", "ST": None, "NC": None, "GND": "GND"},
+         note="CE on VBAT: off while the battery is above USB. With no pack fitted, R14 + R15 hold VBAT low"),
+    R("R46", "10k", "VBUS", "GND",
+      note="Holds VBUS, and so U2's CE, at 0 V with USB unplugged: CE must not float, and U3 leaks up to 2.7 uA into VBUS"),
     R("R16", "0.1R 1%", "VSYS_OR", "VSYS", R1206, note="INA3221 ch3 shunt: system load"),
     C("C11", "10uF 25V X5R", "VSYS", fp=C0805),
     FLAG("#FLG03", "VSYS"),
@@ -197,7 +204,7 @@ power = Sheet("Power", "power.kicad_sch", "Power: charger, power path, cutout, 3
     FLAG("#FLG05", "GND"),
 ], notes=[
     "Input is 7.5-24 V only (CN3722 UVLO 6 V): a 12 V-class panel (Vmp ~17 V), or 12 V DC at powered sites with JP1 closed.",
-    "USB-C VBUS powers the node through U3 but does not charge the battery.",
+    "USB-C VBUS powers the node through U3 but does not charge the battery: U2 and U3 each have CE on the other source, so only the higher one is on.",
     "INA3221 inputs are rated 26 V: choose a panel whose cold Voc stays below 26 V.",
     "U19 clamps surges and ESD on the panel input; R39/R40 (10 ohm) protect the INA3221 inputs behind it.",
 ])

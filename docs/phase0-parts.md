@@ -49,7 +49,7 @@ If you want to spend less now, this is the minimum that still answers the Phase 
 | 2.5 | **10 kΩ NTC thermistor** (B≈3435), leaded, epoxy-bead | 3 | $2 | Tape it **to a cell**, not to the board |
 | 2.6 | **3.3 V buck, quiescent current < 5 µA** (e.g. a TPS62840 eval board, or any module whose datasheet shows µA-level Iq) | 2 | $10–30 | Feeds the ProMicro's 3V3 pin from the 2S pack (4.0–5.6 V). ⚠️ **Check the ProMicro clone accepts a 3V3 back-feed** and that the 2S pack never touches its BAT/VDDH pins. |
 | 2.7 | **Voltage detector with hysteresis** (e.g. TI TPS3700 / TPS3780 family) + resistors, on perfboard | 2 | $5 | Drives the buck's EN pin: off at ~4.2 V, on at ~4.8 V. This is the Phase 0 version of the anti-motorboating cutout. |
-| 2.8 | **5 W solar panel**, **12 V-class** (Vmp ~17 V, Voc ≤ 21.6 V), sealed junction box | 1 | $25–45 | Mount at 70–90°, facing south |
+| 2.8 | **5 W solar panel**, **12 V-class** (Vmp ~17 V, Voc ≤ about 21 V: see the panel rule in [schematic-revA.md](schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798)), sealed junction box | 1 | $25–45 | Mount at 70–90°, facing south |
 | 2.9 | Silicone-jacketed 2-core wire (18–20 AWG), 3–5 m | 1 | $15 | For the panel. PVC cracks in the cold. |
 
 ## 3. Outdoor enclosure and RF (Node B)
