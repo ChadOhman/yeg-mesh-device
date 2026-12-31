@@ -24,7 +24,7 @@
 | R6 | Reflashable to future firmware (Meshtastic, Reticulum/RNode, ZephCore, whatever comes next) | See §3: the main board-design driver |
 | R7 | **Survives Edmonton winters unattended: −40 °C, weeks of low sun, snow and ice, no site visits from Nov to Mar** | See §7: the main power and mechanical driver |
 | R8 | 902–928 MHz (Canada/US) | Use the local MeshCore preset |
-| R9 | **< $100 CAD in parts per solar outdoor device** (qty 25: board, Tier 1 + 2 sensors, battery, panel, antenna). The sealed box, vent, glands, mounting and pod cable are installation hardware, chosen per site and not counted (decided Dec 2026) | See [docs/unit-cost.md](docs/unit-cost.md). The default Li-ion device is **≈ $117** with every part priced in Dec 2026 (board from the JLCPCB BOM with Standard PCBA assembly, the rest from retail listings; an estimate until the order for the 69 × 58.3 mm board is quoted), about $17 over; see unit-cost.md §4 for the way back. A 4-cell LTO pack (≈ $183 plus a balancer) is allowed for critical or remote sites. Development tools and Tier 3/4 add-ons are not included. |
+| R9 | **< $100 CAD in parts per solar outdoor device** (qty 25: board, Tier 1 + 2 sensors, battery, panel, antenna). The sealed box, vent, glands, mounting and pod cable are installation hardware, chosen per site and not counted (decided Dec 2026) | See [docs/unit-cost.md](docs/unit-cost.md). The default Li-ion device is **≈ $117** with every part priced in Dec 2026 (board from the JLCPCB BOM with Standard PCBA assembly, the rest from retail listings; an estimate until the order for the 69 × 58.3 mm board is quoted), about $17 over; see unit-cost.md §4 for the way back. The pack is 1S2P Li-ion, and rev B takes no other chemistry ([§7.2](#72-battery-1s-li-ion-lto-on-rev-a-only)). A rev A board can also take a 2S LTO pack (≈ $142, or ≈ $183 with four cells, plus a balancer). Development tools and Tier 3/4 add-ons are not included. |
 
 ---
 
@@ -56,7 +56,7 @@ The nRF52840 and SX1262 are both rated for −40 to +85 °C, which covers R7 at 
 2. Our extras go on GPIOs the target leaves unused: QSPI flash, load-switch enables, ESP32 enable, battery NTC, charger status.
 3. Every load switch has a **pull-down, so it defaults to off**. Stock firmware knows nothing about our extras, so it leaves them unpowered, which is also the lowest-power state.
 4. Whatever is wired to the RF switch control (RXEN, TXEN, DIO2) must match what the target expects. A mismatch shows up as "receives fine, transmits into nothing" or the other way round.
-5. Battery ADC divider ratio: if our 2S LTO pack (§7) needs a different ratio from the target's 1S Li-ion, firmware will report the wrong voltage. Either scale our divider so the ADC pin sees the same voltage the target expects, or accept a calibration setting. **Decide this in Phase 0.**
+5. Battery ADC divider ratio: the pack is 1S Li-ion, which is what both stock firmwares were written for. **Decided:** ratio 3 (200 kΩ / 100 kΩ on rev A), which also keeps a 2S LTO pack on a rev A board inside the ADC's range. The two firmwares' conversion constants don't agree with each other, so at least one reports the wrong voltage until it is calibrated: measure the multipliers on the first board. See [docs/pinmap.md §3](docs/pinmap.md).
 
 ### How "discrete" to go: staged
 | Stage | MCU | LoRa | RF effort | Certification | When |
@@ -125,7 +125,7 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 ### Board-level rules
 - Enable the nRF52840 **DC/DC regulator**.
 - **No always-on LEDs.** Status LED on a GPIO, default off.
-- **3V3 buck with Iq < 1 µA** (e.g. TPS62840, input 1.8–6.5 V, which covers a 2S LTO pack).
+- **3V3 buck with Iq < 1 µA** (e.g. TPS62840, input 1.8–6.5 V, which covers a 1S Li-ion pack, USB, and a 2S LTO pack on rev A).
 - **Battery voltage divider: ratio 3 (200 kΩ / 100 kΩ on rev A), always connected** (~14 µA). It is not MOSFET-switched, because stock firmware wouldn't switch it on. See [docs/pinmap.md §3](docs/pinmap.md).
 - **No GPS.** Set the location once in config. Rev A has no RTC (removed Dec 2026 for cost): the mesh sets the time after a cutout.
 - **Load switches on every optional rail.**
@@ -135,50 +135,52 @@ An observer publishes received packets to MQTT (LetsMesh, MeshMapper, CoreScope,
 ### Power inputs: one PCB, two ways to populate it
 | Variant | Input | Storage |
 |---|---|---|
-| **Solar** | Solar panel → MPPT charger | 2S LTO pack sized for ≥ 2 weeks (§7) |
-| **Powered** | **12 V DC** into the input terminal (from a PoE splitter or wall adapter, JP1 closed). USB-C from the Pi powers the node but does not charge. | Smaller 2S LTO pack to ride through outages |
+| **Solar** | Solar panel → MPPT charger | 1S2P Li-ion pack, about two weeks (§7) |
+| **Powered** | **12 V DC** into the input terminal (from a PoE splitter or wall adapter, JP1 closed). On rev A, USB-C from the Pi powers the node but does not charge; rev B charges from USB (below). | 1S Li-ion pack to ride through outages |
 
-- **Charger: CN3722** (decided for rev A). Its charge voltage (5.36 V for 2S LTO), charge current and MPPT point are set by resistors, so stock firmware fully charges the pack. Input is 7.5–24 V: a **12 V-class panel** or 12 V DC. The BQ25798 was dropped because it needs firmware to hold its LTO settings. See [docs/schematic-revA.md](docs/schematic-revA.md).
+- **Charger: CN3722** (decided for rev A, kept on rev B). Its charge voltage (4.13 V for 1S Li-ion), charge current (200 mA) and MPPT point are set by resistors, so stock firmware fully charges the pack. Input is 7.5–24 V: a **12 V-class panel** or 12 V DC. On rev A, shunts on J10–J12 change the settings to a 2S LTO pack's (5.33 V). The BQ25798 was dropped because its charge current and MPPT are registers that firmware has to write. See [docs/schematic-revA.md](docs/schematic-revA.md).
 - Battery and USB VBUS are combined by an ideal-diode OR (2× LM66100) into the system rail. The battery is always an external pack on the keyed Micro-Fit connector J2; the board has no cell holders (it had two from 11 to 12 Dec 2026).
 - **No PoE circuitry on the node.** Do PoE outside the board: a splitter, or the Pi's PoE HAT.
 - Leave room for an **inline SAW or cavity bandpass filter** at noisy urban powered sites.
 
-### Rev B power: two chargers (decided 30 Dec 2026)
+### Rev B power: two chargers, 1S Li-ion only (decided 30 Dec 2026)
 
-Rev B keeps rev A's power section and adds a second charger, so a Li-ion node also charges from USB and from small low-voltage panels, such as the roughly 5 V panels recycled from solar garden lights. The board is not sized to fit an existing housing: the case is designed around the board, and no rev A capability is dropped to make the board smaller. **Nothing in this section has been drawn or bench-tested.**
+Rev B keeps rev A's CN3722 for 12 V-class panels and adds a second charger, so a node also charges from USB and from small low-voltage panels, such as the roughly 5 V panels recycled from solar garden lights. Rev B takes a 1S Li-ion pack only: it has no chemistry headers and does not support LTO (see [§7.2](#72-battery-1s-li-ion-lto-on-rev-a-only)). The board is not sized to fit an existing housing: the case is designed around the board, and nothing else from rev A is dropped to make the board smaller. **Nothing in this section has been drawn or bench-tested.**
 
-| Source | Charger | Li-ion build | 2S LTO build |
-|---|---|---|---|
-| 12 V-class panel or 12 V DC on J1 | CN3722, as rev A | Charges | Charges |
-| USB-C | **BQ25185** (new) | Charges, and powers the node as in rev A | Powers the node as in rev A; does not charge |
-| Low-voltage panel (about 5 V) on a new connector | **BQ25185** (new) | Charges | Not supported |
+| Source | Charger | Result |
+|---|---|---|
+| 12 V-class panel or 12 V DC on J1 | CN3722, as rev A | Charges the pack |
+| USB-C | **BQ25185** (new) | Charges the pack, and powers the node as in rev A |
+| Low-voltage panel (about 5 V) on a new connector | **BQ25185** (new) | Charges the pack |
 
 - **The part:** TI BQ25185, a 1-cell linear charger in a 2.2 × 2.0 mm WSON-10, set entirely by resistors, so stock firmware still charges the pack ([datasheet SLUSF65B](https://www.ti.com/lit/ds/symlink/bq25185.pdf), Aug 2026). JLCPCB C19725033: US$1.40 at 10+, 11,826 in stock, Extended (30 Dec 2026).
   - Input 3.6 to 18 V in the electrical table, overvoltage cutoff at 18 to 19 V, 25 V absolute maximum, so a 5 V panel feeds it directly.
   - When the source sags it holds its input 330 mV above the battery voltage, which suits a weak panel.
   - It draws 4 µA typical (5 µA maximum) from the battery with no input, specified from 0 to 85 °C.
-- **Why LTO builds get neither new input:** the BQ25185's highest charge voltage is 4.4 V, and its battery pin is rated for 4.6 V in use (5.5 V absolute maximum). A 2S LTO pack charges to 5.33 V.
-- **Why not one buck-boost charger for everything (BQ25798):** it was compared, costed and scoped on 30 Dec 2026 and turned down.
-  - With no I²C host its 1-cell setting charges to 4.2 V at 1 A. The LTO voltage, the charge current and MPPT are registers, and it does not charge below 0 °C unless a host overrides its thermistor input.
+- **What comes off the board with LTO:** the chemistry headers J10–J12, the LTO current switch Q2, and R42–R45. The CN3722 is fixed at 4.13 V and 200 mA, and the cutout at 3.19 V off, 3.49 V on.
+  - The BQ25185's highest charge voltage is 4.4 V and its battery pin is rated for 4.6 V in use (5.5 V absolute maximum), so on a board that also took a 2S LTO pack (5.33 V) it would have needed an isolation switch. One was designed on 30 Dec 2026 (two AO3401A and two resistors, switched from J11) and is not needed.
+- **Why not one buck-boost charger for everything (BQ25798):** it was compared, costed and scoped on 30 Dec 2026, while LTO was still supported, and turned down.
+  - With no I²C host its 1-cell setting charges to 4.2 V at 1 A. The charge current and MPPT are registers, and it does not charge below 0 °C unless a host overrides its thermistor input. Rev A's cold-charging plan needs the 200 mA rate to hold with no firmware.
   - MeshCore and Meshtastic have no driver for it. The code is small (a few hundred lines in each, with no core changes), but it needs our own board variant in both, which breaks the rule in §3.
-  - On hardware it would have cost about US$0.63 a board more than rev A, against about US$2.26 to 2.75 for two chargers (estimates at 25 boards, JLCPCB prices of 30 Dec 2026).
+  - On hardware it would have cost about US$0.63 a board more than rev A, against about US$2.26 to 2.75 for two chargers with LTO kept (estimates at 25 boards, JLCPCB prices of 30 Dec 2026).
+- **Cost of the chosen design:** about US$1.4 to 1.9 a board more than rev A (about 2.0 to 2.7 CAD). That is the two-charger estimate less the isolation switch it allowed for (US$0.20) and less the LTO parts, their feeder fees and their hand-soldered headers (about US$0.65). An estimate, not a quote.
 
 **Settings** (from the datasheet):
 - **Charge voltage 4.1 V, input limit 500 mA:** 130 kΩ from ILIM/VSET to ground (datasheet Table 6-1). The CN3722 stays at 4.13 V.
 - **Charge current 200 mA:** RISET = 300 / ICHG = 1.5 kΩ. That is the CN3722's rate, about 0.03 C into the 1S2P pack.
 - **No temperature cutoff:** 10 kΩ from TS/MR to ground, which the datasheet gives for an unused TS function. Rev A makes the same choice on the CN3722 (R9). With the pack's thermistor connected instead, charging would stop near 0 °C.
 - **Inputs:** USB VBUS and the low-voltage panel each reach the charger's input through their own diode, so neither feeds the other.
-- **The rest is rev A's:** the LM66100 pair, the low-voltage cutout, the INA3221 and the chemistry headers. The cost estimate assumes the BQ25185 only charges the pack and its SYS output is not used.
+- **The rest is rev A's:** the LM66100 pair, the low-voltage cutout and the INA3221. The cost estimate assumes the BQ25185 only charges the pack and its SYS output is not used.
 
 **Open items**
-1. **Keeping it off an LTO pack.** The battery pin needs a series switch, set with the chemistry headers. Not designed. Shorting ILIM/VSET to ground puts the part in battery-only mode, which stops it charging but does not protect the pin.
-2. **The 6-hour safety timer.** It is fixed, and it clears when the input drops or the enable pin toggles. A panel clears it every night. On USB at 200 mA it stops after about 1.2 Ah, which never fills a flat 7 Ah pack. Either route the enable pin to a spare GPIO that stock firmware leaves alone (pulled to the enabled state), or raise the charge current.
-3. **Both chargers at once.** A 12 V panel and USB together give about 400 mA, about 0.06 C into the 1S2P pack. Rev A's cold-charging plan rests on staying under 0.05 C.
-4. **Headroom from a 5 V panel.** The charger needs its input 330 mV above the battery, and the input diode drops more. Near 4.1 V the panel has to deliver about 4.8 V at the connector. A second ideal diode (another LM66100) in place of the Schottky is the alternative.
-5. **The panel connector.** It must be rated to −40 °C, and JST-PH is only rated to −25 °C (§8.4). The cost estimate assumed a JST-PH. The cable also needs surge protection, as J1 has.
-6. **Measure real panels.** No source gives the open-circuit voltage or short-circuit current of the solar-light panels. Measure one panel and three in parallel, in bright cold sun.
-7. **Cold charging of Li-ion from small panels** rests on the same argument as rev A: a low charge rate, supported by a field report, not by a cell datasheet.
-8. **The datasheet disagrees with itself on input voltage:** its Recommended Operating Conditions table gives 2.7 to 5.5 V, the electrical table 3.6 to 18 V. Settle it with TI or on the bench before a panel over 5.5 V is allowed.
+1. **The 6-hour safety timer.** It is fixed, and it clears when the input drops or the enable pin toggles. A panel clears it every night. On USB at 200 mA it stops after about 1.2 Ah, which never fills a flat 7 Ah pack. Either route the enable pin to a spare GPIO that stock firmware leaves alone (pulled to the enabled state), or raise the charge current.
+2. **Both chargers at once.** A 12 V panel and USB together give about 400 mA, about 0.06 C into the 1S2P pack. The cold-charging plan rests on staying under 0.05 C.
+3. **Headroom from a 5 V panel.** The charger needs its input 330 mV above the battery, and the input diode drops more. Near 4.1 V the panel has to deliver about 4.8 V at the connector. A second ideal diode (another LM66100) in place of the Schottky is the alternative.
+4. **The panel connector.** It must be rated to −40 °C, and JST-PH is only rated to −25 °C (§8.4). The cost estimate assumed a JST-PH. The cable also needs surge protection, as J1 has.
+5. **Measure real panels.** No source gives the open-circuit voltage or short-circuit current of the solar-light panels. Measure one panel and three in parallel, in bright cold sun.
+6. **Cold charging of Li-ion** is now the only winter plan. It rests on a low charge rate, supported by a field report, not by a cell datasheet (§7.2).
+7. **The datasheet disagrees with itself on input voltage:** its Recommended Operating Conditions table gives 2.7 to 5.5 V, the electrical table 3.6 to 18 V. Settle it with TI or on the bench before a panel over 5.5 V is allowed.
+8. **Should the BQ25185's power path replace the LM66100 pair?** With one chemistry its SYS output could feed the node directly. Not worked through.
 9. **Bench checks on the first board:** starting up on a current-limited panel at dawn, back-feed between USB and the panel, the 6-hour timer over a long summer day, and battery drain at −40 °C.
 
 ---
@@ -188,23 +190,29 @@ Rev B keeps rev A's power section and adds a second charger, so a Li-ion node al
 ### 7.1 What a YEG winter does to a node
 | Stress | Effect | Design response |
 |---|---|---|
-| −40 °C cold snaps, lasting days | Li-ion can't charge. Capacitance and ESR drift. Plastics and cable jackets go brittle. Crystals drift. | LTO cells, a TCXO radio, all parts rated −40 °C, cold-rated mechanical parts |
+| −40 °C cold snaps, lasting days | The Li-ion cell is rated to charge only above 0 °C and to discharge down to −20 °C. Capacitance and ESR drift. Plastics and cable jackets go brittle. Crystals drift. | Charging at a low rate, about 0.03 C (§7.2), a foam-wrapped pack, a TCXO radio, every board part rated −40 °C, cold-rated mechanical parts |
 | Low sun: ~7.5 h of daylight, sun ~13° above the horizon at noon on the solstice | Very little solar energy for weeks | Panel close to vertical, large battery, low-voltage cutout with hysteresis |
 | Snow and hoarfrost | Covers the panel and loads the antenna with ice | Steep or vertical panel, fiberglass antenna |
 | Chinooks and freeze–thaw swings (−30 → +5 °C) | Condensation inside the enclosure, thermal-cycling stress on solder joints | Gore vent, desiccant, conformal coating, thermal-cycle testing |
 | No site access | No physical fixes for months | BLE OTA, watchdog, clean recovery from brown-out, telemetry |
 
-### 7.2 Battery: 2S LTO
-- **Why LTO:** it is the only common lithium chemistry that **charges below 0 °C** (to about −30 °C) and delivers useful capacity at −40 °C. Li-ion and LiFePO4 would sit uncharged through every cold snap, which is exactly when the sun is weakest.
-- **Why 2 in series:** 2 × 2.3–2.4 V nominal (charged to about 5.4–5.6 V) feeds the 3V3 buck well. A single cell (1.5–2.8 V) would need a boost converter.
-- **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. 14 days of autonomy ≈ 10.5 Wh. Derate about 30% for capacity loss at −40 °C and ageing → **≈ 15 Wh usable**. A 2S LTO pack of about 3–4 Ah (e.g. 2S2P of 18650/26650 LTO cells, or 2S of larger cylindrical cells) gives that.
-- **Two variants (decided), same board, enclosure and firmware:**
-  - **Standard:** 2S1P LTO 18650, ~6 Wh, ~5–6 days in the cold, ≈ $142 plus a balancer (priced Dec 2026). Since Dec 2026 the default is two Li-ion 18650 cells (1S2P) built into a pack that plugs into J2 (the board carried on-board holders from 11 to 12 Dec 2026, then dropped them), ≈ $117; three shunt headers (J10–J12) switch the same board between the two.
-  - **Extended:** 2S2P, ~12 Wh, ~11–12 days, ≈ $185 plus a balancer. Remote or critical backbone sites, and Standard sites whose telemetry shows winter outages.
-  - The enclosure fits the 2×2 block, so a Standard node **upgrades in the field by swapping the pack**. Pack capacity is a config setting, so state-of-charge estimates stay correct. The low-voltage cutout with hysteresis is what makes a short-autonomy pack safe: the node switches off cleanly and recovers by itself.
-- **Charger temperature window, configured for LTO:** charge from about −30 °C to +55 °C (from the cell datasheet). The NTC must be **taped to a cell**, not just placed on the PCB.
-- **Balancing:** 2S LTO needs at least passive balancing or matched cells. Add a balancer footprint and check the cell voltages during testing.
+### 7.2 Battery: 1S Li-ion (LTO on rev A only)
+- **The pack:** two Li-ion 18650 cells in parallel (1S2P, LG MJ1, about 7 Ah, about 25 Wh nominal), built as a pack that plugs into J2. It has been the default since Dec 2026 and it is the only chemistry rev B supports (decided 30 Dec 2026, see [§6](#rev-b-power-two-chargers-1s-li-ion-only-decided-30-dec-2026)). The device is ≈ $117 with it ([unit-cost.md](docs/unit-cost.md)).
+- **Sizing:** about 200 mAh/day at 3.7 V-equivalent ≈ **0.75 Wh/day**. The pack is about two weeks of autonomy if roughly half of its 25 Wh is usable at −30 °C. That is an estimate: the pack's cold capacity has to be measured.
+- **What the cell's datasheet allows:** the MJ1 is rated to charge from 0 to +45 °C and to discharge from −20 to +60 °C. Below −20 °C the node runs the pack outside its rated range.
+- **Charging below 0 °C rests on a low charge rate, not on the datasheet.** The CN3722 is set to 200 mA, about 0.03 C, with no temperature cutoff, and rev B's BQ25185 is planned the same way.
+  - The basis is a [field report from the Calgary mesh group](https://yycmesh.pages.dev/blog/cold-weather-charging.html): dozens of Li-ion nodes over two winters near −40 °C, charged mostly below 0.05 C, with no failures reported. It is self-published and does not record cell temperature during charging.
+  - [Battery University BU-410](https://batteryuniversity.com/article/bu-410-charging-at-high-and-low-temperatures) gives an allowable rate of 0.02 C at −30 °C, citing unnamed research.
+  - No cell maker's datasheet endorses it. See [schematic-revA.md](docs/schematic-revA.md#charger-cn3722-set-by-resistors-not-bq25798).
+- **The cutout makes a flat pack safe:** the hardware low-voltage cutout (off at 3.19 V, back on at 3.49 V) switches the node off cleanly, and it recovers by itself when the sun returns. Pack capacity is a config setting, so state-of-charge estimates stay correct if the pack changes.
 - Wrap the pack in closed-cell foam inside the enclosure. That slows temperature swings, so the pack gets the afternoon's warmth.
+- **Why rev B drops LTO** (decided 30 Dec 2026):
+  - A board that takes both chemistries can charge a Li-ion pack to 5.33 V if a shunt is left on the wrong header. With one chemistry there are no headers.
+  - No manufacturer datasheet was found for an 18650 LTO cell rated to charge below 0 °C. The cell priced in [unit-cost.md](docs/unit-cost.md) lists charging at 0 to 40 °C, and no 2S balancer with a confirmed price was found.
+  - A device with the Li-ion pack holds about 25 Wh and costs ≈ $117. With a 2S1P LTO pack it holds about 6 Wh and costs ≈ $142 plus a balancer. A pack that rides through a cold snap matters more than one that can charge during it, when there is little sun to charge from.
+  - Rev B's second charger cannot sit on a 2S LTO pack (§6).
+- **Provisional until there is winter data.** No node has been through a winter yet. If low-rate charging of Li-ion fails in the field, LTO comes back.
+- **LTO on rev A:** the rev A board still takes a 2S LTO pack, set by a shunt on each of J10–J12 (5.33 V, about 0.94 A, cutout off at 4.14 V and back on at 4.52 V). The pack carries its own balancer. A 2S1P pack is about 6 Wh and 5 to 6 days (device ≈ $142 plus a balancer), and 2S2P about 12 Wh and 11 to 12 days (device ≈ $183 plus a balancer). LTO was this plan's first choice because the chemistry accepts charge below 0 °C and still delivers useful capacity at −40 °C, and two cells in series feed the 3V3 buck without a boost converter. See [schematic-revA.md](docs/schematic-revA.md) and [unit-cost.md](docs/unit-cost.md).
 
 ### 7.3 Solar
 - Edmonton is at 53.5° N, so the noon sun on the winter solstice is only about 13° up. A **south-facing panel at 70–90° from horizontal** is close to optimal in winter, sheds snow, and picks up sunlight reflected off the snow. Here this is a feature, not a compromise.
@@ -215,7 +223,7 @@ Rev B keeps rev A's power section and adds a second charger, so a Li-ion node al
 - **Every part rated −40 °C or lower** (industrial grade). That includes the modules, charger, buck, load switches, ESD diodes, USB-C connector, SMA jack and the battery connector. Add a "temp min" column to the BOM and fail any part above −40 °C.
 - **TCXO is mandatory.** A plain crystal drifts enough at −40 °C to break narrow-bandwidth LoRa. The E22-900M22S and rev A's G-NiceRF LORA1262 both have one, and the `_tcxo` target sets the DIO3 TCXO voltage (1.8 V; NiceRF's default is 2.8 V, so check it on the first board). Measure the frequency error at −40 °C with the tinySA.
 - **Capacitors: X7R or C0G only.** No Y5V or Z5U (they lose most of their capacitance in the cold). **No aluminum electrolytics** (their ESR climbs sharply in the cold). Use ceramic or polymer for bulk capacitance.
-- **Low-voltage cutout with hysteresis** in hardware. For example: cut off at about 4.2 V, turn back on at about 4.8 V (2S LTO). Without it, at dawn the node boots, the inrush pulls the pack down, it browns out, and it repeats ("motorboating") and never recovers.
+- **Low-voltage cutout with hysteresis** in hardware. Rev A's cuts off at 3.19 V and turns back on at 3.49 V (1S Li-ion; 4.14 V and 4.52 V with the LTO shunt on J12). Without it, at dawn the node boots, the inrush pulls the pack down, it browns out, and it repeats ("motorboating") and never recovers.
 - **Firmware recovery:** enable the nRF52840 power-fail comparator, keep the watchdog on, and **test cold boot from a flat pack at −40 °C**. The board must come back by itself when the sun returns.
 - **Telemetry over the mesh:** pack voltage, board temperature (the nRF52840's internal sensor plus the pack NTC) and charge state. Use it to spot failing nodes before they die.
 - **Conformal coating** (acrylic or silicone) on the assembled board. Mask the connectors, buttons, SMA jack and the SWD pads.
@@ -229,7 +237,7 @@ Rev B keeps rev A's power section and adds a second charger, so a Li-ion node al
 
 ### 7.6 Cold testing
 - **A chest freezer (−20 to −25 °C) is not enough.** Rent time on an environmental chamber, or use a dry-ice cooler with a thermostat-controlled fan (watch for overshoot: dry ice is −78 °C).
-- Test matrix at **−40 °C**: cold boot, cold boot from a flat pack, TX at full power, RX sensitivity, frequency error, BLE OTA, charging at −30 °C, and the charge cutoff below the LTO limit.
+- Test matrix at **−40 °C**: cold boot, cold boot from a flat pack, TX at full power, RX sensitivity, frequency error, BLE OTA, charging at −30 °C at the 200 mA rate (the charger has no temperature cutoff, §7.2), the pack's usable capacity at −30 °C, and the low-voltage cutout and its recovery.
 - **Thermal cycling:** 20+ cycles of −40 ↔ +40 °C, then inspect the solder joints and run the reflash drill again.
 - **A winter field soak:** at least 2 nodes outdoors for **all of January and February**, with telemetry, before you build in volume.
 
@@ -335,13 +343,13 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 0: prototype on the target we're copying (2–4 weeks, start now to catch this winter)
 - Full parts list: [docs/phase0-parts.md](docs/phase0-parts.md)
-- Buy: **ProMicro nRF52840 + E22-900M22S on a fakeTec PCB** (this is the target we copy), a 900 MHz antenna, **Nordic PPK2** (power profiler), an SWD probe (J-Link EDU Mini or Pico debugprobe), a **NanoVNA/LiteVNA**, a **tinySA Ultra**, and LTO cells plus two CN3722 charger modules (the rev A charger).
+- Buy: **ProMicro nRF52840 + E22-900M22S on a fakeTec PCB** (this is the target we copy), a 900 MHz antenna, **Nordic PPK2** (power profiler), an SWD probe (J-Link EDU Mini or Pico debugprobe), a **NanoVNA/LiteVNA**, a **tinySA Ultra**, and Li-ion 18650 cells (LG MJ1, for a 1S2P pack) plus two CN3722 charger modules (the rev A charger).
 - Pull the ProMicro `variant.h` from both MeshCore and Meshtastic and write **`docs/pinmap.md`**. That file is the contract the schematic must follow. Settle the battery ADC scaling question (§3, rule 5).
 - Flash the repeater, companion and room server builds. Measure current in each role.
 - Test room server + `set repeat on` and list which repeater features are missing.
 - Observer: the fakeTec board over USB to a Pi running `meshcoretomqtt`.
 - Reflash drill.
-- **Put one fakeTec node outdoors this winter**, on 2S LTO, in a cheap polycarbonate box with a vent. Early real-world cold data beats lab guesses.
+- **Put one fakeTec node outdoors this winter**, on a 1S2P Li-ion pack charged at 200 mA, in a cheap polycarbonate box with a vent. Early real-world cold data beats lab guesses.
 - **Sensors:** confirm the MeshCore `ENV_INCLUDE_*` list and the ProMicro target's I²C pins. Build the node with Tier 1 + 2 breakouts and measure each sensor's sleep current. Check whether the INA3221 is left converting continuously. Fit the outdoor node with the SHT45 pod in a radiation shield.
 - Gateway: Pi with Home Assistant + `meshcore-ha` on a companion node. Poll the outdoor node over the mesh. Check whether `meshcore-ha` can share the repeater node's USB (§8.3).
 - Bot: a `wx` command, plus an hourly post to a weather room server. Hold off on hashtag-channel broadcasts until the community agrees.
@@ -356,7 +364,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 ### Phase 2: custom PCB rev A (4–6 weeks)
 - KiCad, 4-layer: **nRF52840 module + E22-900M22S**, wired per `docs/pinmap.md`.
 - RF: a 50 Ω coplanar waveguide (CPWG) trace with a via fence to the SMA jack, and a pi-match footprint fitted with 0 Ω links. Follow the nRF module's antenna keep-out.
-- Power: 12 V solar or DC → CN3722 (2S LTO, resistor-set) → battery; battery + USB-C → ideal-diode OR → TPS62842 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). Balancer on the pack. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
+- Power: 12 V solar or DC → CN3722 (1S Li-ion at 4.13 V and 200 mA, resistor-set; shunts on J10–J12 select 2S LTO) → battery; battery + USB-C → ideal-diode OR → TPS62842 3V3. Hardware low-voltage cutout with hysteresis (TPS3808). An LTO pack carries its own balancer. **Schematic started:** [docs/schematic-revA.md](docs/schematic-revA.md).
 - USB-C (native), reset button, SWD Tag-Connect, Qwiic, UART header, DNP QSPI flash, DNP ESP32-C3 + load switch.
 - Sensors per §8.4: on-board AHT20, LPS22HB, INA3221 (LIS2DH12 dropped from rev A, Dec 2026). M8 sensor-pod port with a power-mode jumper. Weather-meter port. 1-wire pad. DNP auxiliary 5/12 V rail.
 - **BOM gate:** every part rated ≥ −40 °C. X7R/C0G only. No electrolytics. **Complete solar node ≤ $100 CAD at qty 25** ([unit-cost.md](docs/unit-cost.md)): get a real JLCPCB quote before ordering.
@@ -372,7 +380,7 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 
 ### Phase 4: rev B and production
 - Fix rev A issues. Decide rev B's radio: a chip-down SX1262, based on volume and RF goals, or the Seeed Wio-SX1262-N module if it can be sourced (see the staged table under "How discrete to go"). The chip-down route needs a budget for a VNA and spectrum-analyzer workflow and certification.
-- Rev B's power section is decided (30 Dec 2026): keep the CN3722 and add a BQ25185 for USB charging and low-voltage panels on Li-ion builds. See [§6](#rev-b-power-two-chargers-decided-30-dec-2026) for the settings and the open items.
+- Rev B's power section is decided (30 Dec 2026): keep the CN3722, add a BQ25185 for USB charging and low-voltage panels, and support a 1S Li-ion pack only. See [§6](#rev-b-power-two-chargers-1s-li-ion-only-decided-30-dec-2026) for the settings and the open items.
 - Write the build, flash and deploy docs, including a winter install checklist.
 
 ---
@@ -387,8 +395,8 @@ The SparkFun/Argent Data weather meter kit provides the anemometer, vane and rai
 7. **Which sites get Tier 3 weather** (wind, snow depth)? Those need a boom or mast space and custom firmware.
 8. ~~Where does the data go~~ **Decided:** Home Assistant (`meshcore-ha`) + back onto the mesh (on-demand bot, weather room server, and agreed `#yeg-wx` broadcasts).
 9. **Mesh etiquette:** who in the YEG MeshCore community signs off on a broadcast channel name and schedule?
-10. ~~Battery vs the $100 limit~~ **Decided:** both. Standard 2S1P and Extended 2S2P (now ≈ $142 and ≈ $183 plus a balancer, with every part priced in Dec 2026; the 1S2P Li-ion default is ≈ $117; the box and pod cable are not counted), interchangeable on one board.
-11. **Which planned sites are Extended?** List the sites that are hard to reach in winter, or are critical backbone links.
+10. ~~Battery vs the $100 limit~~ **Decided, then changed (30 Dec 2026):** one pack, 1S2P Li-ion (≈ $117 with every part priced in Dec 2026; the box and pod cable are not counted), about $17 over the limit (R9). The earlier answer, a Standard 2S1P and an Extended 2S2P LTO pack (≈ $142 and ≈ $183 plus a balancer), now applies to rev A boards only.
+11. **Which planned sites need more than two weeks of autonomy?** List the sites that are hard to reach in winter, or are critical backbone links. With one chemistry the options are a larger 1S Li-ion pack on J2 (not sized or priced) or a rev A board with an LTO pack.
 
 ## References
 - MeshCore FAQ: room server repeat mode — https://docs.meshcore.io/faq/
